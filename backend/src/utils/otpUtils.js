@@ -44,14 +44,25 @@ const sendOTP = async (mobile, otp) => {
     const apiKey = process.env.TWOFACTOR_API_KEY;
     const template = process.env.TWOFACTOR_TEMPLATE || 'OTP1';
     const url = `https://2factor.in/API/V1/${apiKey}/SMS/+91${key}/AUTOGEN/${encodeURIComponent(template)}`;
-    const res = await fetch(url);
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || data?.Status !== 'Success') {
-      throw new Error(data?.Details || 'Failed to send OTP');
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 10000); // 10s timeout
+      const res = await fetch(url, { signal: controller.signal });
+      clearTimeout(timeout);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data?.Status !== 'Success') {
+        throw new Error(data?.Details || 'Failed to send OTP via 2Factor');
+      }
+      // Store with sessionId for verification
+      storeOTP(mobile, otp, { provider: '2factor', sessionId: data.Details || null });
+      return { provider: '2factor', sessionId: data.Details || null };
+    } catch (err) {
+      console.error('[2Factor Send Error]', err.message);
+      // Fallback to local OTP on 2Factor failure
+      console.log(`[OTP Fallback] For mobile ${key}: ${otp}`);
+      storeOTP(mobile, otp, { provider: 'local' });
+      return { provider: 'local' };
     }
-    // Store session/details for optional session-based verify; VERIFY3 by mobile also works.
-    storeOTP(mobile, otp || '2FACTOR', { provider: '2factor', sessionId: data.Details || null });
-    return { provider: '2factor', sessionId: data.Details || null };
   }
 
   // Fallback: Use local OTP for development/testing (no SMS provider configured)
@@ -64,30 +75,46 @@ const verifyOTP = async (mobile, otp) => {
   const key = normalizeMobile(mobile);
   const record = otpStore.get(key);
 
+  // If stored locally (either fallback or dev mode), use local verification
+  if (record?.provider === 'local' || !has2Factor()) {
+    return verifyLocalOTP(mobile, otp);
+  }
+
   if (has2Factor()) {
-    // Prefer 2factor verification. User-provided flow: /SMS/VERIFY3/<mobile91>/<otp>
     try {
       const apiKey = process.env.TWOFACTOR_API_KEY;
+      
+      // Try VERIFY3 endpoint first (direct OTP verification)
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 10000); // 10s timeout
       const url = `https://2factor.in/API/V1/${apiKey}/SMS/VERIFY3/${to91(mobile)}/${encodeURIComponent(String(otp))}`;
-      const res = await fetch(url);
+      const res = await fetch(url, { signal: controller.signal });
+      clearTimeout(timeout);
       const data = await res.json().catch(() => ({}));
+      
       if (res.ok && data?.Status === 'Success') {
         otpStore.delete(key);
         return { valid: true };
       }
-      // Fallback: session verify if AUTOGEN session exists
+
+      // If VERIFY3 fails, try session-based verification if sessionId exists
       if (record?.sessionId) {
         const url2 = `https://2factor.in/API/V1/${apiKey}/SMS/VERIFY/${encodeURIComponent(record.sessionId)}/${encodeURIComponent(String(otp))}`;
-        const res2 = await fetch(url2);
+        const res2 = await fetch(url2, { signal: controller.signal });
         const data2 = await res2.json().catch(() => ({}));
+        
         if (res2.ok && data2?.Status === 'Success') {
           otpStore.delete(key);
           return { valid: true };
         }
       }
-      return { valid: false, reason: data?.Details || 'Invalid OTP' };
-    } catch (e) {
-      return { valid: false, reason: 'OTP verification failed' };
+
+      // If all else fails, fall back to local verification
+      return verifyLocalOTP(mobile, otp);
+    } catch (err) {
+      console.error('[2Factor Verify Error]', err.message);
+      // On 2Factor error, fallback to local verification
+      return verifyLocalOTP(mobile, otp);
     }
   }
 
