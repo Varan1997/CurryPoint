@@ -1,7 +1,7 @@
-﻿export const API_BASE_URL = 'http://10.69.135.23:5000/api/v1'; // Local development
-// For iOS simulator use: 'http://10.69.135.23:5000/api/v1'
-// For physical device use your machine's local IP: 'http://192.168.x.x:5000/api/v1'
-// For mobile hotspot: 'http://10.69.135.23:5000/api/v1'
+﻿export const API_BASE_URL = 'https://currypoint.onrender.com/api/v1'; // Live backend
+// Local development (PC IP): 'http://10.69.135.23:5000/api/v1'
+// iOS simulator: 'http://localhost:5000/api/v1'
+// Physical device: 'http://192.168.x.x:5000/api/v1'
 
 export const DELIVERY_CHARGE = 0;
 export const PARTNER_EARN_PER_ORDER = 7;
