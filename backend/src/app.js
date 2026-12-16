@@ -14,9 +14,12 @@ app.use(helmet({
 }));
 
 // ── CORS ───────────────────────────────────────────────────────────────────────
-const allowedOrigins = process.env.ALLOWED_ORIGINS
-  ? process.env.ALLOWED_ORIGINS.split(',').map((o) => o.trim()).filter(Boolean)
-  : ['http://localhost:3000'];
+const allowAllOrigins = process.env.ALLOWED_ORIGINS === '*';
+const allowedOrigins = allowAllOrigins
+  ? []
+  : (process.env.ALLOWED_ORIGINS
+    ? process.env.ALLOWED_ORIGINS.split(',').map((o) => o.trim()).filter(Boolean)
+    : ['http://localhost:3000']);
 
 const isDevLocalOrigin = (origin) => {
   if (process.env.NODE_ENV === 'production') return false;
@@ -25,7 +28,7 @@ const isDevLocalOrigin = (origin) => {
 
 app.use(
   cors({
-    origin: (origin, callback) => {
+    origin: allowAllOrigins ? true : (origin, callback) => {
       // No origin = native/mobile app or server-to-server request
       if (!origin || allowedOrigins.includes(origin) || isDevLocalOrigin(origin)) {
         callback(null, true);
