@@ -9,79 +9,62 @@ const globalErrorHandler = require('./middleware/errorHandler');
 
 const app = express();
 
-// ── Allowed Frontend Origins ─────────────────────────────────────
-
-const allowedOrigins = (
-  process.env.ALLOWED_ORIGINS ||
-  'http://localhost:3000'
-)
-  .split(',')
-  .map(origin => origin.trim().replace(/\/$/, ''))
-  .filter(Boolean);
-
-const isDevLocalOrigin = (origin) => {
-  if (process.env.NODE_ENV === 'production') return false;
-
-  return /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
-};
-
 // ── Security Headers ────────────────────────────────────────────
 
 app.use(
   helmet({
     crossOriginResourcePolicy: false,
     noCache: true,
+    referrerPolicy: { policy: 'no-referrer' },
   })
 );
 
 // ── CORS Configuration ──────────────────────────────────────────
 
-const corsOptions = {
-  origin: (origin, callback) => {
+const allowAllOrigins = process.env.ALLOWED_ORIGINS === '*';
 
-    // Allow requests without Origin (server-to-server, mobile apps)
-    if (!origin) {
-      return callback(null, true);
+const corsOptions = allowAllOrigins
+  ? {
+      origin: true, // Allow all origins
+      credentials: true,
+      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+      allowedHeaders: ['Content-Type', 'Authorization', 'Accept', 'Origin', 'X-Requested-With'],
+      optionsSuccessStatus: 204,
     }
+  : {
+      origin: (origin, callback) => {
+        // Allow requests without Origin (server-to-server, mobile apps)
+        if (!origin) {
+          return callback(null, true);
+        }
 
-    const normalizedOrigin = origin.replace(/\/$/, '');
+        const allowedOrigins = (process.env.ALLOWED_ORIGINS || 'http://localhost:3000')
+          .split(',')
+          .map(o => o.trim().replace(/\/$/, ''))
+          .filter(Boolean);
 
-    // Allow configured frontend origins
-    if (allowedOrigins.includes(normalizedOrigin)) {
-      return callback(null, true);
-    }
+        const normalizedOrigin = origin.replace(/\/$/, '');
 
-    // Allow localhost only in development
-    if (isDevLocalOrigin(normalizedOrigin)) {
-      return callback(null, true);
-    }
+        if (allowedOrigins.includes(normalizedOrigin)) {
+          return callback(null, true);
+        }
 
-    console.log('Blocked CORS Origin:', origin);
+        // Allow localhost only in development
+        if (
+          process.env.NODE_ENV !== 'production' &&
+          /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)
+        ) {
+          return callback(null, true);
+        }
 
-    return callback(new Error('CORS: Origin not allowed'));
-  },
-
-  credentials: true,
-
-  methods: [
-    'GET',
-    'POST',
-    'PUT',
-    'PATCH',
-    'DELETE',
-    'OPTIONS',
-  ],
-
-  allowedHeaders: [
-    'Content-Type',
-    'Authorization',
-    'Accept',
-    'Origin',
-    'X-Requested-With',
-  ],
-
-  optionsSuccessStatus: 204,
-};
+        console.log('Blocked CORS Origin:', origin);
+        return callback(new Error('CORS: Origin not allowed'));
+      },
+      credentials: true,
+      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+      allowedHeaders: ['Content-Type', 'Authorization', 'Accept', 'Origin', 'X-Requested-With'],
+      optionsSuccessStatus: 204,
+    };
 
 app.use(cors(corsOptions));
 
