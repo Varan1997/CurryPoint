@@ -164,19 +164,30 @@ exports.partnerVerifyOTP = async (req, res) => {
     if (!mobile || !otp) return error(res, 'Mobile and OTP required', 400);
 
     // Validate OTP
+    console.log(`[Partner Verify] Attempting to verify OTP for ${mobile}`);
     const result = await verifyOTP(mobile, otp);
-    if (!result.valid) return error(res, result.reason || 'Invalid OTP', 400);
+    
+    if (!result.valid) {
+      console.log(`[Partner Verify] OTP verification failed: ${result.reason}`);
+      return error(res, result.reason || 'Invalid OTP', 400);
+    }
+
+    console.log(`[Partner Verify] OTP verified successfully for ${mobile}`);
 
     // Find user (should be inactive)
     let user = await User.findOne({ mobile, role: ROLES.PARTNER });
     
     if (!user) {
+      console.log(`[Partner Verify] Partner user not found for ${mobile}`);
       return error(res, 'Partner account not found. Please contact admin for registration.', 404);
     }
 
     // Check if OTP verification is for initial 2FA registration
     const partner = await DeliveryPartner.findOne({ userId: user._id }).populate('businessUnit');
-    if (!partner) return error(res, 'Partner profile not found', 404);
+    if (!partner) {
+      console.log(`[Partner Verify] Partner profile not found for user ${user._id}`);
+      return error(res, 'Partner profile not found', 404);
+    }
 
     // Activate account after OTP verification
     user.isActive = true;
@@ -190,6 +201,8 @@ exports.partnerVerifyOTP = async (req, res) => {
     partner.isActive = true;
     partner.verificationStatus = 'verified';
     await partner.save();
+
+    console.log(`[Partner Verify] Account activated for ${mobile}`);
 
     const accessToken = generateAccessToken({ userId: user._id, role: user.role });
     const refreshToken = generateRefreshToken({ userId: user._id, role: user.role });
@@ -205,6 +218,7 @@ exports.partnerVerifyOTP = async (req, res) => {
       message: 'OTP verified successfully. Partner account activated. You are now logged in.'
     });
   } catch (err) {
+    console.error(`[Partner Verify] Error:`, err.message);
     return error(res, err.message, 500);
   }
 };
