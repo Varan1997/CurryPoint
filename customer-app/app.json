@@ -1,0 +1,67 @@
+{
+  "expo": {
+    "name": "Dinner Delivery",
+    "slug": "dinner-delivery-customer",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "splash": {
+      "image": "./assets/images/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#00000000"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.dinnerdelivery.customer",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "We need your location to verify service eligibility and deliver to you.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "We need your location for delivery.",
+        "NSCameraUsageDescription": "Required to capture delivery confirmation photos.",
+        "NSMicrophoneUsageDescription": "Required for in-app voice calls with your delivery partner."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "backgroundColor": "#1a1a2e"
+      },
+      "package": "com.dinnerdelivery.customer",
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "CAMERA",
+        "RECORD_AUDIO",
+        "RECEIVE_BOOT_COMPLETED",
+        "VIBRATE"
+      ]
+    },
+    "plugins": [
+      "expo-location",
+      "expo-camera",
+      "expo-notifications",
+      "expo-secure-store",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#00000000"
+        }
+      ]
+    ],
+    "extra": {},
+    "updates": {
+      "enabled": false,
+      "fallbackToCacheTimeout": 0
+    },
+    "web": {
+      "bundler": "metro"
+    },
+    "androidStatusBar": {
+      "translucent": true,
+      "backgroundColor": "#00000000",
+      "barStyle": "light-content"
+    },
+    "androidNavigationBar": {
+      "backgroundColor": "#000000"
+    }
+  }
+}

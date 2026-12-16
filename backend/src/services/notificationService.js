@@ -1,0 +1,101 @@
+const Notification = require('../models/Notification');
+
+/**
+ * Send a push notification to a customer.
+ * Stores the notification in DB and sends via FCM/APNs.
+ */
+const sendToCustomer = async (customer, type, { title, body, data = {} }) => {
+  try {
+    // Save notification to DB for history
+    await Notification.create({
+      recipientId: customer._id,
+      recipientRole: 'customer',
+      type,
+      title,
+      body,
+      data,
+    });
+
+    // Send push notification
+    if (customer.fcmToken) {
+      await sendFCM(customer.fcmToken, { title, body, data });
+    }
+  } catch (err) {
+    console.error('[NotificationService] sendToCustomer failed:', err.message);
+  }
+};
+
+/**
+ * Send a push notification to a delivery partner.
+ */
+const sendToPartner = async (partner, type, { title, body, data = {} }) => {
+  try {
+    await Notification.create({
+      recipientId: partner._id,
+      recipientRole: 'partner',
+      type,
+      title,
+      body,
+      data,
+    });
+
+    if (partner.fcmToken) {
+      await sendFCM(partner.fcmToken, { title, body, data });
+    }
+  } catch (err) {
+    console.error('[NotificationService] sendToPartner failed:', err.message);
+  }
+};
+
+/**
+ * Send FCM push notification via Firebase Admin SDK.
+ * Falls back gracefully in development if Firebase is not configured.
+ */
+const sendFCM = async (token, { title, body, data = {} }) => {
+  // Expo Go uses ExponentPushToken[...] — send via Expo Push API (works without Firebase keys)
+  if (String(token).startsWith('ExponentPushToken[')) {
+    return sendExpoPush(token, { title, body, data });
+  }
+
+  if (process.env.NODE_ENV === 'development' && !process.env.FIREBASE_PROJECT_ID) {
+    console.log(`[DEV FCM] To: ${token} | ${title}: ${body}`);
+    return;
+  }
+  try {
+    const admin = require('firebase-admin');
+    await admin.messaging().send({
+      token,
+      notification: { title, body },
+      data: Object.fromEntries(Object.entries(data).map(([k, v]) => [k, String(v)])),
+    });
+  } catch (err) {
+    console.error('[FCM] Send failed:', err.message);
+  }
+};
+
+const sendExpoPush = async (token, { title, body, data = {} }) => {
+  try {
+    const res = await fetch('https://exp.host/--/api/v2/push/send', {
+      method: 'POST',
+      headers: {
+        Accept: 'application/json',
+        'Accept-Encoding': 'gzip, deflate',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify([{
+        to: token,
+        title,
+        body,
+        sound: 'default',
+        data: Object.fromEntries(Object.entries(data).map(([k, v]) => [k, String(v)])),
+      }]),
+    });
+    const result = await res.json();
+    if (result.errors) console.error('[Expo Push] Failed:', JSON.stringify(result.errors));
+    else console.log(`[Expo Push] Sent: ${title}`);
+  } catch (err) {
+    console.error('[Expo Push] Send failed:', err.message);
+  }
+};
+
+module.exports = { sendToCustomer, sendToPartner };

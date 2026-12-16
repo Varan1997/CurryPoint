@@ -1,0 +1,46 @@
+{
+  "expo": {
+    "name": "DD Partner",
+    "slug": "dinner-delivery-partner",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "ios": {
+      "bundleIdentifier": "com.dinnerdelivery.partner",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Required to show your position on the delivery map.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "Required for delivery tracking.",
+        "NSCameraUsageDescription": "Required to capture delivery proof photos.",
+        "NSMicrophoneUsageDescription": "Required for in-app voice calls with customers."
+      }
+    },
+    "android": {
+      "package": "com.dinnerdelivery.partner",
+      "permissions": [
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "CAMERA",
+        "RECORD_AUDIO",
+        "VIBRATE"
+      ]
+    },
+    "plugins": [
+      "expo-location",
+      "expo-camera",
+      "expo-notifications",
+      "expo-secure-store"
+    ],
+    "updates": {
+      "enabled": false,
+      "fallbackToCacheTimeout": 0
+    },
+    "androidStatusBar": {
+      "translucent": true,
+      "backgroundColor": "#00000000",
+      "barStyle": "light-content"
+    },
+    "androidNavigationBar": {
+      "backgroundColor": "#000000"
+    }
+  }
+}

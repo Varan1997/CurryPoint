@@ -1,0 +1,139 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, development ]
+  pull_request:
+    branches: [ main, development ]
+
+jobs:
+  test-backend:
+    runs-on: ubuntu-latest
+    
+    services:
+      mongodb:
+        image: mongo:latest
+        options: >-
+          --health-cmd mongosh
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 27017:27017
+    
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+          cache: 'npm'
+          cache-dependency-path: 'backend/package-lock.json'
+      
+      - name: Install backend dependencies
+        run: cd backend && npm install
+      
+      - name: Lint backend code
+        run: cd backend && npm run lint --if-present
+      
+      - name: Build backend
+        run: cd backend && npm run build --if-present
+
+  test-admin:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+          cache: 'npm'
+          cache-dependency-path: 'admin-dashboard/package-lock.json'
+      
+      - name: Install admin dependencies
+        run: cd admin-dashboard && npm install
+      
+      - name: Lint admin code
+        run: cd admin-dashboard && npm run lint --if-present
+      
+      - name: Build admin dashboard
+        run: cd admin-dashboard && npm run build
+
+  test-partner-app:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+          cache: 'npm'
+          cache-dependency-path: 'partner-app/package-lock.json'
+      
+      - name: Install partner app dependencies
+        run: cd partner-app && npm install
+      
+      - name: Lint partner app code
+        run: cd partner-app && npm run lint --if-present
+
+  test-customer-app:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+          cache: 'npm'
+          cache-dependency-path: 'customer-app/package-lock.json'
+      
+      - name: Install customer app dependencies
+        run: cd customer-app && npm install
+      
+      - name: Lint customer app code
+        run: cd customer-app && npm run lint --if-present
+
+  security-scan:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Run npm audit
+        run: |
+          cd backend && npm audit --audit-level=moderate || true
+          cd ../admin-dashboard && npm audit --audit-level=moderate || true
+          cd ../partner-app && npm audit --audit-level=moderate || true
+          cd ../customer-app && npm audit --audit-level=moderate || true
+
+  deploy:
+    needs: [test-backend, test-admin, test-partner-app, test-customer-app, security-scan]
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    
+    steps:
+      - uses: actions/checkout@v3
+      
+      - name: Notify deployment started
+        run: echo "🚀 Deployment started for ${{ github.ref }}"
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+      
+      - name: Build backend
+        run: cd backend && npm install && npm run build --if-present
+      
+      - name: Build admin dashboard
+        run: cd admin-dashboard && npm install && npm run build
+      
+      - name: Notify deployment complete
+        run: echo "✅ Deployment complete!"

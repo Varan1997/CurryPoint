@@ -1,0 +1,93 @@
+import axios from 'axios';
+import { getItem, setItem, deleteItem } from '../utils/storage';
+import { API_BASE_URL, STORAGE_KEYS } from '../constants';
+
+const api = axios.create({
+  baseURL: API_BASE_URL,
+  timeout: 15000,
+});
+
+// Registered by the app shell so a failed refresh also clears Redux auth state.
+let sessionExpiredHandler = () => {};
+export const setSessionExpiredHandler = (fn) => { sessionExpiredHandler = fn || (() => {}); };
+
+// Attach token
+api.interceptors.request.use(async (config) => {
+  const token = await getItem(STORAGE_KEYS.ACCESS_TOKEN);
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
+
+// Auto refresh on 401
+api.interceptors.response.use(
+  (res) => res,
+  async (error) => {
+    const original = error.config;
+    if (error.response?.status === 401 && !original._retry) {
+      original._retry = true;
+      try {
+        const refresh = await getItem(STORAGE_KEYS.REFRESH_TOKEN);
+        if (!refresh) throw new Error('No refresh token');
+        const res = await axios.post(`${API_BASE_URL}/auth/refresh`, { refreshToken: refresh });
+        const { accessToken, refreshToken: newRefresh } = res.data.data;
+        await setItem(STORAGE_KEYS.ACCESS_TOKEN, accessToken);
+        await setItem(STORAGE_KEYS.REFRESH_TOKEN, newRefresh);
+        original.headers.Authorization = `Bearer ${accessToken}`;
+        return api(original);
+      } catch {
+        await deleteItem(STORAGE_KEYS.ACCESS_TOKEN);
+        await deleteItem(STORAGE_KEYS.REFRESH_TOKEN);
+        await deleteItem(STORAGE_KEYS.CUSTOMER_DATA);
+        sessionExpiredHandler();
+      }
+    }
+    return Promise.reject(error);
+  }
+);
+
+export default api;
+
+export const authAPI = {
+  sendOTP:   (mobile) => api.post('/auth/customer/send-otp', { mobile }),
+  verifyOTP: (data)   => api.post('/auth/customer/verify-otp', data),
+  logout:    (rt)     => api.post('/auth/logout', { refreshToken: rt }),
+};
+
+export const menuAPI = {
+  getToday: (businessUnit) => api.get('/menus/today', { 
+    params: { businessUnit },
+    headers: { 'Cache-Control': 'no-cache' },
+  }),
+};
+
+export const scheduleAPI = {
+  getToday: (businessUnit) => api.get('/schedules/today', { 
+    params: { businessUnit },
+    headers: { 'Cache-Control': 'no-cache' },
+  }),
+};
+
+export const orderAPI = {
+  create:  (data) => api.post('/orders', data),
+  myOrders: ()   => api.get('/orders/my'),
+  get:     (id)  => api.get(`/orders/${id}`),
+};
+
+export const paymentAPI = {
+  createOrder: (data) => api.post('/payments/create', data),
+  verify:      (data) => api.post('/payments/verify', data),
+};
+
+export const serviceAreaAPI = {
+  checkEligibility: (latitude, longitude) =>
+    api.post('/service-areas/check-eligibility', { latitude, longitude }),
+};
+
+export const notificationAPI = {
+  list:   ()   => api.get('/notifications'),
+  markRead: (id) => api.patch(`/notifications/${id}/read`),
+};
+
+export const callAPI = {
+  end: (id) => api.post(`/calls/${id}/end`),
+};
