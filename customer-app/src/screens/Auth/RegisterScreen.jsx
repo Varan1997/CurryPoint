@@ -26,13 +26,6 @@ export default function RegisterScreen({ navigation }) {
     }
   };
 
-  // Auto-submit when 10 digits are entered
-  React.useEffect(() => {
-    if (mobile.length === 10 && !loading) {
-      handleSendOTP();
-    }
-  }, [mobile, loading, dispatch]);
-
   return (
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled" bounces={false}>
