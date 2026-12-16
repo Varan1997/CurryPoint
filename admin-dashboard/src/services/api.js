@@ -1,7 +1,7 @@
 ﻿import axios from 'axios';
 
-// Use environment variable for API base URL, fall back to relative path
-const baseURL = import.meta.env.VITE_API_BASE_URL || '/api/v1';
+// Use environment variable for API base URL, fall back to production backend
+const baseURL = process.env.VITE_API_BASE_URL || 'https://currypoint.onrender.com/api/v1';
 
 const api = axios.create({
   baseURL,
