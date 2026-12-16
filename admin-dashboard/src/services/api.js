@@ -1,7 +1,10 @@
 ﻿import axios from 'axios';
 
+// Use environment variable for API base URL, fall back to relative path
+const baseURL = import.meta.env.VITE_API_BASE_URL || '/api/v1';
+
 const api = axios.create({
-  baseURL: '/api/v1',
+  baseURL,
   timeout: 15000,
 });
 
