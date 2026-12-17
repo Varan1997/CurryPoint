@@ -158,6 +158,12 @@ export default function PaymentScreen({ navigation, route }) {
 
           <View style={styles.divider} />
 
+          {process.env.NODE_ENV !== 'production' && (
+            <View style={styles.testModeBanner}>
+              <Text style={styles.testModeText}>Test Mode: Use UPI ID test@razorpay for testing</Text>
+            </View>
+          )}
+
           <Text style={styles.payNote}>Secure payment via Razorpay</Text>
           <Text style={styles.payNote2}>Card/UPI details are handled by Razorpay and are not stored on our servers.</Text>
         </View>
@@ -209,4 +215,6 @@ const makeStyles = (colors, isDark) => StyleSheet.create({
   errorText: { color: colors.error, fontSize: SIZES.base, textAlign: 'center' },
   payBtn: { marginTop: 24, marginBottom: 12 },
   checkoutModal: { flex: 1, backgroundColor: colors.background },
+  testModeBanner: { backgroundColor: colors.primary + '15', borderRadius: RADIUS.lg, padding: 12, marginVertical: 12 },
+  testModeText: { color: colors.primary, fontSize: SIZES.xs, textAlign: 'center', fontWeight: '600' },
 });
