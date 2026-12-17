@@ -25,23 +25,10 @@ export default function MenuScreen({ navigation }) {
   const [error, setError]     = useState(null);
   const [filterVeg, setFilterVeg] = useState(null); // null = all
   const [timeUntilOpen, setTimeUntilOpen] = useState('');
+  const [isBookingOpen, setIsBookingOpen] = useState(false);
   const insets = useSafeAreaInsets();
 
   const businessUnitId = customer?.registeredBU?._id || (typeof customer?.registeredBU === 'string' ? customer.registeredBU : null);
-
-  const computeScheduleState = (s) => {
-    if (!s?.startTime || !s?.closeTime) return { isOpen: false, status: String(s?.status || '').toLowerCase() };
-    const now = Date.now();
-    const start = new Date(s.startTime).getTime();
-    const close = new Date(s.closeTime).getTime();
-    if (Number.isNaN(start) || Number.isNaN(close)) return { isOpen: false, status: String(s?.status || '').toLowerCase() };
-    if (now >= close) return { isOpen: false, status: 'closed' };
-    if (now >= start) return { isOpen: true, status: 'open' };
-    return { isOpen: false, status: 'draft' };
-  };
-
-  const scheduleState = computeScheduleState(schedule);
-  const isBookingOpen = scheduleState.isOpen;
   const startTime = schedule?.startTime ? new Date(schedule.startTime).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : '';
   const closeTime = schedule?.closeTime ? new Date(schedule.closeTime).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : '';
 
@@ -82,27 +69,30 @@ export default function MenuScreen({ navigation }) {
 
   React.useEffect(() => {
     if (!schedule?.startTime || !schedule?.closeTime) {
+      setIsBookingOpen(false);
       setTimeUntilOpen('');
       return undefined;
     }
 
     const tick = () => {
-      const now = Date.now();
-      const start = new Date(schedule.startTime).getTime();
-      const close = new Date(schedule.closeTime).getTime();
-      const diff = start - now;
+      const nowMs = Date.now(); // present time
+      const startMs = new Date(schedule.startTime).getTime(); // open time
+      const closeMs = new Date(schedule.closeTime).getTime(); // close time
 
-      if (now >= close) {
+      // present time tho open/close compare chesi variable set chestunnam
+      const openNow = nowMs >= startMs && nowMs < closeMs;
+      setIsBookingOpen((prev) => (prev === openNow ? prev : openNow));
+
+      if (nowMs >= closeMs) {
         setTimeUntilOpen('Closed');
         return;
       }
-      if (now >= start) {
+      if (openNow) {
         setTimeUntilOpen('Open now');
-        // Auto-refresh once when the window opens so menu/cart state unlocks.
-        if (!isBookingOpen) loadMenu({ silent: true });
         return;
       }
 
+      const diff = startMs - nowMs;
       const hours = Math.floor(diff / (1000 * 60 * 60));
       const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
       const seconds = Math.floor((diff % (1000 * 60)) / 1000);
@@ -114,7 +104,7 @@ export default function MenuScreen({ navigation }) {
     tick();
     const interval = setInterval(tick, 1000);
     return () => clearInterval(interval);
-  }, [isBookingOpen, schedule?.startTime, schedule?.closeTime, loadMenu]);
+  }, [schedule?.startTime, schedule?.closeTime]);
 
   const onRefresh = async () => {
     setRefreshing(true);
