@@ -11,6 +11,7 @@ import { toggleTheme } from '../../store/slices/themeSlice';
 import { groupAPI, partnerAPI } from '../../services/api';
 import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
+import ConfirmModal from '../../components/common/ConfirmModal';
 
 export default function DashboardScreen({ navigation }) {
   const { colors, isDark } = useTheme();
@@ -22,6 +23,7 @@ export default function DashboardScreen({ navigation }) {
   const [groups, setGroups] = useState([]);
   const [activeGroup, setActiveGroup] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [logoutVisible, setLogoutVisible] = useState(false);
 
   const load = async () => {
     try {
@@ -44,6 +46,13 @@ export default function DashboardScreen({ navigation }) {
     setRefreshing(false);
   };
 
+  const doLogout = async () => {
+    setLogoutVisible(false);
+    await dispatch(logoutPartner());
+    const rootNav = navigation.getParent?.() || navigation;
+    rootNav.reset({ index: 0, routes: [{ name: 'Login' }] });
+  };
+
   const statCards = [
     {
       label: 'Earned today',
@@ -62,6 +71,7 @@ export default function DashboardScreen({ navigation }) {
   ];
 
   return (
+    <>
     <ScrollView
       style={styles.container}
       contentContainerStyle={[
@@ -86,7 +96,7 @@ export default function DashboardScreen({ navigation }) {
           >
             <Ionicons name={isDark ? 'sunny-outline' : 'moon-outline'} size={20} color={colors.text} />
           </TouchableOpacity>
-          <TouchableOpacity onPress={() => dispatch(logoutPartner())} style={[styles.iconBtn, styles.logoutBtn]}>
+          <TouchableOpacity onPress={() => setLogoutVisible(true)} style={[styles.iconBtn, styles.logoutBtn]}>
             <Ionicons name="log-out-outline" size={20} color={colors.error} />
           </TouchableOpacity>
         </View>
@@ -177,6 +187,18 @@ export default function DashboardScreen({ navigation }) {
         ))
       )}
     </ScrollView>
+    <ConfirmModal
+      visible={logoutVisible}
+      onClose={() => setLogoutVisible(false)}
+      onConfirm={doLogout}
+      title="Logout?"
+      message="You’ll need to sign in again before taking new deliveries."
+      confirmTitle="Logout"
+      cancelTitle="Stay"
+      icon="log-out-outline"
+      tone="danger"
+    />
+    </>
   );
 }
 
