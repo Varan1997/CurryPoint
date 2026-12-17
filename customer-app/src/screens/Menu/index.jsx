@@ -27,7 +27,7 @@ export default function MenuScreen({ navigation }) {
   const [timeUntilOpen, setTimeUntilOpen] = useState('');
   const insets = useSafeAreaInsets();
 
-  const businessUnitId = customer?.registeredBU?._id || customer?.registeredBU || null;
+  const businessUnitId = customer?.registeredBU?._id || (typeof customer?.registeredBU === 'string' ? customer.registeredBU : null);
   const isBookingOpen = schedule?.status === 'OPEN';
   const startTime = schedule?.startTime ? new Date(schedule.startTime).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : '';
   const closeTime = schedule?.closeTime ? new Date(schedule.closeTime).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : '';
