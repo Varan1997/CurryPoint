@@ -1,9 +1,9 @@
-﻿import React, { useState } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Alert } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
-import { deliveryAPI, callAPI } from '../../services/api';
+import { deliveryAPI, callAPI, groupAPI } from '../../services/api';
 import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
 import { Ionicons } from '@expo/vector-icons';
@@ -15,16 +15,35 @@ export default function OrderDetailsScreen({ navigation, route }) {
   const insets    = useSafeAreaInsets();
   const [delivering, setDelivering] = useState(false);
   const [calling,    setCalling]    = useState(false);
+  const [currentOrder, setCurrentOrder] = useState(order);
+
+  // Refresh order status when screen is focused
+  useEffect(() => {
+    const focusListener = navigation.addListener('focus', async () => {
+      try {
+        const r = await deliveryAPI.getOrder(currentOrder._id);
+        setCurrentOrder(r.data.data);
+      } catch {}
+    });
+    return focusListener;
+  }, [navigation, currentOrder._id]);
 
   const handleCall = async () => {
     setCalling(true);
     try {
-      const r = await callAPI.initiate(order._id);
-      navigation.navigate('Calling', { callSessionId: r.data.data.callSessionId, orderId: order._id });
+      const r = await callAPI.initiate(currentOrder._id);
+      navigation.navigate('Calling', { callSessionId: r.data.data.callSessionId, orderId: currentOrder._id });
     } catch (err) {
       Alert.alert('Error', err.response?.data?.message || 'Could not initiate call');
     }
     setCalling(false);
+  };
+
+  const loadOrder = async () => {
+    try {
+      const r = await deliveryAPI.getOrder(currentOrder._id);
+      setCurrentOrder(r.data.data);
+    } catch {}
   };
 
   const handleMarkDelivered = async () => {
@@ -47,15 +66,31 @@ export default function OrderDetailsScreen({ navigation, route }) {
       formData.append('gpsLat', String(loc.coords.latitude));
       formData.append('gpsLng', String(loc.coords.longitude));
 
-      await deliveryAPI.markDelivered(order._id, formData);
-      Alert.alert('✅ Delivered!', 'Order marked as delivered.', [{ text: 'OK', onPress: () => navigation.goBack() }]);
+      await deliveryAPI.markDelivered(currentOrder._id, formData);
+      Alert.alert('✅ Delivered!', 'Order marked as delivered.', [
+        { text: 'OK', onPress: async () => {
+          // Refresh the current order status
+          try {
+            const r = await deliveryAPI.getOrder(currentOrder._id);
+            setCurrentOrder(r.data.data);
+          } catch {}
+          // Also refresh group data if available
+          if (route.params?.group?._id) {
+            try {
+              const r = await groupAPI.get(route.params.group._id);
+              navigation.setParams({ group: r.data.data, order: r.data.data });
+            } catch {}
+          }
+          navigation.goBack();
+        }}
+      ]);
     } catch (err) {
       Alert.alert('Error', err.response?.data?.message || 'Failed to mark delivered');
     }
     setDelivering(false);
   };
 
-  const isDelivered = order.status === 'delivered';
+  const isDelivered = currentOrder.status === 'delivered';
 
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>

@@ -251,9 +251,11 @@ export default function DeliveryMapScreen({ navigation, route }) {
             <Text style={styles.routeText}>{`🚗 ${formatDistance(routeData.distance)}`}{routeData.duration ? ` · ${formatDuration(routeData.duration)}` : ''}{routeData.fallback ? ' · offline' : ''}</Text>
           )}
         </View>
-        <TouchableOpacity style={styles.listToggle} onPress={() => setShowList(!showList)}>
-          <Ionicons name={showList ? 'map-outline' : 'list-outline'} size={22} color={colors.white} />
-        </TouchableOpacity>
+        <View style={styles.topRight}>
+          <TouchableOpacity style={styles.listToggle} onPress={() => setShowList(!showList)}>
+            <Ionicons name={showList ? 'map-outline' : 'list-outline'} size={22} color={colors.white} />
+          </TouchableOpacity>
+        </View>
       </View>
 
       <TouchableOpacity 
