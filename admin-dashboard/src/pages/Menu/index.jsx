@@ -6,6 +6,7 @@ import Input, { Select } from '../../components/ui/Input';
 import Badge from '../../components/ui/Badge';
 import { Plus, Send, Pencil, Trash2, RefreshCw } from 'lucide-react';
 import toast from 'react-hot-toast';
+import axios from 'axios';
 
 const emptyItem = { name: '', category: '', description: '', sellingPrice: '', portionSize: '', isVeg: 'true', imageUrl: '' };
 
@@ -206,6 +207,20 @@ export default function MenuPage() {
     }
   };
 
+  const handleUnpublish = async () => {
+    if (!menuId) return;
+    if (!window.confirm('Unpublish this menu? You will be able to edit items again.')) return;
+    try {
+      await axios.patch(`${import.meta.env.VITE_API_BASE_URL || '/api/v1'}/menus/${menuId}/unpublish`, {}, {
+        headers: { Authorization: `Bearer ${localStorage.getItem('adminToken')}` },
+      });
+      toast.success('Menu unpublished. You can now edit items.');
+      await loadMenus(menuId);
+    } catch (err) {
+      toast.error(err.response?.data?.message || 'Error unpublishing menu');
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5">
@@ -242,6 +257,11 @@ export default function MenuPage() {
               <Button onClick={handlePublish} variant="success" disabled={publishing || selectedMenu?.isPublished}>
                 <Send size={15} /> {selectedMenu?.isPublished ? 'Published' : (publishing ? 'Publishing...' : 'Publish')}
               </Button>
+              {selectedMenu?.isPublished && (
+                <Button onClick={() => handleUnpublish()} variant="outline" className="border-amber-200 text-amber-600 hover:bg-amber-50">
+                  Unpublish
+                </Button>
+              )}
             </>
           )}
         </div>
