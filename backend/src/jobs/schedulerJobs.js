@@ -18,28 +18,17 @@ const startSchedulerJobs = () => {
     try {
       const now = new Date();
 
-      // Auto-open DRAFT schedules when startTime is reached
-      const draftToOpen = await BookingSchedule.find({
-        status: SCHEDULE_STATUS.DRAFT,
+      // Auto-open schedules when startTime is reached (created as DRAFT)
+      const toOpen = await BookingSchedule.find({
+        status: { $in: [SCHEDULE_STATUS.DRAFT, SCHEDULE_STATUS.PUBLISHED] },
         startTime: { $lte: now },
+        closeTime: { $gt: now },
       });
-      for (const s of draftToOpen) {
+      for (const s of toOpen) {
         s.status = SCHEDULE_STATUS.OPEN;
         s.hasOpenedOnce = true;
         await s.save();
-        console.log(`[Scheduler] Auto-opened DRAFT schedule ${s._id} at start time`);
-      }
-
-      // Schedules to open (old system - for PUBLISHED schedules)
-      const publishedToOpen = await BookingSchedule.find({
-        status: SCHEDULE_STATUS.PUBLISHED,
-        startTime: { $lte: now },
-      });
-      for (const s of publishedToOpen) {
-        s.status = SCHEDULE_STATUS.OPEN;
-        s.hasOpenedOnce = true;
-        await s.save();
-        console.log(`[Scheduler] Opened PUBLISHED schedule ${s._id}`);
+        console.log(`[Scheduler] Opened schedule ${s._id} at start time`);
       }
 
       // Send availability notification 1 hour before operation
@@ -55,13 +44,16 @@ const startSchedulerJobs = () => {
         await sendAvailabilityNotifications(s);
       }
 
-      // Schedules to close
+      // Schedules to close (OPEN window ended, or DRAFT whose window was missed)
       const toClose = await BookingSchedule.find({
-        status: SCHEDULE_STATUS.OPEN,
+        status: { $in: [SCHEDULE_STATUS.OPEN, SCHEDULE_STATUS.DRAFT, SCHEDULE_STATUS.PUBLISHED] },
         closeTime: { $lte: now },
       });
       for (const s of toClose) {
+        if (s.status === SCHEDULE_STATUS.CLOSED) continue;
+        const wasOpen = s.status === SCHEDULE_STATUS.OPEN;
         s.status = SCHEDULE_STATUS.CLOSED;
+        if (wasOpen || new Date(s.startTime) <= now) s.hasOpenedOnce = true;
         await s.save();
         console.log(`[Scheduler] Closed schedule ${s._id}. Starting grouping...`);
         const grouping = await runGrouping(s);

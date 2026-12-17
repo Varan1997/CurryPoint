@@ -32,8 +32,25 @@ exports.list = async (req, res) => {
   try {
     const schedules = await BookingSchedule.find()
       .populate('businessUnit')
-      .sort({ date: -1 });
-    return success(res, schedules);
+      .sort({ date: -1, startTime: -1 });
+
+    // Keep statuses in sync with time so admin always sees real state.
+    const now = new Date();
+    const result = [];
+    for (const s of schedules) {
+      let computed = SCHEDULE_STATUS.DRAFT;
+      if (now >= new Date(s.closeTime)) computed = SCHEDULE_STATUS.CLOSED;
+      else if (now >= new Date(s.startTime)) computed = SCHEDULE_STATUS.OPEN;
+
+      if (s.status !== computed) {
+        s.status = computed;
+        if (computed === SCHEDULE_STATUS.OPEN) s.hasOpenedOnce = true;
+        await s.save();
+      }
+      result.push(s);
+    }
+
+    return success(res, result);
   } catch (err) {
     return error(res, err.message, 500);
   }
@@ -80,43 +97,55 @@ exports.getToday = async (req, res) => {
   try {
     const businessUnit = req.query.businessUnit;
     if (!businessUnit) return error(res, 'Business unit is required', 400);
-    
+
     const today = new Date().toISOString().split('T')[0];
-    
-    console.log(`[getToday] Query: date=${today}, businessUnit=${businessUnit}`);
-    
+
     // Query with PRIMARY read preference to avoid stale secondaries
-    let schedule = await BookingSchedule.findOne({
+    const schedule = await BookingSchedule.findOne({
       date: today,
       businessUnit,
     })
-    .read('primary')
-    .populate('businessUnit')
-    .lean();
-    
-    console.log(`[getToday] Raw result:`, schedule ? JSON.stringify({ _id: String(schedule._id), startTime: schedule.startTime, closeTime: schedule.closeTime }) : 'null');
-    
+      .read('primary')
+      .populate('businessUnit');
+
     if (!schedule) return success(res, null);
-    
-    // Check current time and update status dynamically (without saving to DB)
+
+    // Compute status from time: DRAFT (before start) -> OPEN (window) -> CLOSED (after close)
     const now = new Date();
     const startTime = new Date(schedule.startTime);
     const closeTime = new Date(schedule.closeTime);
-    
-    let computedStatus = schedule.status;
-    
-    if (now >= startTime && now < closeTime) {
-      computedStatus = SCHEDULE_STATUS.OPEN;
-    } else if (now >= closeTime) {
+
+    let computedStatus = SCHEDULE_STATUS.DRAFT;
+    if (now >= closeTime) {
       computedStatus = SCHEDULE_STATUS.CLOSED;
-    } else if (now < startTime) {
-      computedStatus = SCHEDULE_STATUS.DRAFT;
+    } else if (now >= startTime) {
+      computedStatus = SCHEDULE_STATUS.OPEN;
     }
-    
-    schedule.status = computedStatus;
-    
-    console.log(`[getToday] Response:`, JSON.stringify({ _id: String(schedule._id), startTime: schedule.startTime, closeTime: schedule.closeTime, status: schedule.status }));
-    
+
+    const statusChanged = schedule.status !== computedStatus;
+    if (statusChanged) {
+      schedule.status = computedStatus;
+      if (computedStatus === SCHEDULE_STATUS.OPEN) schedule.hasOpenedOnce = true;
+      await schedule.save();
+
+      // If we crossed into CLOSED outside the cron tick, trigger grouping once.
+      if (computedStatus === SCHEDULE_STATUS.CLOSED) {
+        try {
+          const grouping = await runGrouping(schedule);
+          const partners = await DeliveryPartner.find({ businessUnit: schedule.businessUnit, isActive: true });
+          for (const partner of partners) {
+            await notificationService.sendToPartner(partner, NOTIFICATION_TYPES.BOOKING_CLOSE, {
+              title: 'Booking closed',
+              body: 'Orders are ready. Check your delivery groups and claim them.',
+              data: { scheduleId: schedule._id.toString(), groupCount: grouping?.groupsCreated || 0 },
+            });
+          }
+        } catch (sideErr) {
+          console.error('[getToday] Close side-effects failed:', sideErr.message);
+        }
+      }
+    }
+
     return success(res, schedule);
   } catch (err) {
     console.error(`[getToday] Error:`, err.message);
