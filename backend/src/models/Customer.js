@@ -23,6 +23,10 @@ const customerSchema = new mongoose.Schema(
       type: String,
       trim: true,
     },
+    addressLine: { type: String, trim: true, default: '' },
+    houseNumber: { type: String, trim: true, default: '' },
+    landmark: { type: String, trim: true, default: '' },
+    formattedAddress: { type: String, trim: true, default: '' },
     registeredLocation: {
       type: {
         type: String,

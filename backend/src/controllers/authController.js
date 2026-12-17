@@ -44,7 +44,7 @@ exports.sendOTP = async (req, res) => {
 // ─── Customer: Verify OTP + Register or Login ─────────────────────────────────
 exports.verifyOTPAndRegister = async (req, res) => {
   try {
-    const { mobile, otp, name, pinCode, latitude, longitude } = req.body;
+    const { mobile, otp, name, pinCode, latitude, longitude, addressLine, houseNumber, landmark, formattedAddress } = req.body;
 
     // Validate OTP (verifyOTP is async — 2Factor uses a network call)
     const result = await verifyOTP(mobile, otp);
@@ -80,6 +80,10 @@ exports.verifyOTPAndRegister = async (req, res) => {
         name: name.trim(),
         mobile,
         pinCode,
+        addressLine: typeof addressLine === 'string' ? addressLine.trim() : '',
+        houseNumber: typeof houseNumber === 'string' ? houseNumber.trim() : '',
+        landmark: typeof landmark === 'string' ? landmark.trim() : '',
+        formattedAddress: typeof formattedAddress === 'string' ? formattedAddress.trim() : '',
         registeredLocation: { type: 'Point', coordinates: [lng, lat] },
         registeredBU: matchedBU._id,
         isEligible: true,
@@ -94,6 +98,12 @@ exports.verifyOTPAndRegister = async (req, res) => {
           customer.registeredLocation = { type: 'Point', coordinates: [lng, lat] };
           customer.registeredBU = matchedBU._id;
           customer.isEligible = true;
+          if (typeof addressLine === 'string' && addressLine.trim()) customer.addressLine = addressLine.trim();
+          if (typeof houseNumber === 'string' && houseNumber.trim()) customer.houseNumber = houseNumber.trim();
+          if (typeof landmark === 'string' && landmark.trim()) customer.landmark = landmark.trim();
+          if (typeof formattedAddress === 'string' && formattedAddress.trim()) customer.formattedAddress = formattedAddress.trim();
+          if (typeof pinCode === 'string' && pinCode.trim()) customer.pinCode = pinCode.trim();
+          if (typeof name === 'string' && name.trim().length >= 2) customer.name = name.trim();
           await customer.save();
         }
       }
@@ -132,26 +142,17 @@ exports.partnerSendOTP = async (req, res) => {
     const { mobile } = req.body;
     if (!mobile) return error(res, 'Mobile number is required', 400);
 
-    // Find partner user
+    // Partner must be created by admin first
     const user = await User.findOne({ mobile, role: ROLES.PARTNER });
     if (!user) {
       return error(res, 'Partner account not found. Please contact admin for registration.', 404);
     }
 
-    // Generate OTP
     const otp = generateOTP();
-    
-    // Store OTP in database (User model) for persistence
-    user.otpCode = otp;
-    user.otpExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
-    await user.save();
-
     console.log(`[Partner OTP] Mobile: ${mobile}, OTP: ${otp}`);
-    
-    // Send OTP (this will also store in cache via sendOTP function)
-    await sendOTP(mobile, otp);
+    await sendOTP(mobile, otp); // stores local OTP in dev; uses 2Factor AUTOGEN in prod when key is set
 
-    return success(res, {}, 'OTP sent successfully to partner');
+    return success(res, {}, 'OTP sent successfully');
   } catch (err) {
     return error(res, err.message, 500);
   }
