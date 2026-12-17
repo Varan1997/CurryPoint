@@ -75,18 +75,20 @@ exports.getActive = async (req, res) => {
   try {
     const now = new Date();
     const businessUnit = req.query.businessUnit;
-    
+
     const filter = {
-      status: SCHEDULE_STATUS.OPEN,
       startTime: { $lte: now },
-      closeTime: { $gte: now },
+      closeTime: { $gt: now },
+      status: { $ne: SCHEDULE_STATUS.CLOSED },
     };
-    
-    if (businessUnit) {
-      filter.businessUnit = businessUnit;
+    if (businessUnit) filter.businessUnit = businessUnit;
+
+    const schedule = await BookingSchedule.findOne(filter).sort({ startTime: -1 }).populate('businessUnit');
+    if (schedule && schedule.status !== SCHEDULE_STATUS.OPEN) {
+      schedule.status = SCHEDULE_STATUS.OPEN;
+      schedule.hasOpenedOnce = true;
+      await schedule.save();
     }
-    
-    const schedule = await BookingSchedule.findOne(filter).populate('businessUnit');
     return success(res, schedule);
   } catch (err) {
     return error(res, err.message, 500);

@@ -45,30 +45,25 @@ export default function MenuScreen({ navigation }) {
       const r = await menuAPI.getToday(businessUnitId);
       setMenu(r.data?.data || null);
 
-      // Load booking schedule info
+      // Load booking schedule info (time window decides open/close)
       try {
-        const sRes = await scheduleAPI.getToday(businessUnitId);
-        let scheduleData = sRes.data?.data || null;
-
-        // Fallback: if today's endpoint misses/stale, use any schedule whose time window is open now
         const windowOpen = (x) => {
           if (!x?.startTime || !x?.closeTime) return false;
           const now = Date.now();
-          const st = new Date(x.startTime).getTime();
-          const ct = new Date(x.closeTime).getTime();
-          return now >= st && now < ct;
+          return now >= new Date(x.startTime).getTime() && now < new Date(x.closeTime).getTime();
         };
 
-        if (!windowOpen(scheduleData)) {
-          try {
-            const listRes = await scheduleAPI.list(businessUnitId);
-            const list = Array.isArray(listRes.data?.data) ? listRes.data.data : [];
-            const active = list.find(windowOpen);
-            if (active) scheduleData = active;
-          } catch {}
-        }
+        const [todayRes, activeRes] = await Promise.allSettled([
+          scheduleAPI.getToday(businessUnitId),
+          scheduleAPI.list(businessUnitId), // /schedules/active fallback
+        ]);
 
-        setSchedule(scheduleData);
+        const todayData = todayRes.status === 'fulfilled' ? (todayRes.value.data?.data || null) : null;
+        const activeData = activeRes.status === 'fulfilled' ? (activeRes.value.data?.data || null) : null;
+
+        // Prefer whichever is actually open right now by real time.
+        const picked = [activeData, todayData].find(windowOpen) || activeData || todayData || null;
+        setSchedule(picked);
       } catch (err) {
         setSchedule(null);
       }
