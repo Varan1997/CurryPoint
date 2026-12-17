@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, StyleSheet, Alert, Platform } from 'react-native';
+import { View, Text, StyleSheet, Alert, Platform, Modal } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../utils/theme';
 import { useDispatch } from 'react-redux';
@@ -8,6 +8,7 @@ import { clearCart } from '../../store/slices/cartSlice';
 import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
 import Header from '../../components/common/Header';
 import Button from '../../components/common/Button';
+import RazorpayCheckout from '../../components/common/RazorpayCheckout';
 
 const loadRazorpayWebScript = () => new Promise((resolve) => {
   if (Platform.OS !== 'web') return resolve(false);
@@ -45,16 +46,6 @@ const openRazorpayWebCheckout = async (options) => {
   });
 };
 
-const openRazorpayNativeCheckout = async (options) => {
-  let RazorpayCheckout;
-  try {
-    RazorpayCheckout = require('react-native-razorpay').default;
-  } catch (e) {
-    throw new Error('Razorpay native SDK not installed. Install react-native-razorpay and rebuild the app.');
-  }
-  return RazorpayCheckout.open(options);
-};
-
 export default function PaymentScreen({ navigation, route }) {
   const { colors, isDark } = useTheme();
   const styles = makeStyles(colors, isDark);
@@ -63,6 +54,24 @@ export default function PaymentScreen({ navigation, route }) {
   const insets = useSafeAreaInsets();
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState('idle'); // idle | processing | success | failed
+  const [checkout, setCheckout] = useState(null); // { options, resolve, reject }
+
+  const openNativeCheckout = (options) => new Promise((resolve, reject) => {
+    setCheckout({ options, resolve, reject });
+  });
+
+  const handleCheckoutResult = (result) => {
+    if (!checkout) return;
+    const { resolve, reject } = checkout;
+    setCheckout(null);
+    if (result?.type === 'success') {
+      resolve(result.payload);
+    } else if (result?.type === 'cancel') {
+      reject(new Error('Payment cancelled'));
+    } else {
+      reject(new Error(result?.payload?.description || 'Payment failed'));
+    }
+  };
 
   const amountLabel = useMemo(() => `Rs ${order?.totalAmount ?? 0}`, [order?.totalAmount]);
 
@@ -109,7 +118,7 @@ export default function PaymentScreen({ navigation, route }) {
 
       const result = Platform.OS === 'web'
         ? await openRazorpayWebCheckout(options)
-        : await openRazorpayNativeCheckout(options);
+        : await openNativeCheckout(options);
 
       const verifyRes = await paymentAPI.verify({
         gatewayOrderId,
@@ -172,6 +181,14 @@ export default function PaymentScreen({ navigation, route }) {
           <Button title="Cancel" onPress={() => navigation.goBack()} variant="ghost" size="full" />
         )}
       </View>
+
+      {checkout && (
+        <Modal visible transparent animationType="slide" onRequestClose={() => handleCheckoutResult({ type: 'cancel' })}>
+          <View style={styles.checkoutModal}>
+            <RazorpayCheckout options={checkout.options} onResult={handleCheckoutResult} />
+          </View>
+        </Modal>
+      )}
     </View>
   );
 }
@@ -191,4 +208,5 @@ const makeStyles = (colors, isDark) => StyleSheet.create({
   errorBanner: { backgroundColor: colors.error + '15', borderRadius: RADIUS.lg, padding: 14, marginVertical: 12 },
   errorText: { color: colors.error, fontSize: SIZES.base, textAlign: 'center' },
   payBtn: { marginTop: 24, marginBottom: 12 },
+  checkoutModal: { flex: 1, backgroundColor: colors.background },
 });
