@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, RefreshControl } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSelector, useDispatch } from 'react-redux';
@@ -15,13 +15,15 @@ import { format } from 'date-fns';
 
 export default function HomeScreen({ navigation }) {
   const { colors, isDark } = useTheme();
-  const styles = makeStyles(colors, isDark);
   const dispatch = useDispatch();
   const { customer } = useSelector((s) => s.auth);
+  const { orders } = useSelector((s) => s.order);
   const [recentOrders, setRecentOrders] = useState([]);
   const [refreshing, setRefreshing]     = useState(false);
   const [logoutVisible, setLogoutVisible] = useState(false);
   const insets = useSafeAreaInsets();
+
+  const styles = useMemo(() => makeStyles(colors, isDark, recentOrders, orders), [colors, isDark, recentOrders, orders]);
 
   const load = async () => {
     try {
@@ -139,7 +141,7 @@ export default function HomeScreen({ navigation }) {
   );
 }
 
-const makeStyles = (colors, isDark) => StyleSheet.create({
+const makeStyles = (colors, isDark, recentOrders, orders) => StyleSheet.create({
   container:       { flex: 1, backgroundColor: colors.background },
   content:         { paddingHorizontal: 20 },
   greetRow:        { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 22 },
