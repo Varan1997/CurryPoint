@@ -41,13 +41,24 @@ const setup = async () => {
     console.log('\n📝 Creating BusinessUnit...');
     let bu = await BusinessUnit.findOne({ name: 'Test Restaurant' });
     if (!bu) {
+      // Get Hyderabad coordinates
+      const hyderabadLat = 17.3850;
+      const hyderabadLng = 78.4867;
+      
       bu = await BusinessUnit.create({
         name: 'Test Restaurant',
         description: 'Test restaurant for local development',
+        pincode: '500001',
+        area: 'Hyderabad',
+        subArea: 'Gandhi Nagar',
+        district: 'Ranga Reddy',
+        state: 'Telangana',
+        lat: hyderabadLat,
+        lng: hyderabadLng,
         location: {
           address: '123 Main St, Test City',
           city: 'Test City',
-          coordinates: [78.4867, 17.3850], // Hyderabad
+          coordinates: [hyderabadLng, hyderabadLat],
         },
         cuisineTypes: ['Indian', 'North Indian'],
         isEnabled: true,
@@ -63,7 +74,18 @@ const setup = async () => {
       });
       console.log('✅ BusinessUnit created:', bu._id);
     } else {
-      console.log('✅ BusinessUnit already exists:', bu._id);
+      // Update existing BU to add lat/lng if missing
+      const updateData = {};
+      if (bu.lat == null || bu.lng == null) {
+        updateData.lat = 17.3850;
+        updateData.lng = 78.4867;
+      }
+      if (Object.keys(updateData).length > 0) {
+        await BusinessUnit.findByIdAndUpdate(bu._id, updateData);
+        console.log('✅ BusinessUnit updated with lat/lng');
+      } else {
+        console.log('✅ BusinessUnit already exists with lat/lng:', bu._id);
+      }
     }
 
     // 3. Create ServiceArea (Radius)
@@ -82,6 +104,14 @@ const setup = async () => {
       });
       console.log('✅ ServiceArea created:', area._id);
     } else {
+      // Update existing ServiceArea to add lat/lng if missing
+      if (!area.lat || !area.lng) {
+        await ServiceArea.findByIdAndUpdate(area._id, {
+          lat: 17.3850,
+          lng: 78.4867,
+        });
+        console.log('✅ ServiceArea updated with lat/lng');
+      }
       console.log('✅ ServiceArea already exists:', area._id);
     }
 

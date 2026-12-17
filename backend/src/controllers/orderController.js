@@ -145,7 +145,20 @@ exports.getOrder = async (req, res) => {
         return error(res, 'Access denied', 403);
       }
     }
-    return success(res, order);
+    
+    // Add lat/lng to businessUnit response if not present
+    const orderData = order.toObject();
+    if (orderData.businessUnit && !orderData.businessUnit.lat && !orderData.businessUnit.lng) {
+      // Try to get coordinates from serviceArea
+      const ServiceArea = require('../models/ServiceArea');
+      const serviceArea = await ServiceArea.findOne({ businessUnit: order.businessUnit });
+      if (serviceArea?.center?.coordinates?.length >= 2) {
+        orderData.businessUnit.lat = serviceArea.center.coordinates[1];
+        orderData.businessUnit.lng = serviceArea.center.coordinates[0];
+      }
+    }
+    
+    return success(res, orderData);
   } catch (err) {
     return error(res, err.message, 500);
   }
