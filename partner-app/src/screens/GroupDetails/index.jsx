@@ -147,10 +147,10 @@ export default function GroupDetailsScreen({ route, navigation }) {
           <TouchableOpacity 
             style={styles.primaryBtn}
             onPress={() => {
-              Alert.alert('Ready', 'Head to the Food Point to collect these orders!');
+              navigation.navigate('DeliveryMap', { group });
             }}
           >
-            <Text style={styles.primaryBtnText}>📍 Navigate to Food Point</Text>
+            <Text style={styles.primaryBtnText}>📍 Start Delivering</Text>
           </TouchableOpacity>
         </View>
       )}

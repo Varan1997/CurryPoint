@@ -33,9 +33,11 @@ export default function GroupsScreen({ navigation }) {
             setClaiming(group._id);
             try {
               await groupAPI.claim(group._id);
-              Alert.alert('✅ Claimed!', 'Head to the Food Point to collect orders.', [
-                { text: 'View Details', onPress: () => navigation.navigate('GroupDetails', { groupId: group._id }) }
-              ]);
+              Alert.alert('✅ Claimed!', 'Navigating to delivery map...');
+              navigation.reset({
+                index: 0,
+                routes: [{ name: 'DeliveryMap', params: { group } }],
+              });
               load();
             } catch (err) {
               Alert.alert('Not Available', err.response?.data?.message || 'Already claimed by another partner.');

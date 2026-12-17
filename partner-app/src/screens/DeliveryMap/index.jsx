@@ -23,12 +23,12 @@ const calculateDistance = (lat1, lon1, lat2, lon2) => {
   return R * c;
 };
 
-export default function DeliveryMapScreen({ navigation }) {
+export default function DeliveryMapScreen({ navigation, route }) {
   const { colors, isDark } = useTheme();
   const styles = makeStyles(colors, isDark);
   const { partner } = useSelector((s) => s.auth);
   const dispatch = useDispatch();
-  const [group, setGroup] = useState(null);
+  const [group, setGroup] = useState(route.params?.group || null);
   const [pickup, setPickup] = useState(null); // {latitude, longitude, label}
   const [myLocation, setMyLoc] = useState(null);
   const [showList, setShowList] = useState(false);
