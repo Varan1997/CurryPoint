@@ -83,6 +83,10 @@ export const scheduleAPI = {
     params: { businessUnit },
     headers: { 'Cache-Control': 'no-cache' },
   }),
+  list: (businessUnit) => api.get('/schedules/active', {
+    params: { businessUnit },
+    headers: { 'Cache-Control': 'no-cache' },
+  }),
 };
 
 export const orderAPI = {
