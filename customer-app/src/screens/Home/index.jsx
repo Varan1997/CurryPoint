@@ -1,5 +1,5 @@
-﻿import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, RefreshControl, Alert, Platform } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, RefreshControl } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSelector, useDispatch } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
@@ -7,9 +7,10 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { orderAPI } from '../../services/api';
 import { logoutCustomer } from '../../store/slices/authSlice';
 import { toggleTheme } from '../../store/slices/themeSlice';
-import { COLORS, SIZES, RADIUS, SHADOWS } from '../../constants/theme';
+import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
 import OrderStatusBadge from '../../components/order/OrderStatusBadge';
+import ConfirmModal from '../../components/common/ConfirmModal';
 import { format } from 'date-fns';
 
 export default function HomeScreen({ navigation }) {
@@ -19,6 +20,7 @@ export default function HomeScreen({ navigation }) {
   const { customer } = useSelector((s) => s.auth);
   const [recentOrders, setRecentOrders] = useState([]);
   const [refreshing, setRefreshing]     = useState(false);
+  const [logoutVisible, setLogoutVisible] = useState(false);
   const insets = useSafeAreaInsets();
 
   const load = async () => {
@@ -32,29 +34,19 @@ export default function HomeScreen({ navigation }) {
 
   const onRefresh = async () => { setRefreshing(true); await load(); setRefreshing(false); };
 
-  const handleLogout = () => {
-    const doLogout = async () => {
-      await dispatch(logoutCustomer());
-      const rootNav = navigation.getParent?.() || navigation;
-      rootNav.reset({ index: 0, routes: [{ name: 'Register' }] });
-    };
-
-    if (Platform.OS === 'web') {
-      // eslint-disable-next-line no-alert
-      if (window.confirm('Logout from this account?')) doLogout();
-      return;
-    }
-
-    Alert.alert('Logout', 'Logout from this account?', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Logout', style: 'destructive', onPress: doLogout },
-    ]);
+  const doLogout = async () => {
+    await dispatch(logoutCustomer());
+    const rootNav = navigation.getParent?.() || navigation;
+    rootNav.reset({ index: 0, routes: [{ name: 'Register' }] });
   };
+
+  const handleLogout = () => setLogoutVisible(true);
 
   const hour = new Date().getHours();
   const greeting = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
 
   return (
+    <>
     <ScrollView
       style={styles.container}
       contentContainerStyle={[styles.content, { paddingTop: insets.top + 16, paddingBottom: 32 }]}
@@ -72,6 +64,9 @@ export default function HomeScreen({ navigation }) {
           </TouchableOpacity>
           <TouchableOpacity onPress={() => navigation.navigate('Notifications')} style={styles.iconBtn}>
             <Ionicons name="notifications-outline" size={20} color={colors.text} />
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => navigation.navigate('Profile')} style={styles.iconBtn}>
+            <Ionicons name="person-outline" size={20} color={colors.text} />
           </TouchableOpacity>
           <TouchableOpacity onPress={handleLogout} style={[styles.iconBtn, styles.logoutBtn]}>
             <Ionicons name="log-out-outline" size={20} color={colors.error} />
@@ -95,22 +90,6 @@ export default function HomeScreen({ navigation }) {
           </View>
         </LinearGradient>
       </TouchableOpacity>
-
-      <View style={styles.quickRow}>
-        {[
-          { icon: 'restaurant-outline', label: 'Menu',   screen: 'Menu' },
-          { icon: 'receipt-outline',    label: 'Orders', screen: 'Orders' },
-          { icon: 'cart-outline',       label: 'Cart',   screen: 'Cart' },
-          { icon: 'notifications-outline', label: 'Alerts', screen: 'Notifications' },
-        ].map((q) => (
-          <TouchableOpacity key={q.label} style={styles.quickCard} onPress={() => navigation.navigate(q.screen)}>
-            <View style={styles.quickIcon}>
-              <Ionicons name={q.icon} size={20} color={colors.primary} />
-            </View>
-            <Text style={styles.quickLabel}>{q.label}</Text>
-          </TouchableOpacity>
-        ))}
-      </View>
 
       <View style={styles.sectionHeader}>
         <Text style={styles.sectionTitle}>Recent orders</Text>
@@ -142,6 +121,18 @@ export default function HomeScreen({ navigation }) {
         ))
       )}
     </ScrollView>
+    <ConfirmModal
+      visible={logoutVisible}
+      onClose={() => setLogoutVisible(false)}
+      onConfirm={doLogout}
+      title="Logout?"
+      message="You’ll need to sign in again to place or track orders."
+      confirmTitle="Logout"
+      cancelTitle="Stay"
+      icon="log-out-outline"
+      tone="danger"
+    />
+    </>
   );
 }
 
@@ -153,8 +144,8 @@ const makeStyles = (colors, isDark) => StyleSheet.create({
   name:            { fontSize: 30, fontWeight: '800', color: colors.text, letterSpacing: -0.5 },
   sub:             { fontSize: SIZES.sm, color: colors.textLight, marginTop: 4 },
   headerActions:   { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  iconBtn:         { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
-  logoutBtn:       { backgroundColor: '#FFF7F7' },
+  iconBtn:         { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
+  logoutBtn:       { backgroundColor: colors.error + '12' },
   heroBanner:      { borderRadius: 28, padding: 22, marginBottom: 22, flexDirection: 'row', alignItems: 'center', overflow: 'hidden', ...SHADOWS.md },
   heroCopy:        { flex: 1, paddingRight: 10 },
   heroPill:        { alignSelf: 'flex-start', backgroundColor: 'rgba(249,115,22,0.18)', paddingHorizontal: 10, paddingVertical: 6, borderRadius: RADIUS.full, marginBottom: 14 },
@@ -165,18 +156,14 @@ const makeStyles = (colors, isDark) => StyleSheet.create({
   heroCtaText:     { color: colors.white, fontWeight: '800', fontSize: SIZES.sm },
   heroArt:         { width: 96, height: 96, borderRadius: 48, backgroundColor: 'rgba(255,255,255,0.08)', alignItems: 'center', justifyContent: 'center' },
   heroEmoji:       { fontSize: 50 },
-  quickRow:        { flexDirection: 'row', gap: 12, marginBottom: 28 },
-  quickCard:       { flex: 1, backgroundColor: colors.white, borderRadius: 20, paddingVertical: 16, paddingHorizontal: 8, alignItems: 'center', gap: 10, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
-  quickIcon:       { width: 44, height: 44, borderRadius: 14, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  quickLabel:      { fontSize: SIZES.xs, fontWeight: '700', color: colors.textMid },
   sectionHeader:   { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
   sectionTitle:    { fontSize: SIZES.lg, fontWeight: '800', color: colors.text },
   sectionLink:     { fontSize: SIZES.sm, fontWeight: '700', color: colors.primary },
-  emptyCard:       { backgroundColor: colors.white, borderRadius: 24, padding: 28, alignItems: 'center', borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
+  emptyCard:       { backgroundColor: colors.surface, borderRadius: 24, padding: 28, alignItems: 'center', borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
   emptyIcon:       { width: 60, height: 60, borderRadius: 18, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
   emptyTitle:      { fontSize: SIZES.md, fontWeight: '800', color: colors.text, marginBottom: 6 },
   emptyText:       { fontSize: SIZES.sm, color: colors.textLight, textAlign: 'center', lineHeight: 20 },
-  orderCard:       { backgroundColor: colors.white, borderRadius: 22, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
+  orderCard:       { backgroundColor: colors.surface, borderRadius: 22, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
   orderTop:        { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10, gap: 12 },
   orderId:         { fontSize: SIZES.sm, fontWeight: '800', color: colors.text, marginBottom: 3 },
   orderDate:       { fontSize: SIZES.xs, color: colors.textLight },

@@ -1,4 +1,4 @@
-﻿import React, { useCallback, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { View, Text, FlatList, StyleSheet, ActivityIndicator, TouchableOpacity, RefreshControl } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
@@ -7,7 +7,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { addToCart, removeFromCart, selectCartCount } from '../../store/slices/cartSlice';
 import { menuAPI, scheduleAPI } from '../../services/api';
 import MenuItemCard from '../../components/menu/MenuItemCard';
-import { COLORS, SIZES, RADIUS, SHADOWS } from '../../constants/theme';
+import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -116,7 +116,7 @@ export default function MenuScreen({ navigation }) {
 
   return (
     <View style={styles.container}>
-      <LinearGradient colors={['#FFF7F1', colors.background]} style={[styles.header, { paddingTop: insets.top + 14 }]}>
+      <LinearGradient colors={[colors.primarySoft, colors.background]} style={[styles.header, { paddingTop: insets.top + 14 }]}>
         <View style={styles.headerTop}>
           <View>
             <Text style={styles.eyebrow}>Freshly prepared</Text>
@@ -143,7 +143,7 @@ export default function MenuScreen({ navigation }) {
 
       {schedule && (
         <View style={[styles.statusBanner, isBookingOpen ? styles.statusBannerOpen : styles.statusBannerClosed]}>
-          <View style={[styles.statusIconWrap, { backgroundColor: isBookingOpen ? '#ECFDF5' : '#FEF2F2' }]}>
+          <View style={[styles.statusIconWrap, { backgroundColor: isBookingOpen ? colors.success + '18' : colors.error + '12' }]}>
             <Ionicons name={isBookingOpen ? 'time-outline' : 'lock-closed-outline'} size={18} color={isBookingOpen ? colors.success : colors.error} />
           </View>
           <View style={{ flex: 1 }}>
@@ -154,8 +154,8 @@ export default function MenuScreen({ navigation }) {
                 : `Opens in ${timeUntilOpen || startTime || 'soon'}`}
             </Text>
           </View>
-          <View style={[styles.statusPill, { backgroundColor: isBookingOpen ? '#DCFCE7' : '#FEE2E2' }]}>
-            <Text style={[styles.statusPillText, { color: isBookingOpen ? '#166534' : '#B91C1C' }]}>{isBookingOpen ? 'OPEN' : 'CLOSED'}</Text>
+          <View style={[styles.statusPill, { backgroundColor: isBookingOpen ? colors.success + '20' : colors.error + '18' }]}>
+            <Text style={[styles.statusPillText, { color: isBookingOpen ? colors.success : colors.error }]}>{isBookingOpen ? 'OPEN' : 'CLOSED'}</Text>
           </View>
         </View>
       )}
@@ -199,7 +199,7 @@ export default function MenuScreen({ navigation }) {
 
       {cartCount > 0 && isBookingOpen && (
         <TouchableOpacity style={[styles.cartFabWrap, { bottom: insets.bottom + 16 }]} onPress={() => navigation.navigate('Cart')} activeOpacity={0.92}>
-          <LinearGradient colors={[colors.primary, '#F45D2C']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.cartFab}>
+          <LinearGradient colors={[colors.primary, colors.primaryDark]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.cartFab}>
             <View style={styles.cartFabLeft}>
               <View style={styles.cartCountBubble}><Text style={styles.cartCountText}>{cartCount}</Text></View>
               <Text style={styles.cartFabText}>View cart</Text>
@@ -225,15 +225,15 @@ const makeStyles = (colors, isDark) => StyleSheet.create({
   eyebrow:         { fontSize: SIZES.xs, fontWeight: '700', color: colors.primary, textTransform: 'uppercase', letterSpacing: 1.1, marginBottom: 6 },
   headerTitle:     { fontSize: 30, fontWeight: '800', color: colors.text, letterSpacing: -0.5 },
   headerDate:      { fontSize: SIZES.sm, color: colors.textMid, marginTop: 4 },
-  refreshBtn:      { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', ...SHADOWS.sm },
+  refreshBtn:      { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', ...SHADOWS.sm },
   filterRow:       { flexDirection: 'row', gap: 10 },
-  filterBtn:       { paddingHorizontal: 16, paddingVertical: 10, borderRadius: RADIUS.full, backgroundColor: colors.white, borderWidth: 1, borderColor: colors.border },
-  filterBtnActive: { borderColor: '#FED7C2', backgroundColor: colors.primarySoft },
+  filterBtn:       { paddingHorizontal: 16, paddingVertical: 10, borderRadius: RADIUS.full, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  filterBtnActive: { borderColor: colors.primary + '55', backgroundColor: colors.primarySoft },
   filterText:      { fontSize: SIZES.sm, fontWeight: '600', color: colors.textMid },
   filterTextActive:{ color: colors.primaryDark, fontWeight: '700' },
-  statusBanner:    { marginHorizontal: 20, marginTop: 6, marginBottom: 4, padding: 14, borderRadius: RADIUS.lg, borderWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.white },
-  statusBannerOpen: { borderColor: '#D1FAE5' },
-  statusBannerClosed: { borderColor: '#FEE2E2' },
+  statusBanner:    { marginHorizontal: 20, marginTop: 6, marginBottom: 4, padding: 14, borderRadius: RADIUS.lg, borderWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface },
+  statusBannerOpen: { borderColor: colors.success + '40' },
+  statusBannerClosed: { borderColor: colors.error + '35' },
   statusIconWrap:  { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
   statusBannerTitle: { fontSize: SIZES.sm, fontWeight: '700', color: colors.text },
   statusBannerTime: { fontSize: SIZES.xs, color: colors.textMid, marginTop: 2 },

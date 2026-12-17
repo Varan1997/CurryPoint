@@ -54,14 +54,14 @@ export const authAPI = {
 };
 
 export const menuAPI = {
-  getToday: (businessUnit) => api.get('/menus/today', { 
+  getToday: (businessUnit) => api.get('/menus/today', {
     params: { businessUnit },
     headers: { 'Cache-Control': 'no-cache' },
   }),
 };
 
 export const scheduleAPI = {
-  getToday: (businessUnit) => api.get('/schedules/today', { 
+  getToday: (businessUnit) => api.get('/schedules/today', {
     params: { businessUnit },
     headers: { 'Cache-Control': 'no-cache' },
   }),
@@ -90,4 +90,13 @@ export const notificationAPI = {
 
 export const callAPI = {
   end: (id) => api.post(`/calls/${id}/end`),
+};
+
+export const customerAPI = {
+  getMe: () => api.get('/customers/me'),
+  updateLocation: (data) => api.patch('/customers/me/location', data),
+  addAddress: (data) => api.post('/customers/me/addresses', data),
+  setDefaultAddress: (id) => api.patch(`/customers/me/addresses/${id}/default`),
+  deleteAddress: (id) => api.delete(`/customers/me/addresses/${id}`),
+  updatePushToken: (data) => api.patch('/customers/fcm-token', data),
 };

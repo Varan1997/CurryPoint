@@ -1,7 +1,7 @@
 ﻿import React from 'react';
 import { TouchableOpacity, Text, ActivityIndicator, StyleSheet, View, Platform } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { COLORS, RADIUS, SIZES } from '../../constants/theme';
+import { RADIUS, SIZES } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
 import * as Haptics from 'expo-haptics';
 
@@ -33,7 +33,7 @@ export default function Button({
   if (variant === 'primary') {
     return (
       <TouchableOpacity onPress={handlePress} disabled={isDisabled} activeOpacity={0.9} style={[styles.base, styles[`size_${size}`], isDisabled && styles.disabled, style]}>
-        <LinearGradient colors={isDisabled ? ['#F7B38A', '#F7B38A'] : [colors.primary, '#F45D2C']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.gradient, styles[`size_${size}`]]}>
+        <LinearGradient colors={isDisabled ? [colors.primaryDark, colors.primaryDark] : [colors.primary, colors.primaryDark]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.gradient, styles[`size_${size}`]]}>
           {content}
         </LinearGradient>
       </TouchableOpacity>

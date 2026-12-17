@@ -1,9 +1,9 @@
-﻿import React from 'react';
+import React from 'react';
 import { View, Text, FlatList, StyleSheet, TouchableOpacity } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSelector, useDispatch } from 'react-redux';
 import { addToCart, removeFromCart, deleteFromCart, selectCartTotal } from '../../store/slices/cartSlice';
-import { COLORS, SIZES, RADIUS, SHADOWS } from '../../constants/theme';
+import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
 import VegBadge from '../../components/common/VegBadge';
 import Button from '../../components/common/Button';
@@ -90,16 +90,16 @@ export default function CartScreen({ navigation }) {
 const makeStyles = (colors, isDark) => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   list: { padding: 20, paddingBottom: 10 },
-  row: { backgroundColor: colors.white, borderRadius: 20, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
+  row: { backgroundColor: colors.surface, borderRadius: 20, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
   rowTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   name: { flex: 1, fontSize: SIZES.base, fontWeight: '700', color: colors.text, lineHeight: 20 },
-  deleteBtn: { width: 32, height: 32, borderRadius: 16, backgroundColor: '#FEF2F2', alignItems: 'center', justifyContent: 'center' },
+  deleteBtn: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.error + '12', alignItems: 'center', justifyContent: 'center' },
   rowBottom: { marginTop: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   lineTotal: { fontSize: SIZES.lg, fontWeight: '800', color: colors.text },
   qtyControl: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.secondary, borderRadius: RADIUS.full, padding: 4 },
   qtyBtn: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.12)' },
   qty: { width: 30, textAlign: 'center', fontSize: SIZES.base, fontWeight: '800', color: colors.white },
-  summary: { backgroundColor: colors.white, borderRadius: 22, padding: 20, marginTop: 8, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
+  summary: { backgroundColor: colors.surface, borderRadius: 22, padding: 20, marginTop: 8, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
   summaryTitle: { fontSize: SIZES.base, fontWeight: '800', color: colors.text, marginBottom: 14 },
   summaryRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 6 },
   summaryLabel: { fontSize: SIZES.sm, color: colors.textMid },
@@ -111,7 +111,7 @@ const makeStyles = (colors, isDark) => StyleSheet.create({
   emptyIcon: { width: 78, height: 78, borderRadius: 24, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
   emptyTitle: { fontSize: SIZES.xl, fontWeight: '800', color: colors.text },
   emptySub: { fontSize: SIZES.base, color: colors.textLight, marginTop: 8, textAlign: 'center', lineHeight: 22 },
-  footer: { paddingHorizontal: 20, paddingTop: 14, backgroundColor: colors.white, borderTopWidth: 1, borderTopColor: colors.border, flexDirection: 'row', alignItems: 'center', gap: 16 },
+  footer: { paddingHorizontal: 20, paddingTop: 14, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border, flexDirection: 'row', alignItems: 'center', gap: 16 },
   footerMeta: { minWidth: 72 },
   footerTotalLabel: { fontSize: SIZES.xs, color: colors.textLight, fontWeight: '600', marginBottom: 2 },
   footerTotal: { fontSize: SIZES.xl, fontWeight: '800', color: colors.text },

@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -12,6 +12,8 @@ import SplashScreen          from '../screens/Splash';
 import OnboardingScreen      from '../screens/Onboarding';
 import RegisterScreen        from '../screens/Auth/RegisterScreen';
 import OTPScreen             from '../screens/Auth/OTPScreen';
+import LocationSetupScreen   from '../screens/Auth/LocationSetupScreen';
+import AddressDetailsScreen  from '../screens/Auth/AddressDetailsScreen';
 import LocationVerification  from '../screens/Auth/LocationVerification';
 import HomeScreen            from '../screens/Home';
 import MenuScreen            from '../screens/Menu';
@@ -22,6 +24,7 @@ import OrderConfirmation     from '../screens/OrderConfirmation';
 import OrderTracking         from '../screens/OrderTracking';
 import OrderHistory          from '../screens/OrderHistory';
 import NotificationsScreen   from '../screens/Notifications';
+import ProfileScreen         from '../screens/Profile';
 import IncomingCallScreen    from '../screens/IncomingCall';
 
 const Stack = createNativeStackNavigator();
@@ -97,6 +100,8 @@ export default function AppNavigator() {
         <Stack.Screen name="Onboarding"          component={OnboardingScreen} />
         <Stack.Screen name="Register"            component={RegisterScreen} />
         <Stack.Screen name="OTPVerification"     component={OTPScreen} />
+        <Stack.Screen name="LocationSetup"       component={LocationSetupScreen} />
+        <Stack.Screen name="AddressDetails"      component={AddressDetailsScreen} />
         <Stack.Screen name="LocationVerification" component={LocationVerification} />
         <Stack.Screen name="MainTabs"            component={MainTabs} />
         <Stack.Screen name="Checkout"            component={CheckoutScreen} />
@@ -104,6 +109,7 @@ export default function AppNavigator() {
         <Stack.Screen name="OrderConfirmation"   component={OrderConfirmation} />
         <Stack.Screen name="OrderTracking"       component={OrderTracking} />
         <Stack.Screen name="Notifications"       component={NotificationsScreen} options={{ animation: 'slide_from_bottom' }} />
+        <Stack.Screen name="Profile"             component={ProfileScreen} />
         <Stack.Screen name="IncomingCall"        component={IncomingCallScreen} options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
       </Stack.Navigator>
     </NavigationContainer>

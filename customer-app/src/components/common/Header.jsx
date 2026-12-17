@@ -1,8 +1,8 @@
-﻿import React from 'react';
+import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { COLORS, SIZES } from '../../constants/theme';
+import { SIZES } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
 
 export default function Header({ title, subtitle, onBack, right, transparent = false }) {
@@ -37,7 +37,7 @@ const makeStyles = (colors, isDark) => StyleSheet.create({
   container:     { backgroundColor: colors.background, paddingBottom: 14, paddingHorizontal: 20 },
   transparent:   { backgroundColor: 'transparent', borderBottomWidth: 0, position: 'absolute', top: 0, left: 0, right: 0, zIndex: 10 },
   row:           { flexDirection: 'row', alignItems: 'center' },
-  backBtn:       { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.75)' },
+  backBtn:       { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceAlt },
   titleWrap:     { flex: 1, alignItems: 'center', paddingHorizontal: 8 },
   title:         { fontSize: SIZES.lg, fontWeight: '800', color: colors.text, letterSpacing: -0.2 },
   titleWhite:    { color: colors.white },

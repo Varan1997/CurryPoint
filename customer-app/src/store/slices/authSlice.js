@@ -99,6 +99,7 @@ const authSlice = createSlice({
       state.token = null; state.customer = null; state.mobile = null;
       state.otpSent = false; state.error = null;
     },
+    setCustomer: (state, action) => { state.customer = action.payload; },
     updateFCMToken: (state, action) => {
       if (state.customer) state.customer.fcmToken = action.payload;
     },
@@ -131,5 +132,5 @@ const authSlice = createSlice({
   },
 });
 
-export const { clearError, clearOTPSent, clearSession, updateFCMToken } = authSlice.actions;
+export const { clearError, clearOTPSent, clearSession, setCustomer, updateFCMToken } = authSlice.actions;
 export default authSlice.reducer;

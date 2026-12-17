@@ -1,12 +1,15 @@
 import React, { useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, Animated, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { COLORS, SIZES, RADIUS, SHADOWS } from '../../constants/theme';
+import { useTheme } from '../../utils/theme';
+import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
 import Button from '../../components/common/Button';
 
 const nativeDriver = Platform.OS !== 'web';
 
-export default function OrderConfirmation({ navigation, route }) {
+export default function OrderConfirmationScreen({ navigation, route }) {
+  const { colors, isDark } = useTheme();
+  const styles = makeStyles(colors, isDark);
   const { order }  = route.params;
   const insets     = useSafeAreaInsets();
   const scaleAnim  = useRef(new Animated.Value(0)).current;
@@ -52,18 +55,18 @@ export default function OrderConfirmation({ navigation, route }) {
   );
 }
 
-const styles = StyleSheet.create({
-  container:   { flex: 1, backgroundColor: COLORS.background },
+const makeStyles = (colors, isDark) => StyleSheet.create({
+  container:   { flex: 1, backgroundColor: colors.background },
   content:     { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32 },
-  checkCircle: { width: 120, height: 120, borderRadius: 60, backgroundColor: '#d1fae5', alignItems: 'center', justifyContent: 'center', marginBottom: 32 },
+  checkCircle: { width: 120, height: 120, borderRadius: 60, backgroundColor: colors.success + '18', alignItems: 'center', justifyContent: 'center', marginBottom: 32 },
   checkEmoji:  { fontSize: 56 },
-  title:       { fontSize: SIZES.xxxl, fontWeight: '800', color: COLORS.text, marginBottom: 6 },
-  subtitle:    { fontSize: SIZES.base, color: COLORS.textMid, marginBottom: 8 },
-  orderId:     { fontSize: SIZES.sm, fontWeight: '700', color: COLORS.primary, letterSpacing: 1, marginBottom: 24 },
-  card:        { backgroundColor: COLORS.white, borderRadius: RADIUS.xl, padding: 20, width: '100%', ...SHADOWS.sm, marginBottom: 24 },
+  title:       { fontSize: SIZES.xxxl, fontWeight: '800', color: colors.text, marginBottom: 6 },
+  subtitle:    { fontSize: SIZES.base, color: colors.textMid, marginBottom: 8 },
+  orderId:     { fontSize: SIZES.sm, fontWeight: '700', color: colors.primary, letterSpacing: 1, marginBottom: 24 },
+  card:        { backgroundColor: colors.surface, borderRadius: RADIUS.xl, padding: 20, width: '100%', ...SHADOWS.sm, marginBottom: 24 },
   row:         { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 8 },
-  label:       { fontSize: SIZES.base, color: COLORS.textMid },
-  value:       { fontSize: SIZES.base, fontWeight: '600', color: COLORS.text },
-  note:        { fontSize: SIZES.sm, color: COLORS.textLight, textAlign: 'center', lineHeight: 20 },
+  label:       { fontSize: SIZES.base, color: colors.textMid },
+  value:       { fontSize: SIZES.base, fontWeight: '600', color: colors.text },
+  note:        { fontSize: SIZES.sm, color: colors.textLight, textAlign: 'center', lineHeight: 20 },
   footer:      { padding: 24, paddingTop: 0 },
 });

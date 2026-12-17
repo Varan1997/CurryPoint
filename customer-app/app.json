@@ -4,6 +4,7 @@
     "slug": "dinner-delivery-customer",
     "version": "1.0.0",
     "orientation": "portrait",
+    "newArchEnabled": true,
     "icon": "./assets/images/icon.png",
     "splash": {
       "image": "./assets/images/splash.png",
@@ -15,9 +16,10 @@
       "bundleIdentifier": "com.dinnerdelivery.customer",
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "We need your location to verify service eligibility and deliver to you.",
-        "NSLocationAlwaysAndWhenInUseUsageDescription": "We need your location for delivery.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "We need your location for delivery tracking and route calculation.",
         "NSCameraUsageDescription": "Required to capture delivery confirmation photos.",
-        "NSMicrophoneUsageDescription": "Required for in-app voice calls with your delivery partner."
+        "NSMicrophoneUsageDescription": "Required for in-app voice calls with your delivery partner.",
+        "NSLocationAlwaysUsageDescription": "We need your location for delivery tracking."
       }
     },
     "android": {
@@ -29,6 +31,7 @@
       "permissions": [
         "ACCESS_FINE_LOCATION",
         "ACCESS_COARSE_LOCATION",
+        "ACCESS_BACKGROUND_LOCATION",
         "CAMERA",
         "RECORD_AUDIO",
         "RECEIVE_BOOT_COMPLETED",
@@ -44,6 +47,13 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#00000000"
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "We need your location to verify service eligibility and deliver to you.",
+          "locationAlwaysAndWhenInUsePermission": "We need your location for delivery tracking and route calculation."
         }
       ]
     ],

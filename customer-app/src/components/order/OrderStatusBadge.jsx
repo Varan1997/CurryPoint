@@ -1,25 +1,25 @@
 ﻿import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { COLORS, SIZES, RADIUS } from '../../constants/theme';
+import { SIZES, RADIUS } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
 
 const STATUS_CONFIG = {
-  pending_payment:  { label: 'Pending Payment', color: '#f59e0b', bg: '#fef3c7' },
-  confirmed:        { label: 'Confirmed',        color: '#3b82f6', bg: '#dbeafe' },
-  grouped:          { label: 'Being Prepared',   color: '#8b5cf6', bg: '#ede9fe' },
-  out_for_delivery: { label: 'Out for Delivery', color: '#f97316', bg: '#ffedd5' },
-  delivered:        { label: 'Delivered',        color: '#10b981', bg: '#d1fae5' },
-  returned:         { label: 'Returned',         color: '#ef4444', bg: '#fee2e2' },
+  pending_payment:  { label: 'Pending Payment', color: 'warning', bg: 'warning' },
+  confirmed:        { label: 'Confirmed',        color: 'info', bg: 'info' },
+  grouped:          { label: 'Being Prepared',   color: 'primary', bg: 'primary' },
+  out_for_delivery: { label: 'Out for Delivery', color: 'primary', bg: 'primary' },
+  delivered:        { label: 'Delivered',        color: 'success', bg: 'success' },
+  returned:         { label: 'Returned',         color: 'error', bg: 'error' },
 };
 
 export default function OrderStatusBadge({ status }) {
   const { colors, isDark } = useTheme();
   const styles = makeStyles(colors, isDark);
-  const cfg = STATUS_CONFIG[status] || { label: status, color: colors.textLight, bg: colors.surfaceAlt };
+  const cfg = STATUS_CONFIG[status] || { label: status, color: 'textLight', bg: 'surfaceAlt' };
   return (
-    <View style={[styles.badge, { backgroundColor: cfg.bg }]}>
-      <View style={[styles.dot, { backgroundColor: cfg.color }]} />
-      <Text style={[styles.text, { color: cfg.color }]}>{cfg.label}</Text>
+    <View style={[styles.badge, { backgroundColor: colors[cfg.bg] + '18' }]}>
+      <View style={[styles.dot, { backgroundColor: colors[cfg.color] }]} />
+      <Text style={[styles.text, { color: colors[cfg.color] }]}>{cfg.label}</Text>
     </View>
   );
 }

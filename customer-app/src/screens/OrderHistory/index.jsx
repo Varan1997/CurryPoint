@@ -1,14 +1,17 @@
 import React, { useEffect } from 'react';
 import { View, Text, FlatList, StyleSheet, TouchableOpacity, RefreshControl } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTheme } from '../../utils/theme';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchMyOrders } from '../../store/slices/orderSlice';
 import OrderStatusBadge from '../../components/order/OrderStatusBadge';
-import { COLORS, SIZES, RADIUS, SHADOWS } from '../../constants/theme';
+import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
 import { format } from 'date-fns';
 import VegBadge from '../../components/common/VegBadge';
 
-export default function OrderHistory({ navigation }) {
+export default function OrderHistoryScreen({ navigation }) {
+  const { colors, isDark } = useTheme();
+  const styles = makeStyles(colors, isDark);
   const dispatch   = useDispatch();
   const { orders, loading } = useSelector((s) => s.order);
   const insets     = useSafeAreaInsets();
@@ -25,7 +28,7 @@ export default function OrderHistory({ navigation }) {
         data={orders}
         keyExtractor={(i) => i._id}
         contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 80 }]}
-        refreshControl={<RefreshControl refreshing={loading} onRefresh={() => dispatch(fetchMyOrders())} tintColor={COLORS.primary} />}
+        refreshControl={<RefreshControl refreshing={loading} onRefresh={() => dispatch(fetchMyOrders())} tintColor={colors.primary} />}
         renderItem={({ item }) => (
           <TouchableOpacity style={styles.card} onPress={() => navigation.navigate('OrderTracking', { orderId: item._id })} activeOpacity={0.85}>
             <View style={styles.cardTop}>
@@ -58,23 +61,23 @@ export default function OrderHistory({ navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
-  container:  { flex: 1, backgroundColor: COLORS.background },
-  header:     { paddingHorizontal: 20, paddingVertical: 16, backgroundColor: COLORS.white, borderBottomWidth: 1, borderBottomColor: COLORS.border, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  title:      { fontSize: SIZES.xl, fontWeight: '800', color: COLORS.text },
-  count:      { fontSize: SIZES.sm, color: COLORS.textLight },
+const makeStyles = (colors, isDark) => StyleSheet.create({
+  container:  { flex: 1, backgroundColor: colors.background },
+  header:     { paddingHorizontal: 20, paddingVertical: 16, backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.border, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  title:      { fontSize: SIZES.xl, fontWeight: '800', color: colors.text },
+  count:      { fontSize: SIZES.sm, color: colors.textLight },
   list:       { padding: 16 },
-  card:       { backgroundColor: COLORS.white, borderRadius: RADIUS.xl, padding: 16, marginBottom: 12, ...SHADOWS.sm },
+  card:       { backgroundColor: colors.surface, borderRadius: RADIUS.xl, padding: 16, marginBottom: 12, ...SHADOWS.sm },
   cardTop:    { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
-  orderId:    { fontSize: SIZES.sm, fontWeight: '700', color: COLORS.textMid },
+  orderId:    { fontSize: SIZES.sm, fontWeight: '700', color: colors.textMid },
   items:      { marginBottom: 10, gap: 4 },
   itemRow:    { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  itemName:   { fontSize: SIZES.sm, color: COLORS.textMid, flex: 1 },
-  more:       { fontSize: SIZES.xs, color: COLORS.textLight },
-  cardBottom: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 10, borderTopWidth: 1, borderTopColor: COLORS.border },
-  total:      { fontSize: SIZES.md, fontWeight: '700', color: COLORS.primary },
-  date:       { fontSize: SIZES.xs, color: COLORS.textLight },
+  itemName:   { fontSize: SIZES.sm, color: colors.textMid, flex: 1 },
+  more:       { fontSize: SIZES.xs, color: colors.textLight },
+  cardBottom: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.border },
+  total:      { fontSize: SIZES.md, fontWeight: '700', color: colors.primary },
+  date:       { fontSize: SIZES.xs, color: colors.textLight },
   empty:      { alignItems: 'center', paddingTop: 80 },
   emptyEmoji: { fontSize: 56, marginBottom: 16 },
-  emptyText:  { fontSize: SIZES.base, color: COLORS.textLight },
+  emptyText:  { fontSize: SIZES.base, color: colors.textLight },
 });

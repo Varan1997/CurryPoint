@@ -1,33 +1,47 @@
-﻿import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, Switch, Alert } from 'react-native';
+import React, { useEffect, useMemo, useState } from 'react';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSelector, useDispatch } from 'react-redux';
 import * as Location from 'expo-location';
 import { Ionicons } from '@expo/vector-icons';
 import { selectCartTotal } from '../../store/slices/cartSlice';
 import { placeOrder } from '../../store/slices/orderSlice';
-import { COLORS, SIZES, RADIUS, SHADOWS } from '../../constants/theme';
+import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
 import Header from '../../components/common/Header';
 import Button from '../../components/common/Button';
 import VegBadge from '../../components/common/VegBadge';
 
 export default function CheckoutScreen({ navigation }) {
-  const { colors, isDark } = useTheme();
-  const styles = makeStyles(colors, isDark);
+  const { colors } = useTheme();
+  const styles = makeStyles(colors);
   const dispatch = useDispatch();
   const insets = useSafeAreaInsets();
   const { customer } = useSelector((s) => s.auth);
   const cartItems = useSelector((s) => s.cart.items);
   const subtotal = useSelector(selectCartTotal);
   const { loading } = useSelector((s) => s.order);
-  const [useRegistered, setUseRegistered] = useState(true);
+  const addresses = useMemo(() => Array.isArray(customer?.addresses) ? customer.addresses : [], [customer]);
+  const [selectedAddressId, setSelectedAddressId] = useState(null);
+  const [useCurrentLocation, setUseCurrentLocation] = useState(false);
   const [locLoading, setLocLoading] = useState(false);
+
+  useEffect(() => {
+    if (useCurrentLocation) return;
+    if (selectedAddressId && addresses.some((a) => String(a._id) === String(selectedAddressId))) return;
+    const def = addresses.find((a) => a.isDefault) || addresses[0];
+    if (def?._id) setSelectedAddressId(String(def._id));
+  }, [addresses, selectedAddressId, useCurrentLocation]);
+
+  const selectedAddress = addresses.find((a) => String(a._id) === String(selectedAddressId));
+  const selectedLabel = selectedAddress
+    ? ([selectedAddress.houseNumber, selectedAddress.addressLine, selectedAddress.landmark].filter(Boolean).join(', ') || selectedAddress.formattedAddress || selectedAddress.label || 'Saved address')
+    : (customer?.formattedAddress || [customer?.houseNumber, customer?.addressLine].filter(Boolean).join(', ') || 'Saved address');
 
   const handlePlaceOrder = async () => {
     let latitude, longitude;
 
-    if (!useRegistered) {
+    if (useCurrentLocation) {
       setLocLoading(true);
       try {
         const { status } = await Location.requestForegroundPermissionsAsync();
@@ -45,7 +59,8 @@ export default function CheckoutScreen({ navigation }) {
 
     const payload = {
       items: cartItems.map((i) => ({ menuItemId: i.menuItem, quantity: i.quantity })),
-      useRegisteredLocation: useRegistered,
+      useRegisteredLocation: !useCurrentLocation && !selectedAddressId,
+      addressId: !useCurrentLocation ? selectedAddressId : undefined,
       latitude,
       longitude,
     };
@@ -63,20 +78,54 @@ export default function CheckoutScreen({ navigation }) {
       <Header title="Checkout" subtitle="Confirm details before payment" onBack={() => navigation.goBack()} />
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 110 }]}>
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Delivery location</Text>
+          <View style={styles.sectionRow}>
+            <Text style={styles.sectionTitle}>Delivery location</Text>
+            <TouchableOpacity onPress={() => navigation.navigate('LocationSetup', { mode: 'addAddress', returnTo: 'Checkout', makeDefault: addresses.length === 0 })}>
+              <Text style={styles.addLink}>+ Add address</Text>
+            </TouchableOpacity>
+          </View>
+
           <View style={styles.card}>
-            <View style={styles.locationRow}>
-              <View style={styles.locationIcon}><Ionicons name="location-outline" size={18} color={colors.primary} /></View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.locationLabel}>Use registered address</Text>
-                <Text style={styles.locationDetail}>
-                  {useRegistered
-                    ? (customer?.registeredLocation ? 'Your saved delivery location will be used.' : 'Saved location on your account.')
-                    : 'We’ll capture your current GPS location.'}
-                </Text>
+            {addresses.length > 0 ? addresses.map((a, idx) => {
+              const selected = !useCurrentLocation && String(selectedAddressId) === String(a._id);
+              const aCoords = a?.location?.coordinates || [];
+              const aText = [a.houseNumber, a.addressLine, a.landmark].filter(Boolean).join(', ') || a.formattedAddress || (aCoords.length === 2 ? `${Number(aCoords[1]).toFixed(5)}, ${Number(aCoords[0]).toFixed(5)}` : 'Saved address');
+              return (
+                <TouchableOpacity
+                  key={String(a._id || idx)}
+                  style={[styles.addrRow, idx !== addresses.length - 1 && styles.addrRowBorder]}
+                  onPress={() => { setUseCurrentLocation(false); setSelectedAddressId(String(a._id)); }}
+                  activeOpacity={0.8}
+                >
+                  <View style={[styles.radio, selected && styles.radioActive]}>
+                    {selected ? <View style={styles.radioDot} /> : null}
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                      <Text style={styles.locationLabel}>{a.label || `Address ${idx + 1}`}</Text>
+                      {a.isDefault ? <Text style={styles.defaultTag}>Default</Text> : null}
+                    </View>
+                    <Text style={styles.locationDetail}>{aText}</Text>
+                  </View>
+                </TouchableOpacity>
+              );
+            }) : (
+              <View style={styles.addrRow}>
+                <View style={[styles.radio, !useCurrentLocation && styles.radioActive]}>{!useCurrentLocation ? <View style={styles.radioDot} /> : null}</View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.locationLabel}>Saved address</Text>
+                  <Text style={styles.locationDetail}>{selectedLabel}</Text>
+                </View>
               </View>
-              <Switch value={useRegistered} onValueChange={setUseRegistered} thumbColor={colors.white} trackColor={{ true: colors.primary, false: '#D7DBE5' }} />
-            </View>
+            )}
+
+            <TouchableOpacity style={[styles.addrRow, { paddingTop: 12 }]} onPress={() => setUseCurrentLocation((v) => !v)} activeOpacity={0.8}>
+              <View style={[styles.radio, useCurrentLocation && styles.radioActive]}>{useCurrentLocation ? <View style={styles.radioDot} /> : null}</View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.locationLabel}>Use current GPS location</Text>
+                <Text style={styles.locationDetail}>We’ll capture your current GPS location for this order.</Text>
+              </View>
+            </TouchableOpacity>
           </View>
         </View>
 
@@ -123,21 +172,28 @@ export default function CheckoutScreen({ navigation }) {
   );
 }
 
-const makeStyles = (colors, isDark) => StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   content: { padding: 20 },
   section: { marginBottom: 20 },
-  sectionTitle: { fontSize: SIZES.sm, fontWeight: '800', color: colors.text, marginBottom: 10, letterSpacing: 0.2 },
-  card: { backgroundColor: colors.white, borderRadius: 22, padding: 18, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
-  locationRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
+  sectionTitle: { fontSize: SIZES.sm, fontWeight: '800', color: colors.text, letterSpacing: 0.2 },
+  addLink: { fontSize: SIZES.xs, fontWeight: '700', color: colors.primary },
+  card: { backgroundColor: colors.surface, borderRadius: 22, padding: 18, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
+  addrRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingVertical: 4 },
+  addrRowBorder: { borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: 12, marginBottom: 12 },
+  radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', marginTop: 2 },
+  radioActive: { borderColor: colors.primary },
+  radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary },
   locationIcon: { width: 38, height: 38, borderRadius: 12, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
   locationLabel: { fontSize: SIZES.base, fontWeight: '700', color: colors.text, marginBottom: 4 },
   locationDetail: { fontSize: SIZES.sm, color: colors.textMid, lineHeight: 20, paddingRight: 8 },
-  itemRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, marginBottom: 2, gap: 8, borderBottomWidth: 1, borderBottomColor: '#F1F3F7' },
+  defaultTag: { fontSize: 10, fontWeight: '700', color: colors.primary },
+  itemRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, marginBottom: 2, gap: 8, borderBottomWidth: 1, borderBottomColor: colors.border },
   itemName: { flex: 1, fontSize: SIZES.base, color: colors.text, fontWeight: '600' },
   itemQty: { fontSize: SIZES.sm, color: colors.textLight, minWidth: 28, textAlign: 'center' },
   itemTotal: { fontSize: SIZES.base, fontWeight: '700', color: colors.text, minWidth: 64, textAlign: 'right' },
-  bill: { backgroundColor: colors.white, borderRadius: 22, padding: 20, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm, marginBottom: 14 },
+  bill: { backgroundColor: colors.surface, borderRadius: 22, padding: 20, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm, marginBottom: 14 },
   billTitle: { fontSize: SIZES.base, fontWeight: '800', color: colors.text, marginBottom: 12 },
   billRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 6 },
   billLabel: { fontSize: SIZES.sm, color: colors.textMid },
@@ -147,10 +203,8 @@ const makeStyles = (colors, isDark) => StyleSheet.create({
   billTotalValue: { fontSize: SIZES.lg, fontWeight: '800', color: colors.primary },
   noteRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 4 },
   note: { fontSize: SIZES.sm, color: colors.textLight },
-  footer: { paddingHorizontal: 20, paddingTop: 14, backgroundColor: colors.white, borderTopWidth: 1, borderTopColor: colors.border, flexDirection: 'row', alignItems: 'center', gap: 16 },
+  footer: { paddingHorizontal: 20, paddingTop: 14, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border, flexDirection: 'row', alignItems: 'center', gap: 16 },
   footerMeta: { minWidth: 72 },
   footerTotalLabel: { fontSize: SIZES.xs, color: colors.textLight, fontWeight: '600', marginBottom: 2 },
   footerTotal: { fontSize: SIZES.xl, fontWeight: '800', color: colors.text },
 });
-
-

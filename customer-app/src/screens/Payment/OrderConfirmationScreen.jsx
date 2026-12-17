@@ -9,12 +9,15 @@ import {
   Linking,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTheme } from '../../utils/theme';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import { orderAPI } from '../../services/api';
-import { COLORS, SIZES, RADIUS } from '../../constants/theme';
+import { SIZES, RADIUS } from '../../constants/theme';
 import Button from '../../components/common/Button';
 
 export default function OrderConfirmationScreen() {
+  const { colors, isDark } = useTheme();
+  const styles = makeStyles(colors, isDark);
   const route = useRoute();
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
@@ -43,7 +46,7 @@ export default function OrderConfirmationScreen() {
   if (loading) {
     return (
       <View style={[styles.container, { paddingTop: insets.top, justifyContent: 'center' }]}>
-        <ActivityIndicator size="large" color={COLORS.primary} />
+        <ActivityIndicator size="large" color={colors.primary} />
         <Text style={[styles.subtitle, { marginTop: 16 }]}>Loading order details...</Text>
       </View>
     );
@@ -77,7 +80,7 @@ export default function OrderConfirmationScreen() {
       {/* Order Details */}
       <View style={styles.card}>
         <Text style={styles.sectionTitle}>Order Details</Text>
-        
+
         <View style={styles.detailRow}>
           <Text style={styles.detailLabel}>Order ID</Text>
           <Text style={styles.detailValue}>{orderId.slice(-8).toUpperCase()}</Text>
@@ -87,8 +90,8 @@ export default function OrderConfirmationScreen() {
 
         <View style={styles.detailRow}>
           <Text style={styles.detailLabel}>Status</Text>
-          <View style={[styles.badge, { backgroundColor: '#dcfce7', borderColor: '#86efac' }]}>
-            <Text style={[styles.badgeText, { color: '#166534' }]}>
+          <View style={[styles.badge, { backgroundColor: colors.success + '15', borderColor: colors.success + '45' }]}>
+            <Text style={[styles.badgeText, { color: colors.success }]}>
               🟢 {order?.status || 'Confirmed'}
             </Text>
           </View>
@@ -96,22 +99,15 @@ export default function OrderConfirmationScreen() {
 
         <View style={styles.detailRow}>
           <Text style={styles.detailLabel}>Total Amount</Text>
-          <Text style={[styles.detailValue, { color: COLORS.primary }]}>
+          <Text style={[styles.detailValue, { color: colors.primary }]}>
             ₹{order?.totalAmount?.toFixed(2) || '0.00'}
           </Text>
         </View>
 
-        {order?.deliveryCharge && (
-          <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>Delivery Charge</Text>
-            <Text style={styles.detailValue}>₹{order.deliveryCharge.toFixed(2)}</Text>
-          </View>
-        )}
-
         {order?.discount && (
           <View style={styles.detailRow}>
             <Text style={styles.detailLabel}>Discount</Text>
-            <Text style={[styles.detailValue, { color: COLORS.success }]}>
+            <Text style={[styles.detailValue, { color: colors.success }]}>
               -₹{order.discount.toFixed(2)}
             </Text>
           </View>
@@ -165,7 +161,7 @@ export default function OrderConfirmationScreen() {
       )}
 
       {/* What's Next */}
-      <View style={[styles.card, { backgroundColor: '#f0f9ff', borderColor: '#bfdbfe' }]}>
+      <View style={[styles.card, { backgroundColor: colors.info + '10', borderColor: colors.info + '35' }]}>
         <Text style={styles.sectionTitle}>What's Next?</Text>
         <View style={styles.stepRow}>
           <View style={styles.stepNumber}>
@@ -178,8 +174,8 @@ export default function OrderConfirmationScreen() {
         </View>
         <View style={styles.stepConnector} />
         <View style={styles.stepRow}>
-          <View style={[styles.stepNumber, { backgroundColor: '#e0e7ff' }]}>
-            <Text style={[styles.stepNumberText, { color: '#4f46e5' }]}>2</Text>
+          <View style={[styles.stepNumber, { backgroundColor: colors.info + '25' }]}>
+            <Text style={[styles.stepNumberText, { color: colors.info }]}>2</Text>
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.stepTitle}>Being Prepared</Text>
@@ -188,8 +184,8 @@ export default function OrderConfirmationScreen() {
         </View>
         <View style={styles.stepConnector} />
         <View style={styles.stepRow}>
-          <View style={[styles.stepNumber, { backgroundColor: '#f3e8ff' }]}>
-            <Text style={[styles.stepNumberText, { color: '#9333ea' }]}>3</Text>
+          <View style={[styles.stepNumber, { backgroundColor: colors.primarySoft }]}>
+            <Text style={[styles.stepNumberText, { color: colors.primary }]}>3</Text>
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.stepTitle}>On the Way</Text>
@@ -224,23 +220,23 @@ export default function OrderConfirmationScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors, isDark) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
   },
   content: {
     padding: 16,
     paddingBottom: 32,
   },
   successBox: {
-    backgroundColor: '#dcfce7',
+    backgroundColor: colors.success + '12',
     borderRadius: RADIUS.lg,
     padding: 24,
     alignItems: 'center',
     marginBottom: 24,
     borderWidth: 1,
-    borderColor: '#86efac',
+    borderColor: colors.success + '45',
   },
   successIcon: {
     fontSize: SIZES.xxxl * 1.5,
@@ -249,25 +245,25 @@ const styles = StyleSheet.create({
   successTitle: {
     fontSize: SIZES.xl,
     fontWeight: '800',
-    color: '#166534',
+    color: colors.success,
     marginBottom: 4,
   },
   successSubtitle: {
     fontSize: SIZES.sm,
-    color: '#16a34a',
+    color: colors.success,
   },
   card: {
-    backgroundColor: COLORS.white,
+    backgroundColor: colors.surface,
     borderRadius: RADIUS.lg,
     padding: 16,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
   },
   sectionTitle: {
     fontSize: SIZES.base,
     fontWeight: '700',
-    color: COLORS.text,
+    color: colors.text,
     marginBottom: 12,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
@@ -280,12 +276,12 @@ const styles = StyleSheet.create({
   },
   detailLabel: {
     fontSize: SIZES.sm,
-    color: COLORS.textLight,
+    color: colors.textLight,
     fontWeight: '500',
   },
   detailValue: {
     fontSize: SIZES.sm,
-    color: COLORS.text,
+    color: colors.text,
     fontWeight: '700',
   },
   badge: {
@@ -300,7 +296,7 @@ const styles = StyleSheet.create({
   },
   divider: {
     height: 1,
-    backgroundColor: COLORS.border,
+    backgroundColor: colors.border,
     marginVertical: 12,
   },
   itemRow: {
@@ -312,44 +308,44 @@ const styles = StyleSheet.create({
   itemName: {
     fontSize: SIZES.sm,
     fontWeight: '600',
-    color: COLORS.text,
+    color: colors.text,
   },
   itemQty: {
     fontSize: SIZES.xs,
-    color: COLORS.textLight,
+    color: colors.textLight,
     marginTop: 2,
   },
   itemPrice: {
     fontSize: SIZES.sm,
     fontWeight: '700',
-    color: COLORS.primary,
+    color: colors.primary,
   },
   noItems: {
     fontSize: SIZES.sm,
-    color: COLORS.textLight,
+    color: colors.textLight,
     textAlign: 'center',
     padding: 12,
   },
   addressText: {
     fontSize: SIZES.base,
     fontWeight: '600',
-    color: COLORS.text,
+    color: colors.text,
     marginBottom: 4,
   },
   addressDetail: {
     fontSize: SIZES.sm,
-    color: COLORS.textLight,
+    color: colors.textLight,
     marginBottom: 12,
     lineHeight: 18,
   },
   mapLink: {
     padding: 10,
-    backgroundColor: COLORS.primary + '10',
+    backgroundColor: colors.primary + '10',
     borderRadius: RADIUS.md,
     alignItems: 'center',
   },
   mapLinkText: {
-    color: COLORS.primary,
+    color: colors.primary,
     fontWeight: '600',
     fontSize: SIZES.sm,
   },
@@ -361,24 +357,24 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#86efac',
+    backgroundColor: colors.success + '25',
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
   },
   stepNumberText: {
-    color: '#166534',
+    color: colors.success,
     fontWeight: '700',
     fontSize: SIZES.base,
   },
   stepTitle: {
     fontSize: SIZES.sm,
     fontWeight: '700',
-    color: COLORS.text,
+    color: colors.text,
   },
   stepDesc: {
     fontSize: SIZES.xs,
-    color: COLORS.textLight,
+    color: colors.textLight,
     marginTop: 2,
   },
   stepConnector: {
@@ -387,7 +383,7 @@ const styles = StyleSheet.create({
     top: 40,
     width: 2,
     height: 30,
-    backgroundColor: '#bfdbfe',
+    backgroundColor: colors.border,
   },
   buttonGroup: {
     gap: 12,
@@ -397,42 +393,42 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 16,
     borderWidth: 2,
-    borderColor: COLORS.primary,
+    borderColor: colors.primary,
     borderRadius: RADIUS.lg,
     alignItems: 'center',
   },
   secondaryBtnText: {
-    color: COLORS.primary,
+    color: colors.primary,
     fontWeight: '700',
     fontSize: SIZES.base,
   },
   helpBox: {
-    backgroundColor: COLORS.white,
+    backgroundColor: colors.surface,
     borderRadius: RADIUS.lg,
     padding: 16,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
     alignItems: 'center',
   },
   helpTitle: {
     fontSize: SIZES.sm,
     fontWeight: '700',
-    color: COLORS.text,
+    color: colors.text,
     marginBottom: 8,
   },
   helpLink: {
     fontSize: SIZES.sm,
-    color: COLORS.primary,
+    color: colors.primary,
     fontWeight: '600',
   },
   errorText: {
     fontSize: SIZES.base,
-    color: COLORS.error,
+    color: colors.error,
     textAlign: 'center',
   },
   subtitle: {
     fontSize: SIZES.sm,
-    color: COLORS.textLight,
+    color: colors.textLight,
     textAlign: 'center',
   },
 });

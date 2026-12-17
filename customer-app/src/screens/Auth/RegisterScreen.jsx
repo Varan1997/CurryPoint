@@ -1,11 +1,11 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { View, Text, TextInput, StyleSheet, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useDispatch, useSelector } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
 import { sendOTP, clearError } from '../../store/slices/authSlice';
-import { COLORS, SIZES, RADIUS, SHADOWS } from '../../constants/theme';
+import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
 import Button from '../../components/common/Button';
 
@@ -97,16 +97,16 @@ const makeStyles = (colors, isDark) => StyleSheet.create({
   headerTitle: { fontSize: 36, fontWeight: '800', color: colors.white, marginBottom: 10, letterSpacing: -0.5 },
   headerSub:   { fontSize: SIZES.base, color: 'rgba(255,255,255,0.72)', lineHeight: 22, maxWidth: 300 },
   body:        { flex: 1, marginTop: -28, paddingHorizontal: 20, paddingBottom: 32 },
-  card:        { backgroundColor: colors.white, borderRadius: 28, padding: 24, borderWidth: 1, borderColor: colors.border, ...SHADOWS.md },
+  card:        { backgroundColor: colors.surface, borderRadius: 28, padding: 24, borderWidth: 1, borderColor: colors.border, ...SHADOWS.md },
   cardTitle:   { fontSize: SIZES.xl, fontWeight: '800', color: colors.text, marginBottom: 6 },
   cardSub:     { fontSize: SIZES.sm, color: colors.textMid, lineHeight: 20, marginBottom: 24 },
   label:       { fontSize: SIZES.xs, fontWeight: '700', color: colors.textMid, marginBottom: 10, textTransform: 'uppercase', letterSpacing: 0.8 },
-  inputRow:    { flexDirection: 'row', borderWidth: 1.5, borderColor: colors.border, borderRadius: 16, overflow: 'hidden', backgroundColor: '#FCFCFD' },
+  inputRow:    { flexDirection: 'row', borderWidth: 1.5, borderColor: colors.border, borderRadius: 16, overflow: 'hidden', backgroundColor: colors.inputBg },
   prefix:      { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.surfaceAlt, paddingHorizontal: 14, borderRightWidth: 1, borderRightColor: colors.border },
   flag:        { fontSize: 16 },
   prefixText:  { fontSize: SIZES.base, fontWeight: '700', color: colors.text },
   input:       { flex: 1, paddingHorizontal: 14, paddingVertical: 16, fontSize: SIZES.md, color: colors.text, fontWeight: '600' },
-  errorBox:    { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14, backgroundColor: '#FEF2F2', padding: 12, borderRadius: 12 },
+  errorBox:    { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14, backgroundColor: colors.error + '12', padding: 12, borderRadius: 12 },
   error:       { flex: 1, fontSize: SIZES.sm, color: colors.error },
   btn:         { marginTop: 24 },
   trustRow:    { flexDirection: 'row', justifyContent: 'center', gap: 20, marginTop: 20 },

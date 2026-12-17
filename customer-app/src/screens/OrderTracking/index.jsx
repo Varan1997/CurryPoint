@@ -6,7 +6,7 @@ import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
 import Header from '../../components/common/Header';
 import OrderStatusBadge from '../../components/order/OrderStatusBadge';
-import DeliveryMap from '../../components/order/DeliveryMap';
+// Import removed: DeliveryMap is disabled for mobile
 import VegBadge from '../../components/common/VegBadge';
 
 const STEPS = ['confirmed', 'grouped', 'out_for_delivery', 'delivered'];
@@ -97,9 +97,6 @@ export default function OrderTracking({ navigation, route }) {
             );
           })}
         </View>
-
-        {/* Live delivery route */}
-        <DeliveryMap order={order} />
 
         {/* Order items */}
         <View style={styles.itemsCard}>

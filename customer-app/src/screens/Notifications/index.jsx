@@ -1,22 +1,25 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, FlatList, StyleSheet, TouchableOpacity, RefreshControl } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTheme } from '../../utils/theme';
 import { notificationAPI } from '../../services/api';
 import Header from '../../components/common/Header';
-import { COLORS, SIZES, RADIUS, SHADOWS } from '../../constants/theme';
+import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
 import { format } from 'date-fns';
 
 const TYPE_CONFIG = {
-  ORDER_CONFIRMED:    { emoji: '✅', bg: '#d1fae5' },
-  ORDER_DELIVERED:    { emoji: '🎉', bg: '#d1fae5' },
-  PAYMENT_SUCCESS:    { emoji: '💳', bg: '#dbeafe' },
-  INCOMING_CALL:      { emoji: '📞', bg: '#fef3c7' },
-  BOOKING_OPEN:       { emoji: '🔔', bg: '#ede9fe' },
-  GROUP_AVAILABLE:    { emoji: '📦', bg: '#fff7ed' },
-  DEFAULT:            { emoji: '📢', bg: '#f1f5f9' },
+  ORDER_CONFIRMED:    { emoji: '✅', bg: 'success' },
+  ORDER_DELIVERED:    { emoji: '🎉', bg: 'success' },
+  PAYMENT_SUCCESS:    { emoji: '💳', bg: 'info' },
+  INCOMING_CALL:      { emoji: '📞', bg: 'warning' },
+  BOOKING_OPEN:       { emoji: '🔔', bg: 'primary' },
+  GROUP_AVAILABLE:    { emoji: '📦', bg: 'primary' },
+  DEFAULT:            { emoji: '📢', bg: 'textLight' },
 };
 
 export default function NotificationsScreen({ navigation }) {
+  const { colors, isDark } = useTheme();
+  const styles = makeStyles(colors, isDark);
   const [items, setItems]       = useState([]);
   const [loading, setLoading]   = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -43,12 +46,12 @@ export default function NotificationsScreen({ navigation }) {
         data={items}
         keyExtractor={(i) => i._id}
         contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 80 }]}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} tintColor={COLORS.primary} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} tintColor={colors.primary} colors={[colors.primary]} />}
         renderItem={({ item }) => {
           const cfg = TYPE_CONFIG[item.type] || TYPE_CONFIG.DEFAULT;
           return (
             <TouchableOpacity onPress={() => markRead(item._id)} style={[styles.card, !item.isRead && styles.cardUnread]} activeOpacity={0.8}>
-              <View style={[styles.iconBox, { backgroundColor: cfg.bg }]}>
+              <View style={[styles.iconBox, { backgroundColor: colors[cfg.bg] + (isDark ? '28' : '18') }]}>
                 <Text style={styles.icon}>{cfg.emoji}</Text>
               </View>
               <View style={styles.text}>
@@ -71,20 +74,20 @@ export default function NotificationsScreen({ navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
-  container:    { flex: 1, backgroundColor: COLORS.background },
+const makeStyles = (colors, isDark) => StyleSheet.create({
+  container:    { flex: 1, backgroundColor: colors.background },
   list:         { padding: 16 },
-  card:         { flexDirection: 'row', backgroundColor: COLORS.white, borderRadius: RADIUS.xl, padding: 16, marginBottom: 10, alignItems: 'flex-start', gap: 12, ...SHADOWS.sm },
-  cardUnread:   { backgroundColor: '#fff7ed', borderLeftWidth: 3, borderLeftColor: COLORS.primary },
+  card:         { flexDirection: 'row', backgroundColor: colors.surface, borderRadius: RADIUS.xl, padding: 16, marginBottom: 10, alignItems: 'flex-start', gap: 12, ...SHADOWS.sm },
+  cardUnread:   { backgroundColor: colors.primarySoft, borderLeftWidth: 3, borderLeftColor: colors.primary },
   iconBox:      { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   icon:         { fontSize: 22 },
   text:         { flex: 1, gap: 3 },
-  ntitle:       { fontSize: SIZES.base, fontWeight: '500', color: COLORS.text },
+  ntitle:       { fontSize: SIZES.base, fontWeight: '500', color: colors.text },
   ntitleUnread: { fontWeight: '700' },
-  nbody:        { fontSize: SIZES.sm, color: COLORS.textMid, lineHeight: 18 },
-  ntime:        { fontSize: SIZES.xs, color: COLORS.textLight },
-  dot:          { width: 8, height: 8, borderRadius: 4, backgroundColor: COLORS.primary, marginTop: 4 },
+  nbody:        { fontSize: SIZES.sm, color: colors.textMid, lineHeight: 18 },
+  ntime:        { fontSize: SIZES.xs, color: colors.textLight },
+  dot:          { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.primary, marginTop: 4 },
   empty:        { alignItems: 'center', paddingTop: 80 },
   emptyEmoji:   { fontSize: 56, marginBottom: 16 },
-  emptyText:    { fontSize: SIZES.base, color: COLORS.textLight },
+  emptyText:    { fontSize: SIZES.base, color: colors.textLight },
 });

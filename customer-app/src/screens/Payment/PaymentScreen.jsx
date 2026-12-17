@@ -10,12 +10,15 @@ import {
   Platform,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTheme } from '../../utils/theme';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import { paymentAPI } from '../../services/api';
-import { COLORS, SIZES, RADIUS } from '../../constants/theme';
+import { SIZES, RADIUS } from '../../constants/theme';
 import Button from '../../components/common/Button';
 
 export default function PaymentScreen() {
+  const { colors, isDark } = useTheme();
+  const styles = makeStyles(colors, isDark);
   const route = useRoute();
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
@@ -171,7 +174,7 @@ export default function PaymentScreen() {
         },
       },
       theme: {
-        color: COLORS.primary,
+        color: colors.primary,
       },
     });
 
@@ -196,7 +199,7 @@ export default function PaymentScreen() {
           contact: paymentOrderData.customer.mobile || '',
           name: paymentOrderData.customer.name || '',
         },
-        theme: { color: COLORS.primary },
+        theme: { color: colors.primary },
       };
 
       RazorpayCheckout.open(options)
@@ -235,7 +238,7 @@ export default function PaymentScreen() {
   if (loading && !paymentOrderData) {
     return (
       <View style={[styles.container, { paddingTop: insets.top }]}>
-        <ActivityIndicator size="large" color={COLORS.primary} />
+        <ActivityIndicator size="large" color={colors.primary} />
         <Text style={styles.loadingText}>Initializing Payment...</Text>
       </View>
     );
@@ -272,9 +275,9 @@ export default function PaymentScreen() {
           <Text style={styles.label}>Order ID</Text>
           <Text style={styles.value}>{orderId.slice(-8)}</Text>
         </View>
-        <View style={[styles.row, { borderTopWidth: 1, borderTopColor: COLORS.border, paddingTop: 12, marginTop: 12 }]}>
+        <View style={[styles.row, { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 12, marginTop: 12 }]}>
           <Text style={[styles.label, { fontWeight: '700', fontSize: SIZES.lg }]}>Total Amount</Text>
-          <Text style={[styles.value, { fontWeight: '700', fontSize: SIZES.lg, color: COLORS.primary }]}>
+          <Text style={[styles.value, { fontWeight: '700', fontSize: SIZES.lg, color: colors.primary }]}>
             ₹{paymentOrderData.amount.toFixed(2)}
           </Text>
         </View>
@@ -309,8 +312,8 @@ export default function PaymentScreen() {
 
       {/* Error */}
       {error && (
-        <View style={[styles.card, { backgroundColor: '#fee' }]}>
-          <Text style={{ color: COLORS.error, fontSize: SIZES.sm }}>⚠️ {error}</Text>
+        <View style={[styles.card, { backgroundColor: colors.error + '12' }]}>
+          <Text style={{ color: colors.error, fontSize: SIZES.sm }}>⚠️ {error}</Text>
         </View>
       )}
 
@@ -343,10 +346,10 @@ export default function PaymentScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const makeStyles = (colors, isDark) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
+    backgroundColor: colors.background,
   },
   content: {
     padding: 16,
@@ -358,25 +361,25 @@ const styles = StyleSheet.create({
   title: {
     fontSize: SIZES.xxxl,
     fontWeight: '800',
-    color: COLORS.text,
+    color: colors.text,
     marginBottom: 4,
   },
   subtitle: {
     fontSize: SIZES.sm,
-    color: COLORS.textLight,
+    color: colors.textLight,
   },
   card: {
-    backgroundColor: COLORS.white,
+    backgroundColor: colors.surface,
     borderRadius: RADIUS.lg,
     padding: 16,
     marginBottom: 16,
     borderWidth: 1,
-    borderColor: COLORS.border,
+    borderColor: colors.border,
   },
   sectionTitle: {
     fontSize: SIZES.base,
     fontWeight: '700',
-    color: COLORS.text,
+    color: colors.text,
     marginBottom: 12,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
@@ -389,35 +392,35 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: SIZES.sm,
-    color: COLORS.textLight,
+    color: colors.textLight,
     fontWeight: '500',
   },
   value: {
     fontSize: SIZES.sm,
-    color: COLORS.text,
+    color: colors.text,
     fontWeight: '600',
   },
   devBadge: {
-    backgroundColor: '#fffbeb',
+    backgroundColor: colors.warning + '12',
     borderWidth: 1,
-    borderColor: '#fbbf24',
+    borderColor: colors.warning + '60',
     borderRadius: RADIUS.md,
     padding: 12,
   },
   devText: {
-    color: '#92400e',
+    color: colors.warning,
     fontWeight: '600',
     textAlign: 'center',
   },
   gatewayBadge: {
-    backgroundColor: '#eff6ff',
+    backgroundColor: colors.info + '12',
     borderWidth: 1,
-    borderColor: '#93c5fd',
+    borderColor: colors.info + '45',
     borderRadius: RADIUS.md,
     padding: 12,
   },
   gatewayText: {
-    color: '#1e40af',
+    color: colors.info,
     fontWeight: '600',
     textAlign: 'center',
   },
@@ -429,41 +432,41 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 16,
     borderWidth: 2,
-    borderColor: COLORS.primary,
+    borderColor: colors.primary,
     borderRadius: RADIUS.lg,
     alignItems: 'center',
   },
   secondaryBtnText: {
-    color: COLORS.primary,
+    color: colors.primary,
     fontWeight: '700',
     fontSize: SIZES.base,
   },
   infoBox: {
-    backgroundColor: '#f0fdf4',
+    backgroundColor: colors.success + '10',
     borderWidth: 1,
-    borderColor: '#86efac',
+    borderColor: colors.success + '45',
     borderRadius: RADIUS.lg,
     padding: 12,
   },
   infoTitle: {
     fontSize: SIZES.sm,
     fontWeight: '700',
-    color: '#166534',
+    color: colors.success,
     marginBottom: 4,
   },
   infoText: {
     fontSize: SIZES.xs,
-    color: '#166534',
+    color: colors.success,
     lineHeight: 16,
   },
   loadingText: {
     marginTop: 12,
     fontSize: SIZES.base,
-    color: COLORS.textLight,
+    color: colors.textLight,
   },
   errorText: {
     fontSize: SIZES.base,
-    color: COLORS.error,
+    color: colors.error,
     textAlign: 'center',
   },
 });

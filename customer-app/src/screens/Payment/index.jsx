@@ -1,10 +1,11 @@
-﻿import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { View, Text, StyleSheet, Alert, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTheme } from '../../utils/theme';
 import { useDispatch } from 'react-redux';
 import { paymentAPI } from '../../services/api';
 import { clearCart } from '../../store/slices/cartSlice';
-import { COLORS, SIZES, RADIUS, SHADOWS } from '../../constants/theme';
+import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
 import Header from '../../components/common/Header';
 import Button from '../../components/common/Button';
 
@@ -55,6 +56,8 @@ const openRazorpayNativeCheckout = async (options) => {
 };
 
 export default function PaymentScreen({ navigation, route }) {
+  const { colors, isDark } = useTheme();
+  const styles = makeStyles(colors, isDark);
   const { order } = route.params;
   const dispatch = useDispatch();
   const insets = useSafeAreaInsets();
@@ -101,7 +104,7 @@ export default function PaymentScreen({ navigation, route }) {
           name: customer?.name || '',
           contact: customer?.mobile || '',
         },
-        theme: { color: COLORS.primary },
+        theme: { color: colors.primary },
       };
 
       const result = Platform.OS === 'web'
@@ -173,19 +176,19 @@ export default function PaymentScreen({ navigation, route }) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: COLORS.background },
+const makeStyles = (colors, isDark) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.background },
   content: { flex: 1, padding: 24 },
-  card: { backgroundColor: COLORS.white, borderRadius: RADIUS.xxl, padding: 28, ...SHADOWS.md, alignItems: 'center' },
-  amount: { fontSize: 48, fontWeight: '800', color: COLORS.text, marginBottom: 4 },
-  orderId: { fontSize: SIZES.sm, color: COLORS.textLight, marginBottom: 20 },
-  divider: { width: '100%', height: 1, backgroundColor: COLORS.border, marginVertical: 16 },
+  card: { backgroundColor: colors.surface, borderRadius: RADIUS.xxl, padding: 28, ...SHADOWS.md, alignItems: 'center' },
+  amount: { fontSize: 48, fontWeight: '800', color: colors.text, marginBottom: 4 },
+  orderId: { fontSize: SIZES.sm, color: colors.textLight, marginBottom: 20 },
+  divider: { width: '100%', height: 1, backgroundColor: colors.border, marginVertical: 16 },
   row: { flexDirection: 'row', justifyContent: 'space-between', width: '100%', paddingVertical: 4 },
-  label: { fontSize: SIZES.base, color: COLORS.textMid },
-  value: { fontSize: SIZES.base, fontWeight: '600', color: COLORS.text },
-  payNote: { fontSize: SIZES.sm, color: COLORS.textMid, marginTop: 16, fontWeight: '600' },
-  payNote2: { fontSize: SIZES.xs, color: COLORS.textLight, textAlign: 'center', marginTop: 4, lineHeight: 16 },
-  errorBanner: { backgroundColor: '#fee2e2', borderRadius: RADIUS.lg, padding: 14, marginVertical: 12 },
-  errorText: { color: COLORS.error, fontSize: SIZES.base, textAlign: 'center' },
+  label: { fontSize: SIZES.base, color: colors.textMid },
+  value: { fontSize: SIZES.base, fontWeight: '600', color: colors.text },
+  payNote: { fontSize: SIZES.sm, color: colors.textMid, marginTop: 16, fontWeight: '600' },
+  payNote2: { fontSize: SIZES.xs, color: colors.textLight, textAlign: 'center', marginTop: 4, lineHeight: 16 },
+  errorBanner: { backgroundColor: colors.error + '15', borderRadius: RADIUS.lg, padding: 14, marginVertical: 12 },
+  errorText: { color: colors.error, fontSize: SIZES.base, textAlign: 'center' },
   payBtn: { marginTop: 24, marginBottom: 12 },
 });

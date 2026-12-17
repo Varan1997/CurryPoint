@@ -1,13 +1,16 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTheme } from '../../utils/theme';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Location from 'expo-location';
 import { serviceAreaAPI } from '../../services/api';
-import { COLORS, SIZES, RADIUS, SHADOWS } from '../../constants/theme';
+import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
 import Button from '../../components/common/Button';
 
 export default function LocationVerification({ navigation, route }) {
+  const { colors, isDark } = useTheme();
+  const styles = makeStyles(colors, isDark);
   const mobile = route?.params?.mobile;
   const [loading, setLoading]   = useState(false);
   const [result, setResult]     = useState(
@@ -52,7 +55,7 @@ export default function LocationVerification({ navigation, route }) {
 
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
-      <LinearGradient colors={[COLORS.secondary, COLORS.secondaryMid]} style={styles.hero}>
+      <LinearGradient colors={[colors.secondary, colors.secondaryMid]} style={styles.hero}>
         <Text style={styles.emoji}>📍</Text>
         <Text style={styles.heroTitle}>Confirm Service Area</Text>
         <Text style={styles.heroSub}>We deliver in KPHB, Hyderabad. Let us verify your location.</Text>
@@ -60,9 +63,9 @@ export default function LocationVerification({ navigation, route }) {
 
       <View style={styles.body}>
         {result && (
-          <View style={[styles.resultCard, { borderColor: result.eligible ? COLORS.success : COLORS.error }]}>
+          <View style={[styles.resultCard, { borderColor: result.eligible ? colors.success : colors.error }]}>
             <Text style={styles.resultEmoji}>{result.eligible ? '✅' : '❌'}</Text>
-            <Text style={[styles.resultTitle, { color: result.eligible ? COLORS.success : COLORS.error }]}>
+            <Text style={[styles.resultTitle, { color: result.eligible ? colors.success : colors.error }]}>
               {result.eligible ? 'Service Available!' : 'Outside Service Area'}
             </Text>
             <Text style={styles.resultSub}>
@@ -108,17 +111,17 @@ export default function LocationVerification({ navigation, route }) {
   );
 }
 
-const styles = StyleSheet.create({
-  container:    { flex: 1, backgroundColor: COLORS.background },
+const makeStyles = (colors, isDark) => StyleSheet.create({
+  container:    { flex: 1, backgroundColor: colors.background },
   hero:         { padding: 32, paddingBottom: 48, alignItems: 'center' },
   emoji:        { fontSize: 64, marginBottom: 16 },
-  heroTitle:    { fontSize: SIZES.xxl, fontWeight: '800', color: COLORS.white, textAlign: 'center', marginBottom: 8 },
+  heroTitle:    { fontSize: SIZES.xxl, fontWeight: '800', color: colors.white, textAlign: 'center', marginBottom: 8 },
   heroSub:      { fontSize: SIZES.base, color: 'rgba(255,255,255,0.7)', textAlign: 'center', lineHeight: 22 },
   body:         { flex: 1, padding: 24, marginTop: -24 },
-  resultCard:   { backgroundColor: COLORS.white, borderRadius: RADIUS.xl, padding: 24, alignItems: 'center', borderWidth: 2, marginBottom: 16, ...SHADOWS.md },
+  resultCard:   { backgroundColor: colors.surface, borderRadius: RADIUS.xl, padding: 24, alignItems: 'center', borderWidth: 2, marginBottom: 16, ...SHADOWS.md },
   resultEmoji:  { fontSize: 40, marginBottom: 8 },
   resultTitle:  { fontSize: SIZES.lg, fontWeight: '700', marginBottom: 6 },
-  resultSub:    { fontSize: SIZES.base, color: COLORS.textMid, textAlign: 'center', lineHeight: 20 },
-  errorCard:    { backgroundColor: '#fee2e2', borderRadius: RADIUS.lg, padding: 16, marginBottom: 16 },
-  errorText:    { fontSize: SIZES.base, color: COLORS.error },
+  resultSub:    { fontSize: SIZES.base, color: colors.textMid, textAlign: 'center', lineHeight: 20 },
+  errorCard:    { backgroundColor: colors.error + '15', borderRadius: RADIUS.lg, padding: 16, marginBottom: 16 },
+  errorText:    { fontSize: SIZES.base, color: colors.error },
 });

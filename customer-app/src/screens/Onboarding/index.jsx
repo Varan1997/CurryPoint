@@ -2,7 +2,8 @@ import React, { useRef, useState } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, Dimensions, Animated } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { COLORS, SIZES, RADIUS } from '../../constants/theme';
+import { SIZES, RADIUS } from '../../constants/theme';
+import { useTheme } from '../../utils/theme';
 import { ONBOARDING_SLIDES } from '../../constants';
 import Button from '../../components/common/Button';
 
@@ -21,6 +22,8 @@ function Slide({ item }) {
 }
 
 export default function OnboardingScreen({ navigation }) {
+  const { colors, isDark } = useTheme();
+  const styles = makeStyles(colors, isDark);
   const [index, setIndex] = useState(0);
   const flatRef = useRef(null);
   const insets  = useSafeAreaInsets();
@@ -68,17 +71,17 @@ export default function OnboardingScreen({ navigation }) {
   );
 }
 
-const styles = StyleSheet.create({
-  container:    { flex: 1, backgroundColor: COLORS.white },
+const makeStyles = (colors, isDark) => StyleSheet.create({
+  container:    { flex: 1, backgroundColor: colors.surface },
   slide:        { width, flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32 },
   emojiCircle:  { width: 140, height: 140, borderRadius: 70, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center', marginBottom: 40 },
   emoji:        { fontSize: 72 },
-  slideTitle:   { fontSize: SIZES.xxxl, fontWeight: '800', color: COLORS.white, textAlign: 'center', lineHeight: 40, marginBottom: 16 },
+  slideTitle:   { fontSize: SIZES.xxxl, fontWeight: '800', color: colors.white, textAlign: 'center', lineHeight: 40, marginBottom: 16 },
   slideSubtitle:{ fontSize: SIZES.md, color: 'rgba(255,255,255,0.85)', textAlign: 'center', lineHeight: 24 },
   dots:         { flexDirection: 'row', justifyContent: 'center', gap: 8, paddingVertical: 24 },
-  dot:          { width: 8, height: 8, borderRadius: 4, backgroundColor: COLORS.border },
-  dotActive:    { width: 24, backgroundColor: COLORS.primary },
+  dot:          { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.border },
+  dotActive:    { width: 24, backgroundColor: colors.primary },
   actions:      { paddingHorizontal: 24, gap: 12 },
   skip:         { alignSelf: 'center', paddingVertical: 8 },
-  skipText:     { fontSize: SIZES.base, color: COLORS.textLight, fontWeight: '500' },
+  skipText:     { fontSize: SIZES.base, color: colors.textLight, fontWeight: '500' },
 });
