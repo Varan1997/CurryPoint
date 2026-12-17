@@ -48,7 +48,27 @@ export default function MenuScreen({ navigation }) {
       // Load booking schedule info
       try {
         const sRes = await scheduleAPI.getToday(businessUnitId);
-        setSchedule(sRes.data?.data || null);
+        let scheduleData = sRes.data?.data || null;
+
+        // Fallback: if today's endpoint misses/stale, use any schedule whose time window is open now
+        const windowOpen = (x) => {
+          if (!x?.startTime || !x?.closeTime) return false;
+          const now = Date.now();
+          const st = new Date(x.startTime).getTime();
+          const ct = new Date(x.closeTime).getTime();
+          return now >= st && now < ct;
+        };
+
+        if (!windowOpen(scheduleData)) {
+          try {
+            const listRes = await scheduleAPI.list(businessUnitId);
+            const list = Array.isArray(listRes.data?.data) ? listRes.data.data : [];
+            const active = list.find(windowOpen);
+            if (active) scheduleData = active;
+          } catch {}
+        }
+
+        setSchedule(scheduleData);
       } catch (err) {
         setSchedule(null);
       }
