@@ -104,6 +104,20 @@ exports.verifyOTPAndRegister = async (req, res) => {
           if (typeof formattedAddress === 'string' && formattedAddress.trim()) customer.formattedAddress = formattedAddress.trim();
           if (typeof pinCode === 'string' && pinCode.trim()) customer.pinCode = pinCode.trim();
           if (typeof name === 'string' && name.trim().length >= 2) customer.name = name.trim();
+          const hasAddress = Array.isArray(customer.addresses) && customer.addresses.length > 0;
+          if (!hasAddress) {
+            customer.addresses = [{
+              label: 'Home',
+              addressLine: customer.addressLine || '',
+              houseNumber: customer.houseNumber || '',
+              landmark: customer.landmark || '',
+              formattedAddress: customer.formattedAddress || '',
+              pinCode: customer.pinCode || '',
+              location: { type: 'Point', coordinates: [lng, lat] },
+              businessUnit: matchedBU._id,
+              isDefault: true,
+            }];
+          }
           await customer.save();
         }
       }

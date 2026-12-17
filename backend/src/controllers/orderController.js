@@ -11,21 +11,31 @@ const { success, error } = require('../utils/apiResponse');
 // ─── Customer: Create order (before payment) ──────────────────────────────────
 exports.createOrder = async (req, res) => {
   try {
-    const { items, latitude, longitude, useRegisteredLocation } = req.body;
+    const { items, latitude, longitude, useRegisteredLocation, addressId } = req.body;
 
     // Find customer
     const customer = await Customer.findOne({ userId: req.user._id });
     if (!customer) return error(res, 'Customer profile not found', 404);
 
     // Determine delivery location and BU
-    let deliveryLat, deliveryLng, businessUnit;
+    let deliveryLat, deliveryLng, businessUnit, addressLabel;
 
-    if (useRegisteredLocation) {
+    if (addressId) {
+      const addr = (customer.addresses || []).id(addressId);
+      if (!addr) return error(res, 'Selected address not found', 404);
+      const coords = addr.location?.coordinates || [];
+      if (coords.length !== 2) return error(res, 'Selected address has no location', 400);
+      [deliveryLng, deliveryLat] = coords;
+      businessUnit = addr.businessUnit || customer.registeredBU;
+      if (!businessUnit) return error(res, 'Selected address is not in a service area', 400);
+      addressLabel = [addr.label, addr.houseNumber, addr.addressLine].filter(Boolean).join(' - ');
+    } else if (useRegisteredLocation) {
       if (!customer.isEligible || !customer.registeredBU) {
         return error(res, 'Your registered location is not in a service area', 400);
       }
       [deliveryLng, deliveryLat] = customer.registeredLocation.coordinates;
       businessUnit = customer.registeredBU;
+      addressLabel = [customer.houseNumber, customer.addressLine].filter(Boolean).join(', ') || customer.formattedAddress || 'Saved address';
     } else {
       if (!latitude || !longitude) return error(res, 'GPS coordinates are required', 400);
       deliveryLat = parseFloat(latitude);
@@ -50,6 +60,7 @@ exports.createOrder = async (req, res) => {
       }
       if (!matchedBU) return error(res, 'Your current location is not in a service area', 400);
       businessUnit = matchedBU;
+      addressLabel = 'Current location';
     }
 
     // Verify booking window is open
@@ -88,7 +99,7 @@ exports.createOrder = async (req, res) => {
       businessUnit,
       schedule: schedule._id,
       items: orderItems,
-      deliveryLocation: { type: 'Point', coordinates: [deliveryLng, deliveryLat] },
+      deliveryLocation: { type: 'Point', coordinates: [deliveryLng, deliveryLat], addressLabel: addressLabel || '' },
       foodSubtotal,
       deliveryCharge: DELIVERY_CHARGE,
       totalAmount,
