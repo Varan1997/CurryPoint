@@ -12,7 +12,6 @@ import VegBadge from '../../components/common/VegBadge';
 
 export default function OrderHistoryScreen({ navigation }) {
   const { colors, isDark } = useTheme();
-  const styles = makeStyles(colors, isDark);
   const dispatch   = useDispatch();
   const { orders, loading } = useSelector((s) => s.order);
   const insets     = useSafeAreaInsets();
@@ -23,6 +22,8 @@ export default function OrderHistoryScreen({ navigation }) {
   const completedOrders = useMemo(() => {
     return orders.filter(order => order.status !== 'pending_payment');
   }, [orders]);
+
+  const styles = useMemo(() => makeStyles(colors, isDark, completedOrders, orders), [colors, isDark, completedOrders, orders]);
 
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
@@ -70,7 +71,7 @@ export default function OrderHistoryScreen({ navigation }) {
   );
 }
 
-const makeStyles = (colors, isDark) => StyleSheet.create({
+const makeStyles = (colors, isDark, completedOrders, orders) => StyleSheet.create({
   container:  { flex: 1, backgroundColor: colors.background },
   header:     { paddingHorizontal: 20, paddingVertical: 16, backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.border, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   title:      { fontSize: SIZES.xl, fontWeight: '800', color: colors.text },
