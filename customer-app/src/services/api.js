@@ -11,6 +11,21 @@ const api = axios.create({
 let sessionExpiredHandler = () => {};
 export const setSessionExpiredHandler = (fn) => { sessionExpiredHandler = fn || (() => {}); };
 
+// Concurrent 401s (notification poll + API calls) must share ONE refresh.
+// Backend rotates the refresh token, so racing refreshes would invalidate each
+// other and log the user out mid-checkout.
+let refreshPromise = null;
+
+const refreshSession = async () => {
+  const refresh = await getItem(STORAGE_KEYS.REFRESH_TOKEN);
+  if (!refresh) throw new Error('No refresh token');
+  const res = await axios.post(`${API_BASE_URL}/auth/refresh`, { refreshToken: refresh });
+  const { accessToken, refreshToken: newRefresh } = res.data.data;
+  await setItem(STORAGE_KEYS.ACCESS_TOKEN, accessToken);
+  await setItem(STORAGE_KEYS.REFRESH_TOKEN, newRefresh);
+  return accessToken;
+};
+
 // Attach token
 api.interceptors.request.use(async (config) => {
   const token = await getItem(STORAGE_KEYS.ACCESS_TOKEN);
@@ -23,22 +38,25 @@ api.interceptors.response.use(
   (res) => res,
   async (error) => {
     const original = error.config;
-    if (error.response?.status === 401 && !original._retry) {
+    if (error.response?.status === 401 && original && !original._retry) {
       original._retry = true;
       try {
-        const refresh = await getItem(STORAGE_KEYS.REFRESH_TOKEN);
-        if (!refresh) throw new Error('No refresh token');
-        const res = await axios.post(`${API_BASE_URL}/auth/refresh`, { refreshToken: refresh });
-        const { accessToken, refreshToken: newRefresh } = res.data.data;
-        await setItem(STORAGE_KEYS.ACCESS_TOKEN, accessToken);
-        await setItem(STORAGE_KEYS.REFRESH_TOKEN, newRefresh);
+        if (!refreshPromise) {
+          refreshPromise = refreshSession().finally(() => { refreshPromise = null; });
+        }
+        const accessToken = await refreshPromise;
         original.headers.Authorization = `Bearer ${accessToken}`;
         return api(original);
-      } catch {
-        await deleteItem(STORAGE_KEYS.ACCESS_TOKEN);
-        await deleteItem(STORAGE_KEYS.REFRESH_TOKEN);
-        await deleteItem(STORAGE_KEYS.CUSTOMER_DATA);
-        sessionExpiredHandler();
+      } catch (refreshError) {
+        // Only clear the session for a definite auth failure. Network errors and
+        // server hiccups (Render cold starts) must not log the user out.
+        const status = refreshError?.response?.status;
+        if (status === 400 || status === 401 || status === 403 || refreshError?.message === 'No refresh token') {
+          await deleteItem(STORAGE_KEYS.ACCESS_TOKEN);
+          await deleteItem(STORAGE_KEYS.REFRESH_TOKEN);
+          await deleteItem(STORAGE_KEYS.CUSTOMER_DATA);
+          sessionExpiredHandler();
+        }
       }
     }
     return Promise.reject(error);

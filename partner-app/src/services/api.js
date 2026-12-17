@@ -15,31 +15,48 @@ api.interceptors.request.use(async (config) => {
   return config;
 });
 
+// Concurrent 401s must share ONE refresh. Backend rotates refresh tokens,
+// so racing refreshes invalidate each other and log the partner out.
+let refreshPromise = null;
+
+const refreshSession = async () => {
+  const refresh = await getItem(STORAGE_KEYS.REFRESH_TOKEN);
+  if (!refresh) throw new Error('No refresh token');
+  const res = await axios.post(`${API_BASE_URL}/auth/refresh`, { refreshToken: refresh });
+  const { accessToken, refreshToken: newRefresh } = res.data.data;
+  await setItem(STORAGE_KEYS.ACCESS_TOKEN, accessToken);
+  await setItem(STORAGE_KEYS.REFRESH_TOKEN, newRefresh);
+  return accessToken;
+};
+
 api.interceptors.response.use(
   (res) => res,
   async (error) => {
     const original = error.config || {};
     const isNetworkError = !error.response;
     if (isNetworkError) {
-      const base = original?.baseURL || API_BASE_URL;
+      const base = original.baseURL || API_BASE_URL;
       error.message = `Cannot reach server at ${base}. Start backend and check API URL/network.`;
       return Promise.reject(error);
     }
     if (error.response?.status === 401 && !original._retry) {
       original._retry = true;
       try {
-        const refresh = await getItem(STORAGE_KEYS.REFRESH_TOKEN);
-        if (!refresh) throw new Error('No refresh token');
-        const res = await axios.post(`${API_BASE_URL}/auth/refresh`, { refreshToken: refresh });
-        const { accessToken, refreshToken: newRefresh } = res.data.data;
-        await setItem(STORAGE_KEYS.ACCESS_TOKEN, accessToken);
-        await setItem(STORAGE_KEYS.REFRESH_TOKEN, newRefresh);
+        if (!refreshPromise) {
+          refreshPromise = refreshSession().finally(() => { refreshPromise = null; });
+        }
+        const accessToken = await refreshPromise;
         original.headers.Authorization = `Bearer ${accessToken}`;
         return api(original);
-      } catch {
-        await deleteItem(STORAGE_KEYS.ACCESS_TOKEN);
-        await deleteItem(STORAGE_KEYS.REFRESH_TOKEN);
-        await deleteItem(STORAGE_KEYS.PARTNER_DATA);
+      } catch (refreshError) {
+        // Only clear the session for a definite auth failure; keep it on
+        // network errors / server hiccups so the partner is not logged out.
+        const status = refreshError?.response?.status;
+        if (status === 400 || status === 401 || status === 403 || refreshError?.message === 'No refresh token') {
+          await deleteItem(STORAGE_KEYS.ACCESS_TOKEN);
+          await deleteItem(STORAGE_KEYS.REFRESH_TOKEN);
+          await deleteItem(STORAGE_KEYS.PARTNER_DATA);
+        }
       }
     }
     return Promise.reject(error);
