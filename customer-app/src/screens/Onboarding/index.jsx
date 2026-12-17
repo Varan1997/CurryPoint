@@ -9,7 +9,7 @@ import Button from '../../components/common/Button';
 
 const { width } = Dimensions.get('window');
 
-function Slide({ item }) {
+function Slide({ item, styles }) {
   return (
     <LinearGradient colors={item.bg} style={styles.slide}>
       <View style={styles.emojiCircle}>
@@ -49,7 +49,7 @@ export default function OnboardingScreen({ navigation }) {
         pagingEnabled
         showsHorizontalScrollIndicator={false}
         scrollEnabled={false}
-        renderItem={({ item }) => <Slide item={item} />}
+        renderItem={({ item }) => <Slide item={item} styles={styles} />}
       />
 
       {/* Dots */}

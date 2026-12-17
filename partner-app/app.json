@@ -4,7 +4,13 @@
     "slug": "dinner-delivery-partner",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "newArchEnabled": true,
+    "icon": "./assets/images/curry4u_scooter.png",
+    "splash": {
+      "image": "./assets/images/curry4u_scooter.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#1a1a2e"
+    },
     "ios": {
       "bundleIdentifier": "com.dinnerdelivery.partner",
       "infoPlist": {
@@ -15,6 +21,10 @@
       }
     },
     "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/curry4u_scooter.png",
+        "backgroundColor": "#1a1a2e"
+      },
       "package": "com.dinnerdelivery.partner",
       "permissions": [
         "ACCESS_FINE_LOCATION",
