@@ -64,15 +64,20 @@ exports.createOrder = async (req, res) => {
       addressLabel = 'Current location';
     }
 
-    // Verify booking window is open
+    // Verify booking window is open (time-driven; tolerate stale status)
     const now = new Date();
     const schedule = await BookingSchedule.findOne({
-      status: SCHEDULE_STATUS.OPEN,
+      businessUnit,
       startTime: { $lte: now },
       closeTime: { $gte: now },
-      businessUnit,
+      status: { $ne: SCHEDULE_STATUS.CLOSED },
     });
     if (!schedule) return error(res, 'No active booking window for this area', 400);
+    if (schedule.status !== SCHEDULE_STATUS.OPEN) {
+      schedule.status = SCHEDULE_STATUS.OPEN;
+      schedule.hasOpenedOnce = true;
+      await schedule.save();
+    }
 
     // Calculate totals
     if (!items || items.length === 0) return error(res, 'No items in cart', 400);
