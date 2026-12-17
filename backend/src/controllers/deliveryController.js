@@ -4,9 +4,109 @@ const DeliveryGroup = require('../models/DeliveryGroup');
 const DeliveryPartner = require('../models/DeliveryPartner');
 const ReturnConfirmation = require('../models/ReturnConfirmation');
 const Customer = require('../models/Customer');
+const BusinessUnit = require('../models/BusinessUnit');
 const { ORDER_STATUS, GROUP_STATUS } = require('../config/constants');
 const { success, error } = require('../utils/apiResponse');
 const notificationService = require('../services/notificationService');
+
+// ─── Admin: Delivery Report (for admin dashboard) ─────────────────────────────
+exports.report = async (req, res) => {
+  try {
+    const now = new Date();
+    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+    const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+
+    // Total deliveries ever
+    const totalDeliveries = await Delivery.countDocuments({ status: 'delivered' });
+
+    // Deliveries this month
+    const monthlyDeliveries = await Delivery.countDocuments({
+      status: 'delivered',
+      deliveredAt: { $gte: startOfMonth, $lt: endOfMonth },
+    });
+
+    // Deliveries today
+    const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const todayDeliveries = await Delivery.countDocuments({
+      status: 'delivered',
+      deliveredAt: { $gte: startOfDay },
+    });
+
+    // Total delivery revenue (delivery charges)
+    const deliveryStats = await Order.aggregate([
+      {
+        $match: {
+          status: ORDER_STATUS.DELIVERED,
+          deliveryCharge: { $exists: true },
+        },
+      },
+      {
+        $group: {
+          _id: null,
+          totalRevenue: { $sum: '$deliveryCharge' },
+          orderCount: { $sum: 1 },
+        },
+      },
+    ]);
+
+    // Deliveries by partner
+    const partnerStats = await Delivery.aggregate([
+      {
+        $match: { status: 'delivered' },
+      },
+      {
+        $group: {
+          _id: '$partnerId',
+          count: { $sum: 1 },
+        },
+      },
+      { $sort: { count: -1 } },
+    ]);
+
+    // Deliveries by business unit
+    const buStats = await Order.aggregate([
+      {
+        $match: { status: ORDER_STATUS.DELIVERED },
+      },
+      {
+        $lookup: {
+          from: 'deliverygroups',
+          localField: 'groupId',
+          foreignField: '_id',
+          as: 'group',
+        },
+      },
+      { $unwind: { path: '$group', preserveNullAndEmptyArrays: true } },
+      {
+        $group: {
+          _id: '$group.businessUnit',
+          count: { $sum: 1 },
+        },
+      },
+    ]);
+
+    // Populate BU names
+    const buNames = await BusinessUnit.find({ _id: { $in: buStats.map(s => s._id) } }).select('name');
+    const buMap = Object.fromEntries(buNames.map(b => [b._id.toString(), b.name]));
+
+    const enrichedBuStats = buStats.map(s => ({
+      businessUnit: buMap[s._id] || 'Unknown',
+      count: s.count,
+    }));
+
+    return success(res, {
+      totalDeliveries,
+      monthlyDeliveries,
+      todayDeliveries,
+      totalRevenue: deliveryStats[0]?.totalRevenue || 0,
+      totalOrders: deliveryStats[0]?.orderCount || 0,
+      partnerStats,
+      byBusinessUnit: enrichedBuStats,
+    });
+  } catch (err) {
+    return error(res, err.message, 500);
+  }
+};
 
 // ─── Partner: Mark order delivered ────────────────────────────────────────────
 exports.markDelivered = async (req, res) => {

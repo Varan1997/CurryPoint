@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { reportAPI } from '../../services/api';
+import { reportAPI, deliveryAPI } from '../../services/api';
 import Card, { StatCard } from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
 import Input, { Select } from '../../components/ui/Input';
@@ -16,6 +16,7 @@ const PIE_COLORS = ['#f97316','#3b82f6','#10b981','#8b5cf6','#ec4899','#06b6d4',
 export default function Reports() {
   const [pl, setPL] = useState(null);
   const [expenses, setExpenses] = useState(null);
+  const [deliveries, setDeliveries] = useState(null);
   const [loading, setLoading] = useState(true);
   const [expForm, setExpForm] = useState({ date: '', category: '', description: '', amount: '' });
   const [saving, setSaving] = useState(false);
@@ -23,9 +24,14 @@ export default function Reports() {
   const load = async () => {
     setLoading(true);
     try {
-      const [plRes, expRes] = await Promise.all([reportAPI.profitLoss({}), reportAPI.expenses({})]);
+      const [plRes, expRes, delRes] = await Promise.all([
+        reportAPI.profitLoss({}), 
+        reportAPI.expenses({}),
+        deliveryAPI.report({}) // Get delivery stats from partner
+      ]);
       setPL(plRes.data.data);
       setExpenses(expRes.data.data);
+      setDeliveries(delRes.data.data);
     } catch {}
     setLoading(false);
   };
@@ -55,7 +61,7 @@ export default function Reports() {
   return (
     <div className="space-y-6">
       {/* P&L Summary */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
         <StatCard icon={IndianRupee} label="Total Revenue"   value={loading ? '…' : `₹${pl?.totalRevenue ?? 0}`}     color="blue"   />
         <StatCard icon={Package}     label="Total Expenses"  value={loading ? '…' : `₹${pl?.totalExpenses ?? 0}`}    color="red"    />
         <StatCard icon={pl?.isProfit ? TrendingUp : TrendingDown}
@@ -63,6 +69,7 @@ export default function Reports() {
                                      value={loading ? '…' : `₹${pl?.profit ?? 0}`}
                                      color={loading ? 'gray' : pl?.isProfit ? 'green' : 'red'} />
         <StatCard icon={IndianRupee} label="Delivery Charges" value={loading ? '…' : `₹${pl?.deliveryCharges ?? 0}`} color="orange" />
+        <StatCard icon={Package}     label="Total Deliveries" value={loading ? '…' : deliveries?.totalDeliveries ?? 0} color="purple" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
