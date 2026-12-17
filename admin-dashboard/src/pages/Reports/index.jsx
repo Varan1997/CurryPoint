@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { reportAPI, deliveryAPI } from '../../services/api';
+import { reportAPI } from '../../services/api';
 import Card, { StatCard } from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
 import Input, { Select } from '../../components/ui/Input';
@@ -24,14 +24,18 @@ export default function Reports() {
   const load = async () => {
     setLoading(true);
     try {
-      const [plRes, expRes, delRes] = await Promise.all([
-        reportAPI.profitLoss({}), 
+      const [plRes, expRes, partnersRes] = await Promise.all([
+        reportAPI.profitLoss({}),
         reportAPI.expenses({}),
-        deliveryAPI.report({}) // Get delivery stats from partner
+        reportAPI.partners({}).catch(() => ({ data: { data: [] } })),
       ]);
       setPL(plRes.data.data);
       setExpenses(expRes.data.data);
-      setDeliveries(delRes.data.data);
+      const partners = partnersRes?.data?.data || [];
+      const totalDeliveries = Array.isArray(partners)
+        ? partners.reduce((sum, p) => sum + (p.totalDeliveries || p.deliveries || 0), 0)
+        : 0;
+      setDeliveries({ totalDeliveries });
     } catch {}
     setLoading(false);
   };
