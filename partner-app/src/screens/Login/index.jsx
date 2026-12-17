@@ -8,6 +8,7 @@ import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
 import ThemeToggle from '../../components/ThemeToggle';
 import { Ionicons } from '@expo/vector-icons';
+import { sendLoginNotification } from '../../utils/notifications';
 
 export default function LoginScreen({ navigation }) {
   const { colors, isDark } = useTheme();
@@ -22,7 +23,10 @@ export default function LoginScreen({ navigation }) {
   const handleLogin = async () => {
     dispatch(clearError());
     const result = await dispatch(loginPartner(form));
-    if (result.meta.requestStatus === 'fulfilled') navigation.replace('MainTabs');
+    if (result.meta.requestStatus === 'fulfilled') {
+      await sendLoginNotification(result.payload?.partner?.name);
+      navigation.replace('MainTabs');
+    }
   };
 
   const handleOTPLogin = () => {

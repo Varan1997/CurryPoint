@@ -11,6 +11,7 @@ import { useTheme } from '../../utils/theme';
 import ThemeToggle from '../../components/ThemeToggle';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../../services/api';
+import { sendLoginNotification } from '../../utils/notifications';
 
 export default function OTPLoginScreen({ navigation }) {
   const { colors, isDark } = useTheme();
@@ -73,6 +74,9 @@ export default function OTPLoginScreen({ navigation }) {
         await setItem(STORAGE_KEYS.REFRESH_TOKEN, refreshToken);
         await setItem(STORAGE_KEYS.PARTNER_DATA, JSON.stringify(partner));
         await dispatch(loadPartnerSession());
+
+        // Login-success notification, same as customer app
+        await sendLoginNotification(partner?.name);
 
         // Navigate to main app
         navigation.replace('MainTabs');
