@@ -5,11 +5,11 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "newArchEnabled": true,
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/images/curry4u_logo.png",
     "splash": {
-      "image": "./assets/images/splash.png",
+      "image": "./assets/images/curry4u_logo.png",
       "resizeMode": "contain",
-      "backgroundColor": "#00000000"
+      "backgroundColor": "#1a1a2e"
     },
     "ios": {
       "supportsTablet": false,
@@ -24,7 +24,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/adaptive-icon.png",
+        "foregroundImage": "./assets/images/curry4u_logo.png",
         "backgroundColor": "#1a1a2e"
       },
       "package": "com.dinnerdelivery.customer",

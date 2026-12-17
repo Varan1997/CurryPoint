@@ -147,13 +147,16 @@ export default function MenuPage() {
       } else {
         const r = await menuAPI.addItem(menuId, payload);
         const item = r.data.data?.item;
-        if (item) setItems((prev) => [...prev, item]);
+        if (item) {
+          setItems((prev) => [...prev, item]);
+        }
         toast.success('Item added');
       }
 
       setItemModal(false);
       setEditingItemId(null);
       setItemForm(emptyItem);
+      // Refresh from API to get full item data
       await loadMenus(menuId);
     } catch (err) {
       toast.error(err.response?.data?.message || 'Error saving item');
