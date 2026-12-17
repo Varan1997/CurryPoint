@@ -120,3 +120,11 @@ export const customerAPI = {
   deleteAddress: (id) => api.delete(`/customers/me/addresses/${id}`),
   updatePushToken: (data) => api.patch('/customers/fcm-token', data),
 };
+
+export const deliveryAPI = {
+  getOrder: (orderId) => api.get(`/deliveries/${orderId}`),
+  markDelivered: (orderId, formData) => api.post(`/deliveries/${orderId}/mark-delivered`, formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  }),
+  report: (params) => api.get('/deliveries/report', { params }),
+};

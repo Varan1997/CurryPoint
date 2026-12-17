@@ -7,6 +7,10 @@ const deliveryController = require('../controllers/deliveryController');
 // Multer: store locally for now; replace with Cloudinary/S3 upload in production
 const upload = multer({ dest: 'uploads/' });
 
+// Admin routes
+router.get('/report', authenticate, authorize('admin'), deliveryController.report);
+
+// Partner routes
 router.post(
   '/:orderId/deliver',
   authenticate,
