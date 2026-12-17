@@ -2,6 +2,7 @@ const DeliveryGroup = require('../models/DeliveryGroup');
 const DeliveryPartner = require('../models/DeliveryPartner');
 const PartnerAvailability = require('../models/PartnerAvailability');
 const Order = require('../models/Order');
+const Customer = require('../models/Customer');
 const { GROUP_STATUS, ORDER_STATUS, AVAILABILITY_RESPONSE } = require('../config/constants');
 const { success, error } = require('../utils/apiResponse');
 const notificationService = require('../services/notificationService');
@@ -101,6 +102,24 @@ exports.claimGroup = async (req, res) => {
       { _id: { $in: group.orderIds } },
       { status: ORDER_STATUS.OUT_FOR_DELIVERY, groupId: group._id }
     );
+
+    await notificationService.sendToPartner(partner, 'GROUP_CLAIMED', {
+      title: 'Group claimed',
+      body: `You claimed ${group.orderIds.length} order${group.orderIds.length === 1 ? '' : 's'} for delivery.`,
+      data: { groupId: group._id.toString() },
+    });
+
+    // Let every customer in the group know their order is now on the way
+    const claimedOrders = await Order.find({ _id: { $in: group.orderIds } }).select('customerId');
+    const customerIds = [...new Set(claimedOrders.map((o) => o.customerId?.toString()).filter(Boolean))];
+    const customers = await Customer.find({ _id: { $in: customerIds } });
+    for (const customer of customers) {
+      await notificationService.sendToCustomer(customer, 'ORDER_OUT_FOR_DELIVERY', {
+        title: 'Order is on the way',
+        body: 'Your delivery partner has picked up your order.',
+        data: { groupId: group._id.toString() },
+      });
+    }
 
     return success(res, group, 'Group claimed successfully');
   } catch (err) {

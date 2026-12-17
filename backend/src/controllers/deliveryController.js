@@ -68,6 +68,12 @@ exports.markDelivered = async (req, res) => {
       });
     }
 
+    await notificationService.sendToPartner(partner, 'ORDER_DELIVERED', {
+      title: 'Delivery completed',
+      body: `Order delivered successfully. Proof and location saved.`,
+      data: { orderId: orderId.toString(), groupId: group._id.toString() },
+    });
+
     // Check if all orders in the group are done
     const pendingOrders = await Order.countDocuments({
       groupId: group._id,
@@ -122,6 +128,23 @@ exports.submitReturnRequest = async (req, res) => {
       { status: 'returned', returnReason: reason }
     );
 
+    await notificationService.sendToPartner(partner, 'RETURN_REQUEST_SUBMITTED', {
+      title: 'Return request submitted',
+      body: `${orderIds.length} order${orderIds.length === 1 ? '' : 's'} marked for return. Bring the packages to the Food Point.`,
+      data: { orderIds },
+    });
+
+    const returnedOrders = await Order.find({ _id: { $in: orderIds } }).select('customerId');
+    const returnedCustomerIds = [...new Set(returnedOrders.map((o) => o.customerId?.toString()).filter(Boolean))];
+    const affectedCustomers = await Customer.find({ _id: { $in: returnedCustomerIds } });
+    for (const customer of affectedCustomers) {
+      await notificationService.sendToCustomer(customer, 'ORDER_RETURNED', {
+        title: 'Delivery update',
+        body: 'Your order could not be delivered. We are arranging a re-delivery.',
+        data: { orderIds },
+      });
+    }
+
     return success(res, {}, 'Return request submitted. Please bring packages to Food Point.');
   } catch (err) {
     return error(res, err.message, 500);
@@ -174,6 +197,19 @@ exports.confirmReturn = async (req, res) => {
         body: `${orderIds.length} returned orders are available to claim.`,
         data: { groupId: returnedGroup._id.toString() },
       });
+    }
+
+    // Let the partner who submitted the return know it was accepted
+    if (group.claimedBy) {
+      const claimingPartner = await DeliveryPartner.findById(group.claimedBy);
+      if (claimingPartner) {
+        await notificationService.sendToPartner(claimingPartner, 'RETURN_CONFIRMED', {
+          title: 'Return confirmed',
+          body: `${orderIds.length} order${orderIds.length === 1 ? '' : 's'} confirmed as returned by the Food Point.`,
+          data: { groupId: returnedGroup._id.toString() },
+        });
+      }
+      await DeliveryPartner.findByIdAndUpdate(group.claimedBy, { activeGroupId: null });
     }
 
     return success(res, { confirmation, returnedGroup }, 'Return confirmed and group published');

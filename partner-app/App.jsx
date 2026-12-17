@@ -10,6 +10,7 @@ import { partnerAPI } from './src/services/api';
 import { setItem } from './src/utils/storage';
 import { STORAGE_KEYS } from './src/constants';
 import { loadThemeMode } from './src/store/slices/themeSlice';
+import NotificationBridge from './src/components/common/NotificationBridge';
 import * as Notifications from 'expo-notifications';
 
 Notifications.setNotificationHandler({
@@ -80,6 +81,7 @@ export default function App() {
       <SafeAreaProvider>
         <Provider store={store}>
           <PushTokenBridge />
+          <NotificationBridge />
           <ThemeBridge />
           <ThemedStatusBar />
           <AppNavigator />

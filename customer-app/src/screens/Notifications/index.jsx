@@ -8,13 +8,17 @@ import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
 import { format } from 'date-fns';
 
 const TYPE_CONFIG = {
-  ORDER_CONFIRMED:    { emoji: '✅', bg: 'success' },
-  ORDER_DELIVERED:    { emoji: '🎉', bg: 'success' },
-  PAYMENT_SUCCESS:    { emoji: '💳', bg: 'info' },
-  INCOMING_CALL:      { emoji: '📞', bg: 'warning' },
-  BOOKING_OPEN:       { emoji: '🔔', bg: 'primary' },
-  GROUP_AVAILABLE:    { emoji: '📦', bg: 'primary' },
-  DEFAULT:            { emoji: '📢', bg: 'textLight' },
+  ORDER_PLACED:          { emoji: '🛒', bg: 'primary' },
+  ORDER_CONFIRMED:       { emoji: '✅', bg: 'success' },
+  ORDER_OUT_FOR_DELIVERY:{ emoji: '🛵', bg: 'info' },
+  ORDER_DELIVERED:       { emoji: '🎉', bg: 'success' },
+  ORDER_RETURNED:        { emoji: '↩️', bg: 'warning' },
+  PAYMENT_SUCCESS:       { emoji: '💳', bg: 'info' },
+  PAYMENT_FAILED:        { emoji: '⚠️', bg: 'error' },
+  INCOMING_CALL:         { emoji: '📞', bg: 'warning' },
+  BOOKING_OPEN:          { emoji: '🔔', bg: 'primary' },
+  GROUP_AVAILABLE:       { emoji: '📦', bg: 'primary' },
+  DEFAULT:               { emoji: '📢', bg: 'textLight' },
 };
 
 export default function NotificationsScreen({ navigation }) {
@@ -39,9 +43,24 @@ export default function NotificationsScreen({ navigation }) {
     } catch {}
   };
 
+  const markAllRead = async () => {
+    try {
+      await notificationAPI.markAllRead();
+      setItems((prev) => prev.map((n) => ({ ...n, isRead: true })));
+    } catch {}
+  };
+
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
-      <Header title="Notifications" onBack={() => navigation.goBack()} />
+      <Header
+        title="Notifications"
+        onBack={() => navigation.goBack()}
+        right={(
+          <TouchableOpacity onPress={markAllRead} style={styles.readAllBtn} activeOpacity={0.8}>
+            <Text style={styles.readAllText}>Read all</Text>
+          </TouchableOpacity>
+        )}
+      />
       <FlatList
         data={items}
         keyExtractor={(i) => i._id}
@@ -76,6 +95,8 @@ export default function NotificationsScreen({ navigation }) {
 
 const makeStyles = (colors, isDark) => StyleSheet.create({
   container:    { flex: 1, backgroundColor: colors.background },
+  readAllBtn:   { paddingHorizontal: 10, paddingVertical: 8, borderRadius: RADIUS.md, backgroundColor: colors.primarySoft },
+  readAllText:  { fontSize: SIZES.xs, fontWeight: '700', color: colors.primary },
   list:         { padding: 16 },
   card:         { flexDirection: 'row', backgroundColor: colors.surface, borderRadius: RADIUS.xl, padding: 16, marginBottom: 10, alignItems: 'flex-start', gap: 12, ...SHADOWS.sm },
   cardUnread:   { backgroundColor: colors.primarySoft, borderLeftWidth: 3, borderLeftColor: colors.primary },

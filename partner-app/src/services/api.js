@@ -79,6 +79,8 @@ export const callAPI = {
 };
 
 export const notificationAPI = {
-  list:    ()   => api.get('/notifications'),
-  markRead:(id) => api.patch(`/notifications/${id}/read`),
+  list:        ()   => api.get('/notifications'),
+  unreadCount: ()   => api.get('/notifications/unread-count'),
+  markRead:    (id) => api.patch(`/notifications/${id}/read`),
+  markAllRead: ()   => api.patch('/notifications/read-all'),
 };

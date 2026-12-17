@@ -21,7 +21,7 @@ export default function GroupDetailsScreen({ route, navigation }) {
   const loadGroupDetails = async () => {
     setLoading(true);
     try {
-      const response = await groupAPI.getGroup(groupId);
+      const response = await groupAPI.get(groupId);
       setGroup(response.data.data);
     } catch (err) {
       Alert.alert('Error', err.response?.data?.message || 'Failed to load group details');

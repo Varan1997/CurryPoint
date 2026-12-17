@@ -90,6 +90,13 @@ export default function DashboardScreen({ navigation }) {
         </View>
         <View style={styles.headerActions}>
           <TouchableOpacity
+            onPress={() => navigation.navigate('Notifications')}
+            style={styles.iconBtn}
+            accessibilityLabel="Notifications"
+          >
+            <Ionicons name="notifications-outline" size={20} color={colors.text} />
+          </TouchableOpacity>
+          <TouchableOpacity
             onPress={() => dispatch(toggleTheme())}
             style={styles.iconBtn}
             accessibilityLabel="Toggle theme"

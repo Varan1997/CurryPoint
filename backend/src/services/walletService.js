@@ -3,6 +3,7 @@ const DeliveryPartner = require('../models/DeliveryPartner');
 const Wallet = require('../models/Wallet');
 const WalletTransaction = require('../models/WalletTransaction');
 const { PARTNER_EARNING_PER_ORDER } = require('../config/constants');
+const notificationService = require('./notificationService');
 
 /**
  * Credit ₹7 for each delivered order from yesterday that has not yet been credited.
@@ -48,6 +49,11 @@ const creditDailyEarnings = async () => {
 
       await Wallet.findByIdAndUpdate(wallet._id, {
         $inc: { balance: PARTNER_EARNING_PER_ORDER },
+      });
+      await notificationService.sendToPartner(partner, 'WALLET_CREDITED', {
+        title: 'Earning credited',
+        body: `Rs ${PARTNER_EARNING_PER_ORDER} added to your wallet for a delivered order.`,
+        data: { orderId: delivery.orderId.toString() },
       });
       credited++;
     } catch (err) {

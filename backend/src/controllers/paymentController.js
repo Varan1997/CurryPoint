@@ -113,6 +113,14 @@ exports.verifyPayment = async (req, res) => {
       if (expectedSignature !== gatewaySignature) {
         payment.status = PAYMENT_STATUS.FAILED;
         await payment.save();
+        const failedCustomer = await Customer.findById(payment.customerId);
+        if (failedCustomer) {
+          await notificationService.sendToCustomer(failedCustomer, 'PAYMENT_FAILED', {
+            title: 'Payment failed',
+            body: 'We could not verify your payment. Please try again.',
+            data: { orderId: payment.orderId?.toString() },
+          });
+        }
         return error(res, 'Payment verification failed', 400);
       }
     }
@@ -140,7 +148,7 @@ exports.verifyPayment = async (req, res) => {
     if (customer) {
       await notificationService.sendToCustomer(customer, 'ORDER_CONFIRMED', {
         title: 'Order Confirmed!',
-        body: `Your order â‚¹${order.totalAmount} has been confirmed.`,
+        body: `Your order Rs ${order.totalAmount} has been confirmed.`,
         data: { orderId: order._id.toString() },
       });
     }
@@ -188,10 +196,18 @@ exports.webhook = async (req, res) => {
         payment.verifiedAt = new Date();
         await payment.save();
 
-        await Order.findByIdAndUpdate(payment.orderId, {
+        const confirmedOrder = await Order.findByIdAndUpdate(payment.orderId, {
           status: ORDER_STATUS.CONFIRMED,
           paymentId: payment._id,
-        });
+        }, { new: true });
+        const confirmedCustomer = await Customer.findById(payment.customerId);
+        if (confirmedCustomer) {
+          await notificationService.sendToCustomer(confirmedCustomer, 'ORDER_CONFIRMED', {
+            title: 'Order Confirmed!',
+            body: `Your order Rs ${confirmedOrder?.totalAmount || 0} has been confirmed.`,
+            data: { orderId: payment.orderId?.toString() },
+          });
+        }
       }
     }
 
@@ -202,6 +218,14 @@ exports.webhook = async (req, res) => {
         payment.status = PAYMENT_STATUS.FAILED;
         payment.webhookReceivedAt = new Date();
         await payment.save();
+        const failedCustomer = await Customer.findById(payment.customerId);
+        if (failedCustomer) {
+          await notificationService.sendToCustomer(failedCustomer, 'PAYMENT_FAILED', {
+            title: 'Payment failed',
+            body: 'We could not verify your payment. Please try again.',
+            data: { orderId: payment.orderId?.toString() },
+          });
+        }
       }
     }
 

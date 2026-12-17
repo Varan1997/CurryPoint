@@ -7,6 +7,7 @@ import { store } from './src/store';
 import { setSessionExpiredHandler } from './src/services/api';
 import { clearSession } from './src/store/slices/authSlice';
 import AppNavigator from './src/navigation';
+import NotificationBridge from './src/components/common/NotificationBridge';
 import * as Notifications from 'expo-notifications';
 
 const GestureHandlerRootView = Platform.web ? (props) => props.children : require('react-native-gesture-handler').GestureHandlerRootView;
@@ -39,6 +40,7 @@ export default function App() {
       <SafeAreaProvider>
         <Provider store={store}>
           <SessionExpiryBridge />
+          <NotificationBridge />
           <ThemedStatusBar />
           <AppNavigator />
         </Provider>

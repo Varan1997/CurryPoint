@@ -7,6 +7,7 @@ const { SCHEDULE_STATUS, ORDER_STATUS, DELIVERY_CHARGE, PAYMENT_STATUS } = requi
 const { isPointInRadius, isPointInPolygon } = require('../utils/geoUtils');
 const ServiceArea = require('../models/ServiceArea');
 const { success, error } = require('../utils/apiResponse');
+const notificationService = require('../services/notificationService');
 
 // ─── Customer: Create order (before payment) ──────────────────────────────────
 exports.createOrder = async (req, res) => {
@@ -104,6 +105,12 @@ exports.createOrder = async (req, res) => {
       deliveryCharge: DELIVERY_CHARGE,
       totalAmount,
       status: ORDER_STATUS.PENDING_PAYMENT,
+    });
+
+    await notificationService.sendToCustomer(customer, 'ORDER_PLACED', {
+      title: 'Order placed',
+      body: `Your order of Rs ${totalAmount} has been placed. Complete payment to confirm it.`,
+      data: { orderId: order._id.toString() },
     });
 
     return success(res, { order, totalAmount }, 'Order created. Proceed to payment.', 201);
