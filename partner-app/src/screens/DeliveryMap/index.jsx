@@ -33,7 +33,7 @@ export default function DeliveryMapScreen({ navigation, route }) {
   const [myLocation, setMyLoc] = useState(null);
   const [showList, setShowList] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [route, setRoute] = useState(null);
+  const [routeData, setRouteData] = useState(null);
   const [error, setError] = useState(null);
   const [sortByDistance, setSortByDistance] = useState(true);
   const mapRef = useRef(null);
@@ -84,10 +84,10 @@ export default function DeliveryMapScreen({ navigation, route }) {
   useEffect(() => {
     let cancelled = false;
     if (coordinates.length < 2) {
-      setRoute(null);
+      setRouteData(null);
       return;
     }
-    fetchRoute(coordinates).then((r) => { console.log('[Map] route', r?.distance, r?.coordinates?.length, r?.fallback); if (!cancelled) setRoute(r); });
+    fetchRoute(coordinates).then((r) => { console.log('[Map] route', r?.distance, r?.coordinates?.length, r?.fallback); if (!cancelled) setRouteData(r); });
     return () => { cancelled = true; };
   }, [coordinates]);
 
@@ -200,9 +200,9 @@ export default function DeliveryMapScreen({ navigation, route }) {
         showsUserLocation
         showsMyLocationButton={false}
       >
-        {route && (
+        {routeData && (
           <Polyline
-            coordinates={route.coordinates}
+            coordinates={routeData.coordinates}
             strokeColor={colors.primary}
             strokeWidth={5}
             lineCap="round"
@@ -247,8 +247,8 @@ export default function DeliveryMapScreen({ navigation, route }) {
         <View style={styles.topInfo}>
           <Text style={styles.topGroupId}>Group #{String(group._id || '').slice(-6).toUpperCase()}</Text>
           <Text style={styles.topCount}>📦 {pendingOrders.length} / {sortedOrders.length} left</Text>
-          {route && (
-            <Text style={styles.routeText}>{`🚗 ${formatDistance(route.distance)}`}{route.duration ? ` · ${formatDuration(route.duration)}` : ''}{route.fallback ? ' · offline' : ''}</Text>
+          {routeData && (
+            <Text style={styles.routeText}>{`🚗 ${formatDistance(routeData.distance)}`}{routeData.duration ? ` · ${formatDuration(routeData.duration)}` : ''}{routeData.fallback ? ' · offline' : ''}</Text>
           )}
         </View>
         <TouchableOpacity style={styles.listToggle} onPress={() => setShowList(!showList)}>
