@@ -26,7 +26,10 @@ export default function HomeScreen({ navigation }) {
   const load = async () => {
     try {
       const r = await orderAPI.myOrders();
-      setRecentOrders(r.data.data.slice(0, 3));
+      // Filter out pending_payment orders from recent orders
+      const allOrders = r.data.data;
+      const completedOrders = allOrders.filter(order => order.status !== 'pending_payment');
+      setRecentOrders(completedOrders.slice(0, 3));
     } catch {}
   };
 
@@ -99,8 +102,8 @@ export default function HomeScreen({ navigation }) {
       {recentOrders.length === 0 ? (
         <View style={styles.emptyCard}>
           <View style={styles.emptyIcon}><Ionicons name="bag-handle-outline" size={28} color={colors.primary} /></View>
-          <Text style={styles.emptyTitle}>No orders yet</Text>
-          <Text style={styles.emptyText}>Your recent orders will show up here after your first meal.</Text>
+          <Text style={styles.emptyTitle}>{orders.length === 0 ? 'No orders yet' : 'No completed orders yet'}</Text>
+          <Text style={styles.emptyText}>{orders.length === 0 ? 'Your recent orders will show up here after your first meal.' : 'Complete payment to see your order here'}</Text>
         </View>
       ) : (
         recentOrders.map((order) => (
