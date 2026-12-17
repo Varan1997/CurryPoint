@@ -30,7 +30,10 @@ export default function MenuPage() {
       const r = await buAPI.list();
       const list = (r.data.data || []).filter((b) => b.isEnabled);
       setBUs(list);
-      setForm((f) => ({ ...f, businessUnit: f.businessUnit || list[0]?._id || '' }));
+      // Default to first BU with an existing menu, or first available BU
+      const menuBUs = [...new Set((menus || []).map(m => String(m.businessUnit?._id || m.businessUnit || '')))];
+      const defaultBU = menuBUs[0] || list[0]?._id || '';
+      setForm((f) => ({ ...f, businessUnit: f.businessUnit || defaultBU }));
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to load business units');
     }
@@ -72,6 +75,15 @@ export default function MenuPage() {
 
   const handleCreateMenu = async () => {
     if (!form.businessUnit) { toast.error('Select a business unit'); return; }
+    
+    // Check if menu already exists for this BU
+    const existingMenu = menus.find(m => String(m.businessUnit?._id || m.businessUnit) === form.businessUnit);
+    if (existingMenu) {
+      toast.error(`Menu already exists for this Business Unit. Select "${existingMenu.name || 'Untitled Menu'}" instead.`);
+      setMenuId(existingMenu._id);
+      return;
+    }
+    
     setCreating(true);
     try {
       const r = await menuAPI.create({ businessUnit: form.businessUnit, name: form.name?.trim() || '' });
