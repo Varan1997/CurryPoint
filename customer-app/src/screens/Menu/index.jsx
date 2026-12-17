@@ -28,7 +28,20 @@ export default function MenuScreen({ navigation }) {
   const insets = useSafeAreaInsets();
 
   const businessUnitId = customer?.registeredBU?._id || (typeof customer?.registeredBU === 'string' ? customer.registeredBU : null);
-  const isBookingOpen = schedule?.status === 'OPEN';
+
+  const computeScheduleState = (s) => {
+    if (!s?.startTime || !s?.closeTime) return { isOpen: false, status: String(s?.status || '').toLowerCase() };
+    const now = Date.now();
+    const start = new Date(s.startTime).getTime();
+    const close = new Date(s.closeTime).getTime();
+    if (Number.isNaN(start) || Number.isNaN(close)) return { isOpen: false, status: String(s?.status || '').toLowerCase() };
+    if (now >= close) return { isOpen: false, status: 'closed' };
+    if (now >= start) return { isOpen: true, status: 'open' };
+    return { isOpen: false, status: 'draft' };
+  };
+
+  const scheduleState = computeScheduleState(schedule);
+  const isBookingOpen = scheduleState.isOpen;
   const startTime = schedule?.startTime ? new Date(schedule.startTime).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : '';
   const closeTime = schedule?.closeTime ? new Date(schedule.closeTime).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : '';
 
@@ -48,16 +61,7 @@ export default function MenuScreen({ navigation }) {
       // Load booking schedule info
       try {
         const sRes = await scheduleAPI.getToday(businessUnitId);
-        let scheduleData = sRes.data?.data || null;
-        if (scheduleData && scheduleData.startTime && scheduleData.closeTime) {
-          const now = new Date();
-          const st = new Date(scheduleData.startTime);
-          const ct = new Date(scheduleData.closeTime);
-          if (now >= st && now < ct) {
-            scheduleData.status = 'OPEN';
-          }
-        }
-        setSchedule(scheduleData);
+        setSchedule(sRes.data?.data || null);
       } catch (err) {
         setSchedule(null);
       }
@@ -77,27 +81,40 @@ export default function MenuScreen({ navigation }) {
   );
 
   React.useEffect(() => {
-    if (!isBookingOpen && schedule?.startTime) {
-      const updateCountdown = () => {
-        const now = new Date();
-        const start = new Date(schedule.startTime);
-        const diff = start - now;
-        if (diff > 0) {
-          const hours = Math.floor(diff / (1000 * 60 * 60));
-          const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-          const seconds = Math.floor((diff % (1000 * 60)) / 1000);
-          if (hours > 0) setTimeUntilOpen(`${hours}h ${minutes}m`);
-          else if (minutes > 0) setTimeUntilOpen(`${minutes}m ${seconds}s`);
-          else setTimeUntilOpen(`${seconds}s`);
-        } else {
-          setTimeUntilOpen('Opening now...');
-        }
-      };
-      updateCountdown();
-      const interval = setInterval(updateCountdown, 1000);
-      return () => clearInterval(interval);
+    if (!schedule?.startTime || !schedule?.closeTime) {
+      setTimeUntilOpen('');
+      return undefined;
     }
-  }, [isBookingOpen, schedule?.startTime]);
+
+    const tick = () => {
+      const now = Date.now();
+      const start = new Date(schedule.startTime).getTime();
+      const close = new Date(schedule.closeTime).getTime();
+      const diff = start - now;
+
+      if (now >= close) {
+        setTimeUntilOpen('Closed');
+        return;
+      }
+      if (now >= start) {
+        setTimeUntilOpen('Open now');
+        // Auto-refresh once when the window opens so menu/cart state unlocks.
+        if (!isBookingOpen) loadMenu({ silent: true });
+        return;
+      }
+
+      const hours = Math.floor(diff / (1000 * 60 * 60));
+      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+      if (hours > 0) setTimeUntilOpen(`${hours}h ${minutes}m`);
+      else if (minutes > 0) setTimeUntilOpen(`${minutes}m ${seconds}s`);
+      else setTimeUntilOpen(`${seconds}s`);
+    };
+
+    tick();
+    const interval = setInterval(tick, 1000);
+    return () => clearInterval(interval);
+  }, [isBookingOpen, schedule?.startTime, schedule?.closeTime, loadMenu]);
 
   const onRefresh = async () => {
     setRefreshing(true);
