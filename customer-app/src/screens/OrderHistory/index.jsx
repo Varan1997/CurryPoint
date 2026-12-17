@@ -1,9 +1,10 @@
-import React, { useEffect } from 'react';
-import { View, Text, FlatList, StyleSheet, TouchableOpacity, RefreshControl } from 'react-native';
+import React, { useEffect, useMemo } from 'react';
+import { View, Text, FlatList, StyleSheet, TouchableOpacity, RefreshControl, Alert } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../utils/theme';
 import { useDispatch, useSelector } from 'react-redux';
-import { fetchMyOrders } from '../../store/slices/orderSlice';
+import { Ionicons } from '@expo/vector-icons';
+import { fetchMyOrders, deleteOrder } from '../../store/slices/orderSlice';
 import OrderStatusBadge from '../../components/order/OrderStatusBadge';
 import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
 import { format } from 'date-fns';
@@ -18,6 +19,11 @@ export default function OrderHistoryScreen({ navigation }) {
 
   useEffect(() => { dispatch(fetchMyOrders()); }, []);
 
+  // Filter out pending payment orders (incomplete orders)
+  const completedOrders = useMemo(() => {
+    return orders.filter(order => order.status !== 'pending_payment');
+  }, [orders]);
+
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
       <View style={styles.header}>
@@ -25,7 +31,7 @@ export default function OrderHistoryScreen({ navigation }) {
         <Text style={styles.count}>{orders.length} order{orders.length !== 1 ? 's' : ''}</Text>
       </View>
       <FlatList
-        data={orders}
+        data={completedOrders}
         keyExtractor={(i) => i._id}
         contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 80 }]}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={() => dispatch(fetchMyOrders())} tintColor={colors.primary} />}
@@ -53,7 +59,10 @@ export default function OrderHistoryScreen({ navigation }) {
         ListEmptyComponent={() => (
           <View style={styles.empty}>
             <Text style={styles.emptyEmoji}>🍽️</Text>
-            <Text style={styles.emptyText}>No orders yet</Text>
+            <Text style={styles.emptyText}>{orders.length === 0 ? 'No orders yet' : 'No completed orders yet'}</Text>
+            {orders.length > 0 && (
+              <Text style={styles.emptySub}>Complete payment to see your order here</Text>
+            )}
           </View>
         )}
       />
@@ -65,7 +74,7 @@ const makeStyles = (colors, isDark) => StyleSheet.create({
   container:  { flex: 1, backgroundColor: colors.background },
   header:     { paddingHorizontal: 20, paddingVertical: 16, backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.border, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   title:      { fontSize: SIZES.xl, fontWeight: '800', color: colors.text },
-  count:      { fontSize: SIZES.sm, color: colors.textLight },
+  count:      { fontSize: SIZES.sm, color: colors.textLight, opacity: completedOrders.length === 0 && orders.length > 0 ? 0.5 : 1 },
   list:       { padding: 16 },
   card:       { backgroundColor: colors.surface, borderRadius: RADIUS.xl, padding: 16, marginBottom: 12, ...SHADOWS.sm },
   cardTop:    { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
@@ -77,7 +86,8 @@ const makeStyles = (colors, isDark) => StyleSheet.create({
   cardBottom: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.border },
   total:      { fontSize: SIZES.md, fontWeight: '700', color: colors.primary },
   date:       { fontSize: SIZES.xs, color: colors.textLight },
-  empty:      { alignItems: 'center', paddingTop: 80 },
+  empty:      { alignItems: 'center', paddingTop: 80, paddingHorizontal: 32 },
   emptyEmoji: { fontSize: 56, marginBottom: 16 },
-  emptyText:  { fontSize: SIZES.base, color: colors.textLight },
+  emptyText:  { fontSize: SIZES.base, color: colors.textLight, marginBottom: 8, fontWeight: '600' },
+  emptySub:   { fontSize: SIZES.xs, color: colors.textMid, textAlign: 'center', opacity: 0.8 },
 });
