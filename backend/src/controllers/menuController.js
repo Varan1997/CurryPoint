@@ -1,5 +1,6 @@
-﻿const Menu = require('../models/Menu');
+const Menu = require('../models/Menu');
 const MenuItem = require('../models/MenuItem');
+const User = require('../models/User');
 const { success, error } = require('../utils/apiResponse');
 
 // ─── Admin: List menus ────────────────────────────────────────────────────────
@@ -39,10 +40,23 @@ exports.createMenu = async (req, res) => {
     const { businessUnit, name, date } = req.body;
     if (!businessUnit) return error(res, 'businessUnit is required', 400);
 
+    // One menu per BU: reuse existing menu instead of creating duplicates.
+    const existing = await Menu.findOne({ businessUnit });
+    if (existing) {
+      if ((name || '').trim() && !existing.name) existing.name = String(name).trim();
+      existing.isPublished = true;
+      await existing.save();
+      const populated = await Menu.findById(existing._id)
+        .populate('businessUnit', 'name code')
+        .populate('items');
+      return success(res, populated, 'Menu already exists for this business unit. Add items to it.', 200);
+    }
+
     const menu = await Menu.create({
       businessUnit,
       name: (name || '').trim(),
       date: (date || '').trim(), // optional legacy field
+      isPublished: true,
       createdBy: req.user._id,
     });
     const populated = await Menu.findById(menu._id)
@@ -59,7 +73,6 @@ exports.addItem = async (req, res) => {
   try {
     const menu = await Menu.findById(req.params.id);
     if (!menu) return error(res, 'Menu not found', 404);
-    if (menu.isPublished) return error(res, 'Cannot edit a published menu', 400);
 
     const { name, sellingPrice } = req.body;
     if (!name || String(name).trim().length < 2) return error(res, 'Item name is required', 400);
@@ -78,6 +91,7 @@ exports.addItem = async (req, res) => {
       isAvailable: !(req.body.isAvailable === false || req.body.isAvailable === 'false'),
     });
     menu.items.push(item._id);
+    menu.isPublished = true;
     await menu.save();
     const populated = await Menu.findById(menu._id).populate('businessUnit', 'name code').populate('items');
     return success(res, { menu: populated, item }, 'Item added', 201);
@@ -126,12 +140,12 @@ exports.deleteItem = async (req, res) => {
   try {
     const menu = await Menu.findById(req.params.id);
     if (!menu) return error(res, 'Menu not found', 404);
-    if (menu.isPublished) return error(res, 'Cannot edit a published menu', 400);
     if (!menu.items.map(String).includes(String(req.params.itemId))) {
       return error(res, 'Item does not belong to this menu', 400);
     }
 
     menu.items = menu.items.filter((id) => String(id) !== String(req.params.itemId));
+    menu.isPublished = true;
     await menu.save();
     await MenuItem.findByIdAndDelete(req.params.itemId);
     const populated = await Menu.findById(menu._id).populate('businessUnit', 'name code').populate('items');
@@ -156,7 +170,46 @@ exports.publishMenu = async (req, res) => {
   }
 };
 
+// ─── Admin: Delete menu (admin password only) ────────────────────────────────
+exports.deleteMenu = async (req, res) => {
+  try {
+    const raw = req.body;
+    const password = String(
+      (raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw.password ?? raw.adminPassword ?? raw.pass) : raw) || ''
+    ).trim();
+    if (!password) return error(res, 'Admin password is required', 400);
+
+    const configured = process.env.MENU_DELETE_PASSWORD;
+    let allowed = false;
+    if (configured && password === String(configured)) {
+      allowed = true;
+    } else {
+      // Fallback: verify logged-in admin account password
+      const admin = await User.findById(req.user._id).select('+passwordHash');
+      if (admin?.passwordHash && admin.passwordHash !== 'pending_otp_verification') {
+        allowed = await admin.comparePassword(password);
+      }
+    }
+
+    if (!allowed) return error(res, 'Invalid admin password', 403);
+
+    const menu = await Menu.findById(req.params.id);
+    if (!menu) return error(res, 'Menu not found', 404);
+
+    const itemIds = (menu.items || []).map((id) => id);
+    if (itemIds.length > 0) {
+      await MenuItem.deleteMany({ _id: { $in: itemIds } });
+    }
+    await Menu.deleteOne({ _id: menu._id });
+
+    return success(res, { id: menu._id, businessUnit: menu.businessUnit }, 'Menu deleted');
+  } catch (err) {
+    return error(res, err.message, 500);
+  }
+};
+
 // ─── Customer: Get active menu for BU (not date-specific) ────────────────────
+
 exports.getTodayMenu = async (req, res) => {
   try {
     const { businessUnit } = req.query;

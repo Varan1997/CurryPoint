@@ -14,5 +14,6 @@ router.post('/:id/items', authenticate, authorize('admin'), menuController.addIt
 router.put('/:id/items/:itemId', authenticate, authorize('admin'), menuController.updateItem);
 router.delete('/:id/items/:itemId', authenticate, authorize('admin'), menuController.deleteItem);
 router.post('/:id/publish', authenticate, authorize('admin'), menuController.publishMenu);
+router.delete('/:id', authenticate, authorize('admin'), menuController.deleteMenu);
 
 module.exports = router;
