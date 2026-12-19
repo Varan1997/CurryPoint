@@ -204,8 +204,9 @@ export default function MenuScreen({ navigation }) {
         <FlatList
           data={items}
           keyExtractor={(i) => i._id}
-          contentContainerStyle={{ padding: 20, paddingBottom: 120 }}
+          contentContainerStyle={{ padding: 20, paddingBottom: (cartCount > 0 && isBookingOpen ? 160 : 60) + insets.bottom }}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
+          showsVerticalScrollIndicator={false}
           renderItem={({ item }) => (
             <MenuItemCard
               item={item}
