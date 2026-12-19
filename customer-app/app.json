@@ -5,9 +5,9 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "newArchEnabled": true,
-    "icon": "./assets/images/curry4u_logo.png",
+    "icon": "./assets/images/curry4u_logo_square.png",
     "splash": {
-      "image": "./assets/images/curry4u_logo.png",
+      "image": "./assets/images/curry4u_logo_square.png",
       "resizeMode": "contain",
       "backgroundColor": "#1a1a2e"
     },
@@ -24,7 +24,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/curry4u_logo.png",
+        "foregroundImage": "./assets/images/curry4u_logo_square.png",
         "backgroundColor": "#1a1a2e"
       },
       "package": "com.dinnerdelivery.customer",
@@ -35,7 +35,11 @@
         "CAMERA",
         "RECORD_AUDIO",
         "RECEIVE_BOOT_COMPLETED",
-        "VIBRATE"
+        "VIBRATE",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO"
       ]
     },
     "plugins": [
@@ -57,7 +61,11 @@
         }
       ]
     ],
-    "extra": {},
+    "extra": {
+      "eas": {
+        "projectId": "a541b4bc-c185-435a-94c3-9036be798820"
+      }
+    },
     "updates": {
       "enabled": false,
       "fallbackToCacheTimeout": 0
@@ -72,6 +80,7 @@
     },
     "androidNavigationBar": {
       "backgroundColor": "#000000"
-    }
+    },
+    "owner": "7893858514"
   }
 }
