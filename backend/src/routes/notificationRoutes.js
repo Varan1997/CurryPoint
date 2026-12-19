@@ -71,7 +71,7 @@ router.post('/broadcast', authenticate, authorize('admin'), async (req, res) => 
       data: { source: 'admin' },
     });
 
-    return success(res, result, Notification sent to  customers);
+    return success(res, result, `Notification sent to  customers`);
   } catch (err) {
     return error(res, err.message, 500);
   }
@@ -93,4 +93,6 @@ router.patch('/:id/read', authenticate, authorize('customer', 'partner'), async 
 });
 
 module.exports = router;
+
+
 
