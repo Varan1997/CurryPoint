@@ -1,5 +1,5 @@
 ﻿import React, { useState, useEffect } from 'react';
-import { View, Text, TextInput, StyleSheet, KeyboardAvoidingView, Platform, TouchableOpacity } from 'react-native';
+import { View, Text, TextInput, StyleSheet, KeyboardAvoidingView, Platform, TouchableOpacity, Image } from 'react-native';
 import { getItem, setItem } from '../../utils/storage';
 import { STORAGE_KEYS } from '../../constants';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -12,6 +12,8 @@ import ThemeToggle from '../../components/ThemeToggle';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../../services/api';
 import { sendLoginNotification } from '../../utils/notifications';
+
+const logo = require('../../../assets/images/curry4u_scooter_square.png');
 
 export default function OTPLoginScreen({ navigation }) {
   const { colors, isDark } = useTheme();
@@ -94,8 +96,8 @@ export default function OTPLoginScreen({ navigation }) {
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.inner}>
         {/* Logo */}
         <View style={styles.logoWrap}>
-          <View style={styles.logoBox}><Text style={styles.logoEmoji}>🛵</Text></View>
-          <Text style={styles.appName}>DD Partner</Text>
+          <View style={styles.logoBox}><Image source={logo} style={styles.logoImage} resizeMode="contain" /></View>
+          <Text style={styles.appName}>Curry4U Delivery</Text>
           <Text style={styles.tagline}>Delivery Partner App</Text>
         </View>
 
@@ -190,7 +192,7 @@ const makeStyles = (colors, isDark) => StyleSheet.create({
   inner:        { flex: 1, padding: 24, justifyContent: 'center' },
   logoWrap:     { alignItems: 'center', marginBottom: 40 },
   logoBox:      { width: 90, height: 90, borderRadius: 24, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', marginBottom: 16, shadowColor: colors.primary, shadowOffset:{width:0,height:12}, shadowOpacity:0.4, shadowRadius:20, elevation:12 },
-  logoEmoji:    { fontSize: 44 },
+  logoImage:    { width: '100%', height: '100%' },
   appName:      { fontSize: SIZES.xxxl, fontWeight: '800', color: colors.text },
   tagline:      { fontSize: SIZES.sm, color: colors.textMid, marginTop: 4 },
   card:         { backgroundColor: colors.surface, borderRadius: RADIUS.xxl, padding: 28, ...SHADOWS.md },
