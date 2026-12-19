@@ -1,4 +1,4 @@
-const Notification = require('../models/Notification');
+﻿const Notification = require('../models/Notification');
 
 /**
  * Send a push notification to a customer.
@@ -52,7 +52,7 @@ const sendToPartner = async (partner, type, { title, body, data = {} }) => {
  * Falls back gracefully in development if Firebase is not configured.
  */
 const sendFCM = async (token, { title, body, data = {} }) => {
-  // Expo Go uses ExponentPushToken[...] — send via Expo Push API (works without Firebase keys)
+  // Expo Go uses ExponentPushToken[...] â€” send via Expo Push API (works without Firebase keys)
   if (String(token).startsWith('ExponentPushToken[')) {
     return sendExpoPush(token, { title, body, data });
   }
@@ -98,4 +98,24 @@ const sendExpoPush = async (token, { title, body, data = {} }) => {
   }
 };
 
-module.exports = { sendToCustomer, sendToPartner };
+/**
+ * Broadcast a notification to all customers.
+ * Stores per-customer notification and attempts push delivery.
+ */
+const broadcastToCustomers = async ({ title, body, data = {}, type = 'ADMIN_BROADCAST' }) => {
+  const Customer = require('../models/Customer');
+  const customers = await Customer.find({}, '_id fcmToken apnsToken');
+  let count = 0;
+  for (const customer of customers) {
+    try {
+      await sendToCustomer(customer, type, { title, body, data });
+      count += 1;
+    } catch (err) {
+      console.error('[NotificationService] broadcast customer failed:', err.message);
+    }
+  }
+  return { total: customers.length, sent: count };
+};
+
+module.exports = { sendToCustomer, sendToPartner, broadcastToCustomers };
+
