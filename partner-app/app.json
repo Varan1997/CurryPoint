@@ -5,9 +5,9 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "newArchEnabled": true,
-    "icon": "./assets/images/curry4u_scooter.png",
+    "icon": "./assets/images/curry4u_scooter_square.png",
     "splash": {
-      "image": "./assets/images/curry4u_scooter.png",
+      "image": "./assets/images/curry4u_scooter_square.png",
       "resizeMode": "contain",
       "backgroundColor": "#1a1a2e"
     },
@@ -22,7 +22,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/curry4u_scooter.png",
+        "foregroundImage": "./assets/images/curry4u_scooter_square.png",
         "backgroundColor": "#1a1a2e"
       },
       "package": "com.dinnerdelivery.partner",
@@ -31,14 +31,32 @@
         "ACCESS_COARSE_LOCATION",
         "CAMERA",
         "RECORD_AUDIO",
-        "VIBRATE"
+        "VIBRATE",
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION"
       ]
     },
     "plugins": [
-      "expo-location",
       "expo-camera",
       "expo-notifications",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/curry4u_scooter_square.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#1a1a2e"
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "We need your location for delivery tracking and route calculation.",
+          "locationAlwaysAndWhenInUsePermission": "We need your location for delivery tracking."
+        }
+      ]
     ],
     "updates": {
       "enabled": false,
@@ -46,11 +64,17 @@
     },
     "androidStatusBar": {
       "translucent": true,
-      "backgroundColor": "#00000000",
+      "backgroundColor": "#1a1a2e",
       "barStyle": "light-content"
     },
     "androidNavigationBar": {
-      "backgroundColor": "#000000"
-    }
+      "backgroundColor": "#1a1a2e"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "96f32bf7-7ce2-449c-85b6-7638a8e3e6e1"
+      }
+    },
+    "owner": "7893858514"
   }
 }
