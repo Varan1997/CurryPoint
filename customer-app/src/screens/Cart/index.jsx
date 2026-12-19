@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { View, Text, FlatList, StyleSheet, TouchableOpacity } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSelector, useDispatch } from 'react-redux';
@@ -25,7 +25,7 @@ export default function CartScreen({ navigation }) {
         <View style={styles.empty}>
           <View style={styles.emptyIcon}><Ionicons name="cart-outline" size={34} color={colors.primary} /></View>
           <Text style={styles.emptyTitle}>Your cart is empty</Text>
-          <Text style={styles.emptySub}>Add something delicious from tonight’s menu.</Text>
+          <Text style={styles.emptySub}>Add something delicious from tonightâ€™s menu.</Text>
           <Button title="Browse menu" onPress={() => navigation.navigate('Menu')} style={{ marginTop: 24, minWidth: 180 }} />
         </View>
       </View>
@@ -49,7 +49,7 @@ export default function CartScreen({ navigation }) {
               </TouchableOpacity>
             </View>
             <View style={styles.rowBottom}>
-              <Text style={styles.lineTotal}>₹{item.price * item.quantity}</Text>
+              <Text style={styles.lineTotal}>â‚¹{item.price * item.quantity}</Text>
               <View style={styles.qtyControl}>
                 <TouchableOpacity onPress={() => dispatch(removeFromCart(item.menuItem))} style={styles.qtyBtn}>
                   <Ionicons name="remove" size={16} color={colors.white} />
@@ -67,11 +67,11 @@ export default function CartScreen({ navigation }) {
             <Text style={styles.summaryTitle}>Bill details</Text>
             <View style={styles.summaryRow}>
               <Text style={styles.summaryLabel}>Item total</Text>
-              <Text style={styles.summaryValue}>₹{subtotal}</Text>
+              <Text style={styles.summaryValue}>â‚¹{subtotal}</Text>
             </View>
             <View style={[styles.summaryRow, styles.totalRow]}>
               <Text style={styles.totalLabel}>To pay</Text>
-              <Text style={styles.totalValue}>₹{subtotal}</Text>
+              <Text style={styles.totalValue}>â‚¹{subtotal}</Text>
             </View>
           </View>
         )}
@@ -79,7 +79,7 @@ export default function CartScreen({ navigation }) {
       <View style={[styles.footer, { paddingBottom: insets.bottom + 16 }]}>
         <View style={styles.footerMeta}>
           <Text style={styles.footerTotalLabel}>Total</Text>
-          <Text style={styles.footerTotal}>₹{subtotal}</Text>
+          <Text style={styles.footerTotal}>â‚¹{subtotal}</Text>
         </View>
         <Button title="Proceed to checkout" onPress={() => navigation.navigate('Checkout')} style={{ flex: 1 }} />
       </View>
@@ -116,5 +116,9 @@ const makeStyles = (colors, isDark) => StyleSheet.create({
   footerTotalLabel: { fontSize: SIZES.xs, color: colors.textLight, fontWeight: '600', marginBottom: 2 },
   footerTotal: { fontSize: SIZES.xl, fontWeight: '800', color: colors.text },
 });
+
+
+
+
 
 

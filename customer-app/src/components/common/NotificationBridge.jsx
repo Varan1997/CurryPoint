@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+﻿import React, { useEffect, useRef } from 'react';
 import { Platform } from 'react-native';
 import { useSelector } from 'react-redux';
 import * as Notifications from 'expo-notifications';
@@ -47,7 +47,7 @@ export default function NotificationBridge() {
                   title: n.title,
                   body: n.body,
                   sound: true,
-                  data: { notificationId: n._id },
+                  data: { notificationId: String(n._id || ''), type: String(n.type || '') },
                 },
                 trigger: null,
               });
@@ -70,3 +70,4 @@ export default function NotificationBridge() {
 
   return null;
 }
+

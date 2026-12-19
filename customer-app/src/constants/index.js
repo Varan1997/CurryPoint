@@ -27,21 +27,25 @@ export const ONBOARDING_SLIDES = [
     id: '1',
     title: 'Fresh Dinner\nDelivered Daily',
     subtitle: 'Hot, home-style meals delivered to your hostel or PG every evening.',
-    emoji: 'ðŸ›',
-    bg: ['#f97316', '#ea580c'],
+    emoji: '🍽️',
+    bg: ['#DC2626', '#B91C1C'],
   },
   {
     id: '2',
-    title: 'Know What\nYou\'re Eating',
-    subtitle: 'Clear Veg / Non-Veg labelling on every item. No surprises.',
-    emoji: 'ðŸ¥—',
-    bg: ['#10b981', '#059669'],
+    title: 'Simple &\nTransparent',
+    subtitle: 'Clear menu, easy ordering, and one clean experience from cart to delivery.',
+    emoji: '✅',
+    bg: ['#1F2937', '#111827'],
   },
   {
     id: '3',
-    title: 'Real-Time\nTracking',
-    subtitle: 'Follow your delivery on the map and talk to your delivery partner instantly.',
-    emoji: 'ðŸ“',
-    bg: ['#3b82f6', '#2563eb'],
+    title: 'Track Your\nOrder Live',
+    subtitle: 'Follow your delivery and stay updated until it reaches your door.',
+    emoji: '📍',
+    bg: ['#DC2626', '#1F2937'],
   },
 ];
+
+
+
+

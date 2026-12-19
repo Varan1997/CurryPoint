@@ -1,17 +1,21 @@
-import React, { useEffect, useState, useRef } from 'react';
+﻿import React, { useEffect, useState, useRef } from 'react';
 import { View, Text, StyleSheet, ScrollView, RefreshControl, Animated, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import { orderAPI } from '../../services/api';
 import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
 import Header from '../../components/common/Header';
 import OrderStatusBadge from '../../components/order/OrderStatusBadge';
-// Import removed: DeliveryMap is disabled for mobile
 import VegBadge from '../../components/common/VegBadge';
 
 const STEPS = ['confirmed', 'grouped', 'out_for_delivery', 'delivered'];
-const STEP_LABELS = { confirmed: 'Order Confirmed', grouped: 'Being Prepared', out_for_delivery: 'Out for Delivery', delivered: 'Delivered' };
-const STEP_ICONS  = { confirmed: '✅', grouped: '👨‍🍳', out_for_delivery: '🛵', delivered: '🎉' };
+const STEP_META = {
+  confirmed: { label: 'Order confirmed', sub: 'We received your order', icon: 'checkmark-circle-outline' },
+  grouped: { label: 'Preparing', sub: 'Your food is being prepared', icon: 'restaurant-outline' },
+  out_for_delivery: { label: 'Out for delivery', sub: 'Partner is on the way', icon: 'bicycle-outline' },
+  delivered: { label: 'Delivered', sub: 'Enjoy your meal', icon: 'home-outline' },
+};
 const nativeDriver = Platform.OS !== 'web';
 
 export default function OrderTracking({ navigation, route }) {
@@ -21,105 +25,149 @@ export default function OrderTracking({ navigation, route }) {
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const insets  = useSafeAreaInsets();
+  const insets = useSafeAreaInsets();
   const pulseAnim = useRef(new Animated.Value(1)).current;
 
   const load = async () => {
-    try { const r = await orderAPI.get(orderId); setOrder(r.data.data); } catch {}
+    try {
+      const r = await orderAPI.get(orderId);
+      setOrder(r.data.data);
+    } catch {}
     setLoading(false);
   };
 
   useEffect(() => {
     load();
-    // Auto-refresh every 30 seconds for live tracking
     const interval = setInterval(load, 30000);
     return () => clearInterval(interval);
   }, [orderId]);
 
   useEffect(() => {
     if (order?.status === 'out_for_delivery') {
-      Animated.loop(
+      const loop = Animated.loop(
         Animated.sequence([
-          Animated.timing(pulseAnim, { toValue: 1.1, duration: 800, useNativeDriver: nativeDriver }),
-          Animated.timing(pulseAnim, { toValue: 1,   duration: 800, useNativeDriver: nativeDriver }),
+          Animated.timing(pulseAnim, { toValue: 1.08, duration: 800, useNativeDriver: nativeDriver }),
+          Animated.timing(pulseAnim, { toValue: 1, duration: 800, useNativeDriver: nativeDriver }),
         ])
-      ).start();
+      );
+      loop.start();
+      return () => loop.stop();
     }
   }, [order?.status]);
 
-  const stepIdx = STEPS.indexOf(order?.status);
+  const rawIdx = STEPS.indexOf(order?.status);
+  const stepIdx = rawIdx === -1 && order?.status === 'delivered' ? STEPS.length - 1 : rawIdx;
+  const activeStep = stepIdx >= 0 ? STEPS[stepIdx] : 'confirmed';
+  const activeMeta = STEP_META[activeStep] || STEP_META.confirmed;
 
   if (loading) {
     return (
       <View style={styles.container}>
-        <Header title="Track Order" onBack={() => navigation.goBack()} />
-        <View style={styles.center}><Text style={styles.loadingText}>Loading…</Text></View>
+        <Header title="Track order" onBack={() => navigation.goBack()} />
+        <View style={styles.center}>
+          <View style={styles.loadingIcon}><Ionicons name="receipt-outline" size={28} color={colors.primary} /></View>
+          <Text style={styles.loadingText}>Loading order...</Text>
+        </View>
       </View>
     );
   }
 
   return (
     <View style={styles.container}>
-      <Header title="Track Order" onBack={() => navigation.goBack()} />
+      <Header title="Track order" onBack={() => navigation.goBack()} />
       <ScrollView
+        showsVerticalScrollIndicator={false}
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} tintColor={colors.primary} />}
       >
-        {/* Status */}
-        <View style={styles.statusCard}>
-          <Text style={styles.orderId}>Order #{order?._id?.slice(-8).toUpperCase()}</Text>
-          <OrderStatusBadge status={order?.status || ''} />
-          <Text style={styles.statusNote}>Pull down to refresh • Auto-updates every 30s</Text>
+        <View style={styles.heroCard}>
+          <View style={styles.heroTop}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.eyebrow}>ORDER STATUS</Text>
+              <Text style={styles.heroTitle}>{activeMeta.label}</Text>
+              <Text style={styles.heroSub}>{activeMeta.sub}</Text>
+            </View>
+            <View style={styles.heroIconWrap}>
+              <Ionicons name={activeMeta.icon} size={28} color={colors.primary} />
+            </View>
+          </View>
+          <View style={styles.heroDivider} />
+          <View style={styles.heroMetaRow}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.metaLabel}>Order ID</Text>
+              <Text style={styles.metaValue}>#{order?._id?.slice(-8)?.toUpperCase() || '--------'}</Text>
+            </View>
+            <View style={styles.metaRight}>
+              <OrderStatusBadge status={order?.status || 'confirmed'} />
+            </View>
+          </View>
+          <View style={styles.liveRow}>
+            <View style={styles.liveDot} />
+            <Text style={styles.liveText}>Auto-updates every 30s • Pull down to refresh</Text>
+          </View>
         </View>
 
-        {/* Progress Steps */}
-        <View style={styles.stepsCard}>
+        <View style={styles.card}>
+          <Text style={styles.sectionTitle}>Delivery progress</Text>
           {STEPS.map((step, i) => {
-            const done    = stepIdx >= i;
+            const done = stepIdx >= i;
             const current = stepIdx === i;
+            const meta = STEP_META[step];
             return (
               <View key={step} style={styles.step}>
                 <View style={styles.stepLeft}>
                   <Animated.View style={[
                     styles.stepCircle,
-                    done    && styles.stepCircleDone,
+                    done && styles.stepCircleDone,
+                    current && styles.stepCircleCurrent,
                     current && { transform: [{ scale: pulseAnim }] },
                   ]}>
-                    <Text style={styles.stepIcon}>{done ? STEP_ICONS[step] : (i + 1)}</Text>
+                    <Ionicons
+                      name={done ? meta.icon.replace('-outline', '') : meta.icon}
+                      size={18}
+                      color={done ? colors.white : colors.textLight}
+                    />
                   </Animated.View>
-                  {i < STEPS.length - 1 && <View style={[styles.stepLine, done && styles.stepLineDone]} />}
+                  {i < STEPS.length - 1 && <View style={[styles.stepLine, stepIdx > i && styles.stepLineDone]} />}
                 </View>
-                <View style={styles.stepInfo}>
-                  <Text style={[styles.stepLabel, done && styles.stepLabelDone]}>{STEP_LABELS[step]}</Text>
-                  {current && <Text style={styles.stepCurrent}>In progress…</Text>}
+                <View style={[styles.stepInfo, i === STEPS.length - 1 && { paddingBottom: 0 }]}>
+                  <Text style={[styles.stepLabel, done && styles.stepLabelDone]}>{meta.label}</Text>
+                  <Text style={[styles.stepSub, current && styles.stepSubCurrent]}>{current ? 'In progress...' : meta.sub}</Text>
                 </View>
+                {done && !current ? <Ionicons name="checkmark" size={18} color={colors.success} /> : null}
               </View>
             );
           })}
         </View>
 
-        {/* Order items */}
-        <View style={styles.itemsCard}>
-          <Text style={styles.sectionTitle}>Your Items</Text>
+        <View style={styles.card}>
+          <View style={styles.sectionRow}>
+            <Text style={styles.sectionTitle}>Your items</Text>
+            <Text style={styles.countText}>{order?.items?.length || 0} items</Text>
+          </View>
           {order?.items?.map((item, i) => (
-            <View key={i} style={styles.itemRow}>
+            <View key={`${item.name}-${i}`} style={[styles.itemRow, i === (order.items.length - 1) && styles.itemRowLast]}>
               <VegBadge isVeg={item.isVeg} size={14} />
-              <Text style={styles.itemName}>{item.name}</Text>
-              <Text style={styles.itemQty}>×{item.quantity}</Text>
-              <Text style={styles.itemPrice}>₹{item.price * item.quantity}</Text>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.itemName} numberOfLines={1}>{item.name}</Text>
+                <Text style={styles.itemQty}>Qty {item.quantity}</Text>
+              </View>
+              <Text style={styles.itemPrice}>₹{(item.price || 0) * (item.quantity || 0)}</Text>
             </View>
           ))}
           <View style={styles.totalRow}>
-            <Text style={styles.totalLabel}>Total Paid</Text>
-            <Text style={styles.totalValue}>₹{order?.totalAmount}</Text>
+            <Text style={styles.totalLabel}>Total paid</Text>
+            <Text style={styles.totalValue}>₹{order?.totalAmount || 0}</Text>
           </View>
         </View>
 
-        {/* Delivery details */}
         {order?.status === 'delivered' && (
-          <View style={[styles.itemsCard, { backgroundColor: colors.successSoft }]}>
-            <Text style={{ fontSize: SIZES.lg, fontWeight: '700', color: colors.success, textAlign: 'center' }}>🎉 Delivered!</Text>
-            <Text style={{ textAlign: 'center', color: colors.success, marginTop: 6 }}>Enjoy your meal!</Text>
+          <View style={styles.deliveredCard}>
+            <View style={styles.deliveredIcon}><Ionicons name="checkmark-circle" size={28} color={colors.success} /></View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.deliveredTitle}>Delivered successfully</Text>
+              <Text style={styles.deliveredSub}>Hope you enjoyed your meal.</Text>
+            </View>
           </View>
         )}
       </ScrollView>
@@ -128,32 +176,51 @@ export default function OrderTracking({ navigation, route }) {
 }
 
 const makeStyles = (colors) => StyleSheet.create({
-  container:    { flex: 1, backgroundColor: colors.background },
-  center:       { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  loadingText:  { color: colors.textMid, fontSize: SIZES.base },
-  content:      { padding: 20 },
-  statusCard:   { backgroundColor: colors.surface, borderRadius: RADIUS.xl, padding: 20, ...SHADOWS.sm, marginBottom: 16, alignItems: 'center', gap: 8 },
-  orderId:      { fontSize: SIZES.sm, fontWeight: '700', color: colors.textLight, letterSpacing: 1 },
-  statusNote:   { fontSize: SIZES.xs, color: colors.textLight, marginTop: 4 },
-  stepsCard:    { backgroundColor: colors.surface, borderRadius: RADIUS.xl, padding: 20, ...SHADOWS.sm, marginBottom: 16 },
-  step:         { flexDirection: 'row', marginBottom: 4 },
-  stepLeft:     { alignItems: 'center', width: 44 },
-  stepCircle:   { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center' },
-  stepCircleDone:{ backgroundColor: colors.successSoft },
-  stepIcon:     { fontSize: 16 },
-  stepLine:     { width: 2, flex: 1, backgroundColor: colors.border, marginVertical: 4, minHeight: 20 },
-  stepLineDone: { backgroundColor: colors.success },
-  stepInfo:     { flex: 1, paddingLeft: 12, paddingBottom: 20 },
-  stepLabel:    { fontSize: SIZES.base, fontWeight: '600', color: colors.textLight },
-  stepLabelDone:{ color: colors.text },
-  stepCurrent:  { fontSize: SIZES.xs, color: colors.primary, marginTop: 2 },
-  itemsCard:    { backgroundColor: colors.surface, borderRadius: RADIUS.xl, padding: 20, ...SHADOWS.sm, marginBottom: 12 },
-  sectionTitle: { fontSize: SIZES.base, fontWeight: '700', color: colors.text, marginBottom: 12 },
-  itemRow:      { flexDirection: 'row', alignItems: 'center', paddingVertical: 6, gap: 8, borderBottomWidth: 1, borderBottomColor: colors.border },
-  itemName:     { flex: 1, fontSize: SIZES.base, color: colors.text },
-  itemQty:      { fontSize: SIZES.sm, color: colors.textLight },
-  itemPrice:    { fontSize: SIZES.base, fontWeight: '600', color: colors.text },
-  totalRow:     { flexDirection: 'row', justifyContent: 'space-between', paddingTop: 12, marginTop: 4 },
-  totalLabel:   { fontSize: SIZES.md, fontWeight: '700', color: colors.text },
-  totalValue:   { fontSize: SIZES.md, fontWeight: '800', color: colors.primary },
+  container: { flex: 1, backgroundColor: colors.background },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
+  loadingIcon: { width: 64, height: 64, borderRadius: 20, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
+  loadingText: { color: colors.textMid, fontSize: SIZES.base, fontWeight: '600' },
+  content: { padding: 20 },
+  heroCard: { backgroundColor: colors.surface, borderRadius: 28, padding: 20, borderWidth: 1, borderColor: colors.border, marginBottom: 16, ...SHADOWS.md },
+  heroTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  eyebrow: { fontSize: 10, fontWeight: '800', color: colors.primary, letterSpacing: 1, marginBottom: 8 },
+  heroTitle: { fontSize: 26, fontWeight: '900', color: colors.text, letterSpacing: -0.4, marginBottom: 6 },
+  heroSub: { fontSize: SIZES.sm, color: colors.textMid, lineHeight: 20 },
+  heroIconWrap: { width: 56, height: 56, borderRadius: 18, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+  heroDivider: { height: 1, backgroundColor: colors.border, marginVertical: 16 },
+  heroMetaRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  metaLabel: { fontSize: SIZES.xs, color: colors.textLight, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 4 },
+  metaValue: { fontSize: SIZES.lg, fontWeight: '900', color: colors.text },
+  metaRight: { alignItems: 'flex-end' },
+  liveRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 16, backgroundColor: colors.surfaceAlt, paddingHorizontal: 12, paddingVertical: 10, borderRadius: RADIUS.md },
+  liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.success },
+  liveText: { flex: 1, fontSize: SIZES.xs, color: colors.textMid, fontWeight: '600' },
+  card: { backgroundColor: colors.surface, borderRadius: 24, padding: 20, borderWidth: 1, borderColor: colors.border, marginBottom: 16, ...SHADOWS.sm },
+  sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
+  sectionTitle: { fontSize: SIZES.lg, fontWeight: '900', color: colors.text, marginBottom: 14 },
+  countText: { fontSize: SIZES.xs, color: colors.textLight, fontWeight: '700', marginBottom: 14 },
+  step: { flexDirection: 'row', alignItems: 'flex-start' },
+  stepLeft: { alignItems: 'center', width: 42, marginRight: 12 },
+  stepCircle: { width: 38, height: 38, borderRadius: 19, backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  stepCircleDone: { backgroundColor: colors.primary, borderColor: colors.primary },
+  stepCircleCurrent: { shadowColor: colors.primary, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.25, shadowRadius: 10, elevation: 4 },
+  stepLine: { width: 2, flex: 1, minHeight: 26, backgroundColor: colors.border, marginVertical: 4 },
+  stepLineDone: { backgroundColor: colors.primary },
+  stepInfo: { flex: 1, paddingTop: 2, paddingBottom: 22 },
+  stepLabel: { fontSize: SIZES.base, fontWeight: '700', color: colors.textLight, marginBottom: 3 },
+  stepLabelDone: { color: colors.text },
+  stepSub: { fontSize: SIZES.xs, color: colors.textLight, lineHeight: 18 },
+  stepSubCurrent: { color: colors.primary, fontWeight: '700' },
+  itemRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, gap: 10, borderBottomWidth: 1, borderBottomColor: colors.border },
+  itemRowLast: { borderBottomWidth: 0 },
+  itemName: { fontSize: SIZES.base, fontWeight: '700', color: colors.text, marginBottom: 2 },
+  itemQty: { fontSize: SIZES.xs, color: colors.textLight, fontWeight: '600' },
+  itemPrice: { fontSize: SIZES.base, fontWeight: '800', color: colors.text },
+  totalRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 14, marginTop: 4, borderTopWidth: 1, borderTopColor: colors.border },
+  totalLabel: { fontSize: SIZES.base, fontWeight: '700', color: colors.textMid },
+  totalValue: { fontSize: SIZES.xl, fontWeight: '900', color: colors.primary },
+  deliveredCard: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.successSoft, borderRadius: 20, padding: 18, borderWidth: 1, borderColor: `${colors.success}30` },
+  deliveredIcon: { width: 52, height: 52, borderRadius: 16, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  deliveredTitle: { fontSize: SIZES.base, fontWeight: '900', color: colors.text, marginBottom: 4 },
+  deliveredSub: { fontSize: SIZES.sm, color: colors.textMid },
 });
