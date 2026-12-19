@@ -13,7 +13,7 @@ import { Ionicons } from '@expo/vector-icons';
 import api from '../../services/api';
 import { sendLoginNotification } from '../../utils/notifications';
 
-const logo = require('../../../assets/images/curry4u_scooter_white_square.png');
+const logo = require('../../../assets/images/curry4u_scooter_crimson_square.png');
 
 export default function OTPLoginScreen({ navigation }) {
   const { colors, isDark } = useTheme();
