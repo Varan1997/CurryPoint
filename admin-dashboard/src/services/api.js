@@ -1,9 +1,8 @@
 ﻿import axios from 'axios';
 
-// Dev: relative URL goes through Vite proxy to the live backend (avoids CORS).
-// Production: set VITE_API_BASE_URL to the full backend URL at build time.
-const baseURL = import.meta.env.VITE_API_BASE_URL || '/api/v1';
-
+// Live backend
+const baseURL = 'https://currypoint.onrender.com/api/v1';
+   
 const api = axios.create({
   baseURL,
   timeout: 15000,
@@ -93,6 +92,7 @@ export const menuAPI = {
   updateItem: (menuId, itemId, data) => api.put(`/menus/${menuId}/items/${itemId}`, data),
   deleteItem: (menuId, itemId) => api.delete(`/menus/${menuId}/items/${itemId}`),
   publish: (menuId) => api.post(`/menus/${menuId}/publish`),
+  deleteMenu: (menuId, password) => api.delete(`/menus/${menuId}`, { data: { password: String(password || '') } }),
 };
 
 // Schedules
@@ -135,4 +135,6 @@ export const reportAPI = {
 // Notifications
 export const notificationAPI = {
   list: () => api.get('/notifications'),
+  broadcast: (data) => api.post('/notifications/broadcast', data),
 };
+

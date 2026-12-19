@@ -1,4 +1,4 @@
-import Sidebar from './Sidebar';
+﻿import Sidebar from './Sidebar';
 import Header from './Header';
 import { useLocation } from 'react-router-dom';
 
@@ -9,6 +9,7 @@ const TITLES = {
   '/food-points':    'Food Points',
   '/partners':       'Delivery Partners',
   '/customers':      'Customers',
+  '/notifications':  'Notifications',
   '/menu':           'Daily Menu',
   '/schedules':      'Booking Schedules',
   '/orders':         'Orders',

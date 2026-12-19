@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+﻿import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { Toaster } from 'react-hot-toast';
 import Layout from './components/layout/Layout';
@@ -19,6 +19,7 @@ import Wallets       from './pages/Wallets';
 import Expenses      from './pages/Expenses';
 import Reports       from './pages/Reports';
 import AuditLogs     from './pages/AuditLogs';
+import Notifications from './pages/Notifications';
 
 function ProtectedRoute({ children }) {
   const { token } = useSelector((s) => s.auth);
@@ -50,6 +51,7 @@ export default function App() {
                   <Route path="/food-points"     element={<FoodPoints />} />
                   <Route path="/partners"        element={<Partners />} />
                   <Route path="/customers"       element={<Customers />} />
+                  <Route path="/notifications"   element={<Notifications />} />
                   <Route path="/menu"            element={<MenuPage />} />
                   <Route path="/schedules"       element={<Schedules />} />
                   <Route path="/orders"          element={<Orders />} />

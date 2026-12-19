@@ -1,10 +1,10 @@
-import { NavLink, useNavigate } from 'react-router-dom';
+﻿import { NavLink, useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { logoutAdmin } from '../../store/slices/authSlice';
 import {
   LayoutDashboard, Building2, MapPin, Utensils, Users, CalendarClock,
   ShoppingBag, Package, RotateCcw, CreditCard, Wallet, Receipt,
-  BarChart3, Shield, LogOut, ChevronRight, Layers, UserCheck, Map
+  BarChart3, Shield, LogOut, ChevronRight, Layers, UserCheck, Map, BellRing
 } from 'lucide-react';
 
 const NAV = [
@@ -14,6 +14,7 @@ const NAV = [
   { label: 'Food Points',     path: '/food-points',    icon: Utensils },
   { label: 'Partners',        path: '/partners',       icon: UserCheck },
   { label: 'Customers',       path: '/customers',      icon: Users },
+  { label: 'Notifications',   path: '/notifications',  icon: BellRing },
   { label: 'Daily Menu',      path: '/menu',           icon: Layers },
   { label: 'Schedules',       path: '/schedules',      icon: CalendarClock },
   { label: 'Orders',          path: '/orders',         icon: ShoppingBag },
