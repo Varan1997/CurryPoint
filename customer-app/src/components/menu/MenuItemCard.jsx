@@ -62,9 +62,9 @@ export default function MenuItemCard({ item, quantity, onAdd, onRemove, disabled
 }
 
 const makeStyles = (colors, isDark) => StyleSheet.create({
-  card:         { flexDirection: 'row', backgroundColor: colors.surface, borderRadius: 22, marginBottom: 14, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm, overflow: 'hidden' },
+  card:         { flexDirection: 'row', backgroundColor: colors.surface, borderRadius: 22, marginBottom: 14, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm, overflow: 'hidden', minHeight: 150 },
   cardDisabled: { opacity: 0.72 },
-  imageWrap:    { width: 118, height: 140, backgroundColor: colors.surfaceAlt },
+  imageWrap:    { width: 118, height: 150, backgroundColor: colors.surfaceAlt },
   image:        { width: '100%', height: '100%' },
   imageDisabled:{ opacity: 0.5 },
   imagePlaceholder: { flex: 1, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },

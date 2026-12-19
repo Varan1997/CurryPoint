@@ -302,3 +302,5 @@ const makeStyles = (colors, isDark, cardW) => StyleSheet.create({
   trackText: { fontSize: SIZES.sm, fontWeight: '700', color: colors.primary },
 });
 
+
+

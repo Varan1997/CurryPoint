@@ -130,3 +130,5 @@ const makeStyles = (colors) => StyleSheet.create({
   terms: { textAlign: 'center', fontSize: SIZES.xs, color: colors.textLight, marginTop: 22, lineHeight: 18, paddingHorizontal: 16 },
   link: { color: colors.primary, fontWeight: '700' },
 });
+
+
