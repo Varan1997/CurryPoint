@@ -43,14 +43,15 @@
       ]
     },
     "plugins": [
-      "expo-location",
       "expo-camera",
       "expo-notifications",
       "expo-secure-store",
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#00000000"
+          "image": "./assets/images/curry4u_logo_square.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#1a1a2e"
         }
       ],
       [
