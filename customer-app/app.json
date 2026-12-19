@@ -9,7 +9,7 @@
     "splash": {
       "image": "./assets/images/curry4u_logo_square.png",
       "resizeMode": "contain",
-      "backgroundColor": "#1a1a2e"
+      "backgroundColor": "#FFFFFF"
     },
     "ios": {
       "supportsTablet": false,
@@ -25,7 +25,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/curry4u_logo_square.png",
-        "backgroundColor": "#1a1a2e"
+        "backgroundColor": "#FFFFFF"
       },
       "package": "com.dinnerdelivery.customer",
       "permissions": [
@@ -51,7 +51,7 @@
         {
           "image": "./assets/images/curry4u_logo_square.png",
           "resizeMode": "contain",
-          "backgroundColor": "#1a1a2e"
+          "backgroundColor": "#FFFFFF"
         }
       ],
       [

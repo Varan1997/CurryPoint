@@ -131,7 +131,7 @@ export default function OTPScreen({ navigation, route }) {
 
             <Text style={styles.label}>One-time password</Text>
             <Animated.View style={{ transform: [{ translateX: shakeAnim }] }}>
-              <TouchableOpacity onPress={() => inputRef.current?.focus()} activeOpacity={1}>
+              <TouchableOpacity onPress={() => inputRef.current?.focus()} activeOpacity={1} style={styles.otpWrap}>
                 <View style={styles.otpRow}>
                   {Array.from({ length: OTP_LENGTH }).map((_, i) => (
                     <View key={i} style={[styles.otpBox, otp.length === i && styles.otpBoxActive, otp[i] && styles.otpBoxFilled]}>
@@ -139,16 +139,19 @@ export default function OTPScreen({ navigation, route }) {
                     </View>
                   ))}
                 </View>
+                <TextInput
+                  ref={inputRef}
+                  value={otp}
+                  onChangeText={(v) => setOtp(v.replace(/\D/g, '').slice(0, OTP_LENGTH))}
+                  keyboardType="number-pad"
+                  maxLength={OTP_LENGTH}
+                  style={styles.hiddenInput}
+                  autoFocus
+                  caretHidden
+                  textContentType="oneTimeCode"
+                  autoComplete="one-time-code"
+                />
               </TouchableOpacity>
-              <TextInput
-                ref={inputRef}
-                value={otp}
-                onChangeText={(v) => setOtp(v.replace(/\D/g, '').slice(0, OTP_LENGTH))}
-                keyboardType="number-pad"
-                maxLength={OTP_LENGTH}
-                style={styles.hiddenInput}
-                autoFocus
-              />
             </Animated.View>
 
             {error ? (
@@ -207,12 +210,13 @@ const makeStyles = (colors) => StyleSheet.create({
   label:        { fontSize: SIZES.xs, fontWeight: '700', color: colors.textMid, marginBottom: 10, textTransform: 'uppercase', letterSpacing: 0.8 },
   optional:     { fontWeight: '500', textTransform: 'none', color: colors.textLight, letterSpacing: 0 },
   nameInput:    { borderWidth: 1.5, borderColor: colors.border, borderRadius: 16, paddingHorizontal: 16, paddingVertical: 14, fontSize: SIZES.base, color: colors.text, backgroundColor: colors.inputBg },
-  otpRow:       { flexDirection: 'row', gap: 8, marginBottom: 8 },
+  otpWrap:      { position: 'relative', marginBottom: 8 },
+  otpRow:       { flexDirection: 'row', gap: 8 },
   otpBox:       { flex: 1, height: 56, borderWidth: 1.5, borderColor: colors.border, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.inputBg },
   otpBoxActive: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
   otpBoxFilled: { borderColor: colors.primary + '80', backgroundColor: colors.primarySoft },
   otpDigit:     { fontSize: SIZES.xl, fontWeight: '800', color: colors.text },
-  hiddenInput:  { position: 'absolute', opacity: 0, height: 0, width: 0 },
+  hiddenInput:  { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, opacity: 0.02, color: 'transparent', zIndex: 2 },
   errorBox:     { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12, backgroundColor: colors.error + '12', padding: 12, borderRadius: 12 },
   error:        { flex: 1, fontSize: SIZES.sm, color: colors.error },
   resendRow:    { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 18, marginBottom: 18 },
