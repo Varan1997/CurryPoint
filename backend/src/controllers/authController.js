@@ -1,4 +1,4 @@
-const User = require('../models/User');
+﻿const User = require('../models/User');
 const Customer = require('../models/Customer');
 const DeliveryPartner = require('../models/DeliveryPartner');
 const ServiceArea = require('../models/ServiceArea');
@@ -25,7 +25,7 @@ const findMatchingBU = async (lat, lng) => {
   return null;
 };
 
-// ─── Customer: Send OTP ────────────────────────────────────────────────────────
+// â”€â”€â”€ Customer: Send OTP â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 exports.sendOTP = async (req, res) => {
   try {
     const { mobile } = req.body;
@@ -35,18 +35,24 @@ exports.sendOTP = async (req, res) => {
     console.log(otp,'otp')
     await sendOTP(mobile, otp); // stores local OTP in dev; uses 2Factor AUTOGEN in prod when key is set
 
-    return success(res, {}, 'OTP sent successfully');
+    // Hint for client UX only (do not trust for auth). Existing eligible customers can login with OTP only.
+    const customer = await Customer.findOne({ mobile }).select('isEligible registeredBU name');
+    return success(res, {
+      isExistingCustomer: !!customer,
+      isEligible: !!customer?.isEligible,
+      hasProfile: !!(customer?.name && customer?.registeredBU),
+    }, 'OTP sent successfully');
   } catch (err) {
     return error(res, err.message, 500);
   }
 };
 
-// ─── Customer: Verify OTP + Register or Login ─────────────────────────────────
+// â”€â”€â”€ Customer: Verify OTP + Register or Login â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 exports.verifyOTPAndRegister = async (req, res) => {
   try {
     const { mobile, otp, name, pinCode, latitude, longitude, addressLine, houseNumber, landmark, formattedAddress } = req.body;
 
-    // Validate OTP (verifyOTP is async — 2Factor uses a network call)
+    // Validate OTP (verifyOTP is async â€” 2Factor uses a network call)
     const result = await verifyOTP(mobile, otp);
     if (!result.valid) return error(res, result.reason || 'Invalid OTP', 400);
 
@@ -55,9 +61,15 @@ exports.verifyOTPAndRegister = async (req, res) => {
     let customer = await Customer.findOne({ mobile });
     const isNewUser = !user || !customer;
 
-    // New user (or a partial user row with no Customer profile): require name + in-area GPS.
-    // No account and no tokens are created when the current location is outside service areas.
-    if (isNewUser) {
+    // Existing eligible customer: allow direct login with OTP only (no name/address re-entry).
+    if (!isNewUser && customer?.isEligible) {
+      // Ensure linked user exists/active.
+      if (!user) {
+        user = await User.create({ role: ROLES.CUSTOMER, mobile, isActive: true });
+        customer.userId = user._id;
+        await customer.save();
+      }
+    } else if (isNewUser) {
       if (!name || name.trim().length < 2) {
         return error(res, 'Name is required for new registration', 400);
       }
@@ -122,7 +134,7 @@ exports.verifyOTPAndRegister = async (req, res) => {
         }
       }
       if (!customer.isEligible) {
-        // Never issue a session to an ineligible customer — it causes a relaunch loop.
+        // Never issue a session to an ineligible customer â€” it causes a relaunch loop.
         return success(res, {
           isEligible: false, isNewUser: false, businessUnit: null, mobile,
         }, 'Service not available in this area', 200);
@@ -150,7 +162,7 @@ exports.verifyOTPAndRegister = async (req, res) => {
   }
 };
 
-// ─── Partner: Send OTP ────────────────────────────────────────────────────────
+// â”€â”€â”€ Partner: Send OTP â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 exports.partnerSendOTP = async (req, res) => {
   try {
     const { mobile } = req.body;
@@ -172,7 +184,7 @@ exports.partnerSendOTP = async (req, res) => {
   }
 };
 
-// ─── Partner: Verify OTP + Complete Registration (2FA) ──────────────────────────
+// â”€â”€â”€ Partner: Verify OTP + Complete Registration (2FA) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 exports.partnerVerifyOTP = async (req, res) => {
   try {
     const { mobile, otp } = req.body;
@@ -238,7 +250,7 @@ exports.partnerVerifyOTP = async (req, res) => {
   }
 };
 
-// ─── Partner: Login ───────────────────────────────────────────────────────────
+// â”€â”€â”€ Partner: Login â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 exports.partnerLogin = async (req, res) => {
   try {
     const { mobile, password } = req.body;
@@ -267,7 +279,7 @@ exports.partnerLogin = async (req, res) => {
   }
 };
 
-// ─── Admin: Login ─────────────────────────────────────────────────────────────
+// â”€â”€â”€ Admin: Login â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 exports.adminLogin = async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -293,7 +305,7 @@ exports.adminLogin = async (req, res) => {
   }
 };
 
-// ─── Refresh Token ────────────────────────────────────────────────────────────
+// â”€â”€â”€ Refresh Token â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 exports.refreshToken = async (req, res) => {
   try {
     const { refreshToken } = req.body;
@@ -320,7 +332,7 @@ exports.refreshToken = async (req, res) => {
   }
 };
 
-// ─── Logout ───────────────────────────────────────────────────────────────────
+// â”€â”€â”€ Logout â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 exports.logout = async (req, res) => {
   try {
     const { refreshToken } = req.body;
@@ -334,3 +346,4 @@ exports.logout = async (req, res) => {
     return error(res, err.message, 500);
   }
 };
+

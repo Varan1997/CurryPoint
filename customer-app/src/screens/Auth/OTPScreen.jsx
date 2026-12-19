@@ -1,10 +1,10 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { View, Text, TextInput, StyleSheet, TouchableOpacity, KeyboardAvoidingView, Platform, Animated, ScrollView } from 'react-native';
+﻿import React, { useState, useRef, useEffect } from 'react';
+import { View, Text, TextInput, StyleSheet, TouchableOpacity, KeyboardAvoidingView, Platform, Animated, ScrollView, Alert } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
-import { sendOTP, clearError } from '../../store/slices/authSlice';
+import { sendOTP, clearError, verifyOTPAndRegister } from '../../store/slices/authSlice';
 import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
 import Button from '../../components/common/Button';
@@ -17,13 +17,16 @@ export default function OTPScreen({ navigation, route }) {
   const styles = makeStyles(colors);
   const { mobile, otpAlreadySent } = route.params;
   const dispatch = useDispatch();
-  const { loading, error } = useSelector((s) => s.auth);
+  const { loading, error, otpMeta } = useSelector((s) => s.auth);
   const [otp, setOtp] = useState('');
   const [name, setName] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [timer, setTimer] = useState(60);
   const insets = useSafeAreaInsets();
   const inputRef = useRef(null);
   const shakeAnim = useRef(new Animated.Value(0)).current;
+
+  const knownExisting = !!otpMeta?.isExistingCustomer && !!otpMeta?.isEligible;
 
   useEffect(() => {
     if (!otpAlreadySent) {
@@ -45,14 +48,46 @@ export default function OTPScreen({ navigation, route }) {
     ]).start();
   };
 
-  const handleContinue = () => {
+  const handleContinue = async () => {
     if (otp.length < OTP_LENGTH) { shake(); return; }
     dispatch(clearError());
-    navigation.navigate('LocationSetup', {
-      mobile,
-      otp,
-      name: name?.trim() || undefined,
-    });
+    setSubmitting(true);
+    try {
+      // Try direct OTP login first (works for already-registered eligible customers).
+      const result = await dispatch(verifyOTPAndRegister({ mobile, otp, name: name?.trim() || undefined }));
+      if (result.meta.requestStatus === 'fulfilled') {
+        const data = result.payload || {};
+        if (data.accessToken && data.customer?.isEligible) {
+          navigation.reset({ index: 0, routes: [{ name: 'MainTabs' }] });
+          return;
+        }
+
+        // Existing but not eligible / no session: continue to location setup to capture location.
+        navigation.navigate('LocationSetup', {
+          mobile,
+          otp,
+          name: name?.trim() || undefined,
+        });
+        return;
+      }
+
+      // New user / missing details: go to location+address flow.
+      const msg = String(result.payload || '');
+      const needsProfile = /name is required|location is required|new registration/i.test(msg);
+      if (needsProfile) {
+        navigation.navigate('LocationSetup', {
+          mobile,
+          otp,
+          name: name?.trim() || undefined,
+        });
+        return;
+      }
+
+      // Actual OTP/auth error is already shown via Redux error.
+      if (!msg) Alert.alert('Login failed', 'Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const resend = async () => {
@@ -76,16 +111,23 @@ export default function OTPScreen({ navigation, route }) {
 
         <View style={styles.body}>
           <View style={styles.card}>
-            <View style={styles.fieldWrap}>
-              <Text style={styles.label}>Your name <Text style={styles.optional}>(for new users)</Text></Text>
-              <TextInput
-                style={styles.nameInput}
-                placeholder="Enter your full name"
-                value={name}
-                onChangeText={setName}
-                placeholderTextColor={colors.textLight}
-              />
-            </View>
+            {!knownExisting ? (
+              <View style={styles.fieldWrap}>
+                <Text style={styles.label}>Your name <Text style={styles.optional}>(only for new users)</Text></Text>
+                <TextInput
+                  style={styles.nameInput}
+                  placeholder="Enter your full name"
+                  value={name}
+                  onChangeText={setName}
+                  placeholderTextColor={colors.textLight}
+                />
+              </View>
+            ) : (
+              <View style={styles.welcomeBox}>
+                <Ionicons name="checkmark-circle" size={18} color={colors.success} />
+                <Text style={styles.welcomeText}>Welcome back! Enter OTP to login.</Text>
+              </View>
+            )}
 
             <Text style={styles.label}>One-time password</Text>
             <Animated.View style={{ transform: [{ translateX: shakeAnim }] }}>
@@ -117,8 +159,8 @@ export default function OTPScreen({ navigation, route }) {
             ) : null}
 
             <View style={styles.resendRow}>
-              <Text style={styles.resendHint}>Didn’t receive it?</Text>
-              <TouchableOpacity onPress={resend} disabled={timer > 0 || loading}>
+              <Text style={styles.resendHint}>Didn't receive it?</Text>
+              <TouchableOpacity onPress={resend} disabled={timer > 0 || loading || submitting}>
                 <Text style={[styles.resendText, timer > 0 && styles.resendDisabled]}>
                   {timer > 0 ? `Resend in ${timer}s` : 'Resend OTP'}
                 </Text>
@@ -126,9 +168,9 @@ export default function OTPScreen({ navigation, route }) {
             </View>
 
             <Button
-              title="Continue"
+              title={knownExisting ? 'Login' : 'Continue'}
               onPress={handleContinue}
-              loading={loading}
+              loading={loading || submitting}
               disabled={otp.length < OTP_LENGTH}
               size="full"
               style={{ marginTop: 8 }}
@@ -136,8 +178,12 @@ export default function OTPScreen({ navigation, route }) {
           </View>
 
           <View style={styles.noteRow}>
-            <Ionicons name="location-outline" size={16} color={colors.textLight} />
-            <Text style={styles.note}>Next: confirm your current location on map and enter delivery details.</Text>
+            <Ionicons name={knownExisting ? 'shield-checkmark-outline' : 'location-outline'} size={16} color={colors.textLight} />
+            <Text style={styles.note}>
+              {knownExisting
+                ? 'Already registered account. We will log you in directly after OTP verification.'
+                : 'New user? After OTP, confirm your location and delivery details once.'}
+            </Text>
           </View>
         </View>
       </ScrollView>
@@ -156,6 +202,8 @@ const makeStyles = (colors) => StyleSheet.create({
   body:         { flex: 1, marginTop: -28, paddingHorizontal: 20, paddingBottom: 32 },
   card:         { backgroundColor: colors.surface, borderRadius: 28, padding: 24, borderWidth: 1, borderColor: colors.border, ...SHADOWS.md },
   fieldWrap:    { marginBottom: 22 },
+  welcomeBox:   { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.successSoft, borderRadius: 14, padding: 12, marginBottom: 18 },
+  welcomeText:  { flex: 1, color: colors.text, fontSize: SIZES.sm, fontWeight: '600' },
   label:        { fontSize: SIZES.xs, fontWeight: '700', color: colors.textMid, marginBottom: 10, textTransform: 'uppercase', letterSpacing: 0.8 },
   optional:     { fontWeight: '500', textTransform: 'none', color: colors.textLight, letterSpacing: 0 },
   nameInput:    { borderWidth: 1.5, borderColor: colors.border, borderRadius: 16, paddingHorizontal: 16, paddingVertical: 14, fontSize: SIZES.base, color: colors.text, backgroundColor: colors.inputBg },

@@ -1,4 +1,4 @@
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
+﻿import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import { getItem, setItem, deleteItem } from '../../utils/storage';
 import { authAPI, serviceAreaAPI } from '../../services/api';
 import { STORAGE_KEYS } from '../../constants';
@@ -6,8 +6,9 @@ import * as Location from 'expo-location';
 
 export const sendOTP = createAsyncThunk('auth/sendOTP', async (mobile, { rejectWithValue }) => {
   try {
-    await authAPI.sendOTP(mobile);
-    return mobile;
+    const res = await authAPI.sendOTP(mobile);
+    const data = res.data?.data || {};
+    return { mobile, ...data };
   } catch (err) {
     const msg = err.response?.data?.message
       || (err.request ? 'Cannot reach server. Check backend is running and API URL is correct.' : err.message)
@@ -90,14 +91,15 @@ const authSlice = createSlice({
     loading:      false,
     error:        null,
     otpSent:      false,
+    otpMeta:      null,
     sessionReady: false,
   },
   reducers: {
     clearError:   (state) => { state.error = null; },
-    clearOTPSent: (state) => { state.otpSent = false; },
+    clearOTPSent: (state) => { state.otpSent = false; state.otpMeta = null; },
     clearSession: (state) => {
       state.token = null; state.customer = null; state.mobile = null;
-      state.otpSent = false; state.error = null;
+      state.otpSent = false; state.otpMeta = null; state.error = null;
     },
     setCustomer: (state, action) => { state.customer = action.payload; },
     updateFCMToken: (state, action) => {
@@ -108,7 +110,12 @@ const authSlice = createSlice({
     builder
       // sendOTP
       .addCase(sendOTP.pending,   (state) => { state.loading = true; state.error = null; })
-      .addCase(sendOTP.fulfilled, (state, action) => { state.loading = false; state.otpSent = true; state.mobile = action.payload; })
+      .addCase(sendOTP.fulfilled, (state, action) => { 
+        state.loading = false; 
+        state.otpSent = true; 
+        state.mobile = action.payload?.mobile || action.payload; 
+        state.otpMeta = typeof action.payload === 'object' ? action.payload : null;
+      })
       .addCase(sendOTP.rejected,  (state, action) => { state.loading = false; state.error = action.payload; })
       // verifyOTP
       .addCase(verifyOTPAndRegister.pending,   (state) => { state.loading = true; state.error = null; })
@@ -134,3 +141,8 @@ const authSlice = createSlice({
 
 export const { clearError, clearOTPSent, clearSession, setCustomer, updateFCMToken } = authSlice.actions;
 export default authSlice.reducer;
+
+
+
+
+
