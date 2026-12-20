@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -50,7 +50,7 @@ function MainTabs() {
             Map:       focused ? 'map'           : 'map-outline',
             Wallet:    focused ? 'wallet'        : 'wallet-outline',
           };
-          return <Ionicons name={icons[route.name] || 'ellipse-outline'} size={24} color={color} />;
+          return <Ionicons name={icons[route.name] || 'ellipse-outline'} size={24} color={color} style={{ marginBottom: -2 }} />;
         },
       })}
     >
@@ -127,5 +127,6 @@ export default function AppNavigator() {
     </NavigationContainer>
   );
 }
+
 
 
