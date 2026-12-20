@@ -1,5 +1,5 @@
-﻿import React, { useState } from 'react';
-import { View, Text, TextInput, StyleSheet, KeyboardAvoidingView, Platform, TouchableOpacity } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, TextInput, StyleSheet, KeyboardAvoidingView, Platform, TouchableOpacity, Image } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
@@ -9,6 +9,9 @@ import { useTheme } from '../../utils/theme';
 import ThemeToggle from '../../components/ThemeToggle';
 import { Ionicons } from '@expo/vector-icons';
 import { sendLoginNotification } from '../../utils/notifications';
+
+const logo = require('../../../assets/images/curry4u_scooter_white_square.png');
+const curryPic = require('../../../assets/images/curry1.jpg');
 
 export default function LoginScreen({ navigation }) {
   const { colors, isDark } = useTheme();
@@ -34,17 +37,17 @@ export default function LoginScreen({ navigation }) {
   };
 
   return (
-    <LinearGradient colors={[colors.secondary, colors.background]} style={[styles.container, { paddingTop: insets.top }]}>
+    <LinearGradient colors={[colors.secondary, colors.heroTo]} style={[styles.container, { paddingTop: insets.top }]}>
       <ThemeToggle style={{ top: insets.top + 12 }} />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.inner}>
-        {/* Logo */}
         <View style={styles.logoWrap}>
-          <View style={styles.logoBox}><Text style={styles.logoEmoji}>🛵</Text></View>
-          <Text style={styles.appName}>DD Partner</Text>
-          <Text style={styles.tagline}>Delivery Partner App</Text>
+          <View style={styles.logoBox}><Image source={logo} style={styles.logoImage} resizeMode="contain" /></View>
+          <Text style={styles.appName}>Curry4U Delivery</Text>
+          <Text style={styles.tagline}>Deliver fresh curries with pride</Text>
         </View>
 
-        {/* Login Mode Tabs */}
+        <Image source={curryPic} style={styles.heroPic} resizeMode="cover" />
+
         <View style={styles.modeTabs}>
           <TouchableOpacity
             onPress={() => setLoginMode('otp')}
@@ -63,7 +66,6 @@ export default function LoginScreen({ navigation }) {
           </TouchableOpacity>
         </View>
 
-        {/* Form */}
         <View style={styles.card}>
           <Text style={styles.formTitle}>Sign In</Text>
           {error ? <View style={styles.errorBox}><Text style={styles.errorText}>{error}</Text></View> : null}
@@ -75,10 +77,7 @@ export default function LoginScreen({ navigation }) {
                 <Text style={styles.infoText}>Admin created your account. Use OTP to login.</Text>
               </View>
 
-              <TouchableOpacity
-                onPress={handleOTPLogin}
-                style={styles.otpBtn}
-              >
+              <TouchableOpacity onPress={handleOTPLogin} style={styles.otpBtn}>
                 <Ionicons name="call-outline" size={20} color={colors.white} style={{ marginRight: 8 }} />
                 <Text style={styles.otpBtnText}>Send OTP to Phone</Text>
               </TouchableOpacity>
@@ -119,7 +118,7 @@ export default function LoginScreen({ navigation }) {
                 disabled={loading || !form.mobile || !form.password}
                 style={[styles.loginBtn, (loading || !form.mobile || !form.password) && styles.loginBtnDisabled]}
               >
-                <Text style={styles.loginBtnText}>{loading ? 'Signing in…' : 'Sign In'}</Text>
+                <Text style={styles.loginBtnText}>{loading ? 'Signing in...' : 'Sign In'}</Text>
               </TouchableOpacity>
             </>
           )}
@@ -131,35 +130,35 @@ export default function LoginScreen({ navigation }) {
   );
 }
 
-const makeStyles = (colors, isDark) => StyleSheet.create({
-  container:    { flex: 1 },
-  inner:        { flex: 1, padding: 24, justifyContent: 'center' },
-  logoWrap:     { alignItems: 'center', marginBottom: 32 },
-  logoBox:      { width: 90, height: 90, borderRadius: 24, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', marginBottom: 16, shadowColor: colors.primary, shadowOffset:{width:0,height:12}, shadowOpacity:0.4, shadowRadius:20, elevation:12 },
-  logoEmoji:    { fontSize: 44 },
-  appName:      { fontSize: SIZES.xxxl, fontWeight: '800', color: colors.text },
-  tagline:      { fontSize: SIZES.sm, color: colors.textMid, marginTop: 4 },
-  modeTabs:     { flexDirection: 'row', marginBottom: 20, gap: 12 },
-  modeTab:      { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 10, paddingHorizontal: 12, backgroundColor: colors.surfaceLight, borderRadius: RADIUS.lg, borderWidth: 2, borderColor: 'transparent' },
+const makeStyles = (colors) => StyleSheet.create({
+  container: { flex: 1 },
+  inner: { flex: 1, padding: 24, justifyContent: 'center' },
+  logoWrap: { alignItems: 'center', marginBottom: 18 },
+  logoBox: { width: 96, height: 96, borderRadius: 26, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', marginBottom: 14, shadowColor: '#000', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.2, shadowRadius: 18, elevation: 10, padding: 6, overflow: 'hidden' },
+  logoImage: { width: '100%', height: '100%' },
+  appName: { fontSize: SIZES.xxl, fontWeight: '900', color: colors.white, textAlign: 'center' },
+  tagline: { fontSize: SIZES.sm, color: 'rgba(255,255,255,0.78)', marginTop: 4 },
+  heroPic: { width: '100%', height: 120, borderRadius: 20, marginBottom: 18, borderWidth: 1, borderColor: 'rgba(255,255,255,0.15)' },
+  modeTabs: { flexDirection: 'row', marginBottom: 16, gap: 12 },
+  modeTab: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 10, paddingHorizontal: 12, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: RADIUS.lg, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },
   modeTabActive: { backgroundColor: colors.surface, borderColor: colors.primary },
-  modeText:     { fontSize: SIZES.xs, fontWeight: '600', color: colors.textMid, marginLeft: 6 },
+  modeText: { fontSize: SIZES.xs, fontWeight: '700', color: 'rgba(255,255,255,0.72)', marginLeft: 6 },
   modeTextActive: { color: colors.primary },
-  card:         { backgroundColor: colors.surface, borderRadius: RADIUS.xxl, padding: 28, ...SHADOWS.md },
-  formTitle:    { fontSize: SIZES.xl, fontWeight: '800', color: colors.text, marginBottom: 20 },
-  errorBox:     { backgroundColor: colors.errorSoft, borderRadius: RADIUS.md, padding: 12, marginBottom: 16 },
-  errorText:    { color: colors.error, fontSize: SIZES.sm },
-  infoBox:      { flexDirection: 'row', alignItems: 'flex-start', backgroundColor: colors.infoSoft, borderRadius: RADIUS.md, padding: 12, marginBottom: 20, gap: 10 },
-  infoText:     { flex: 1, color: colors.primary, fontSize: SIZES.sm, fontWeight: '500' },
-  otpBtn:       { flexDirection: 'row', backgroundColor: colors.primary, borderRadius: RADIUS.xl, padding: 16, alignItems: 'center', justifyContent: 'center' },
-  otpBtnText:   { color: colors.white, fontWeight: '800', fontSize: SIZES.base },
-  fieldWrap:    { marginBottom: 16 },
-  label:        { fontSize: SIZES.xs, fontWeight: '600', color: colors.textMid, marginBottom: 6, textTransform: 'uppercase', letterSpacing: 0.5 },
-  input:        { backgroundColor: colors.surfaceLight, borderRadius: RADIUS.lg, padding: 14, fontSize: SIZES.base, color: colors.text },
-  passRow:      { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surfaceLight, borderRadius: RADIUS.lg },
-  eyeBtn:       { padding: 14 },
-  loginBtn:     { backgroundColor: colors.primary, borderRadius: RADIUS.xl, padding: 16, alignItems: 'center', marginTop: 8 },
+  card: { backgroundColor: colors.surface, borderRadius: RADIUS.xxl, padding: 24, ...SHADOWS.md },
+  formTitle: { fontSize: SIZES.xl, fontWeight: '800', color: colors.text, marginBottom: 18 },
+  errorBox: { backgroundColor: colors.errorSoft, borderRadius: RADIUS.md, padding: 12, marginBottom: 16 },
+  errorText: { color: colors.error, fontSize: SIZES.sm },
+  infoBox: { flexDirection: 'row', alignItems: 'flex-start', backgroundColor: colors.infoSoft, borderRadius: RADIUS.md, padding: 12, marginBottom: 20, gap: 10 },
+  infoText: { flex: 1, color: colors.primary, fontSize: SIZES.sm, fontWeight: '500' },
+  otpBtn: { flexDirection: 'row', backgroundColor: colors.primary, borderRadius: RADIUS.xl, padding: 16, alignItems: 'center', justifyContent: 'center' },
+  otpBtnText: { color: colors.white, fontWeight: '800', fontSize: SIZES.base },
+  fieldWrap: { marginBottom: 16 },
+  label: { fontSize: SIZES.xs, fontWeight: '700', color: colors.textMid, marginBottom: 6, textTransform: 'uppercase', letterSpacing: 0.5 },
+  input: { backgroundColor: colors.surfaceLight, borderRadius: RADIUS.lg, padding: 14, fontSize: SIZES.base, color: colors.text },
+  passRow: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surfaceLight, borderRadius: RADIUS.lg },
+  eyeBtn: { padding: 14 },
+  loginBtn: { backgroundColor: colors.primary, borderRadius: RADIUS.xl, padding: 16, alignItems: 'center', marginTop: 8 },
   loginBtnDisabled: { opacity: 0.5 },
   loginBtnText: { color: colors.white, fontWeight: '800', fontSize: SIZES.base, letterSpacing: 0.3 },
-  note:         { textAlign: 'center', fontSize: SIZES.xs, color: colors.textLight, marginTop: 16 },
+  note: { textAlign: 'center', fontSize: SIZES.xs, color: colors.textLight, marginTop: 16 },
 });
-

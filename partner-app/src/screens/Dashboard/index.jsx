@@ -1,6 +1,6 @@
-﻿import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  View, Text, StyleSheet, ScrollView, TouchableOpacity, RefreshControl,
+  View, Text, StyleSheet, ScrollView, TouchableOpacity, RefreshControl, Image,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSelector, useDispatch } from 'react-redux';
@@ -13,28 +13,37 @@ import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
 import ConfirmModal from '../../components/common/ConfirmModal';
 
+const logo = require('../../../assets/images/curry4u_scooter_white_square.png');
+
+const timeGreeting = () => {
+  const h = new Date().getHours();
+  if (h < 12) return 'Good morning';
+  if (h < 17) return 'Good afternoon';
+  return 'Good evening';
+};
+
 export default function DashboardScreen({ navigation }) {
   const { colors, isDark } = useTheme();
-  const styles = makeStyles(colors, isDark);
+  const styles = makeStyles(colors);
   const { partner } = useSelector((s) => s.auth);
   const dispatch = useDispatch();
   const insets = useSafeAreaInsets();
   const [wallet, setWallet] = useState(null);
-  const [groups, setGroups] = useState([]);
   const [activeGroup, setActiveGroup] = useState(null);
+  const [availableGroups, setAvailableGroups] = useState([]);
   const [refreshing, setRefreshing] = useState(false);
   const [logoutVisible, setLogoutVisible] = useState(false);
 
   const load = async () => {
     try {
-      const [wr, gr, ag] = await Promise.all([
+      const [wr, ag, gr] = await Promise.all([
         partnerAPI.getWallet(),
-        groupAPI.listAvailable(),
         groupAPI.getActiveGroup(),
+        groupAPI.listAvailable(),
       ]);
       setWallet(wr.data.data.wallet);
-      setGroups(gr.data.data);
       setActiveGroup(ag.data.data);
+      setAvailableGroups(gr.data.data || []);
     } catch {}
   };
 
@@ -53,234 +62,288 @@ export default function DashboardScreen({ navigation }) {
     rootNav.reset({ index: 0, routes: [{ name: 'Login' }] });
   };
 
-  const statCards = [
-    {
-      label: 'Earned today',
-      value: `₹${wallet?.earnedToday || 0}`,
-      icon: 'cash-outline',
-      color: colors.primary,
-      bg: colors.primarySoft,
-    },
-    {
-      label: 'Deliveries',
-      value: wallet?.totalDeliveries || 0,
-      icon: 'checkmark-circle-outline',
-      color: colors.success,
-      bg: colors.successSoft,
-    },
-  ];
+  const totalDeliveries = wallet?.totalDeliveries ?? 0;
+  const earnedToday    = wallet?.earnedToday ?? 0;
+  const balance        = wallet?.balance ?? 0;
+  const thisWeek       = wallet?.earnedThisWeek ?? 0;
 
   return (
     <>
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={[
-        styles.content,
-        { paddingTop: insets.top + 16, paddingBottom: 30 },
-      ]}
-      refreshControl={
-        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />
-      }
-    >
-      <View style={styles.topRow}>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.eyebrow}>Partner dashboard</Text>
-          <Text style={styles.name}>Hi, {partner?.name?.split(' ')[0]} 👋</Text>
-          <Text style={styles.sub}>Ready for today’s deliveries</Text>
-        </View>
-        <View style={styles.headerActions}>
-          <TouchableOpacity
-            onPress={() => navigation.navigate('Notifications')}
-            style={styles.iconBtn}
-            accessibilityLabel="Notifications"
-          >
-            <Ionicons name="notifications-outline" size={20} color={colors.text} />
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => dispatch(toggleTheme())}
-            style={styles.iconBtn}
-            accessibilityLabel="Toggle theme"
-          >
-            <Ionicons name={isDark ? 'sunny-outline' : 'moon-outline'} size={20} color={colors.text} />
-          </TouchableOpacity>
-          <TouchableOpacity onPress={() => setLogoutVisible(true)} style={[styles.iconBtn, styles.logoutBtn]}>
-            <Ionicons name="log-out-outline" size={20} color={colors.error} />
-          </TouchableOpacity>
-        </View>
-      </View>
-
-      <LinearGradient colors={[colors.heroFrom, colors.heroTo]} style={styles.heroCard}>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.heroLabel}>Wallet balance</Text>
-          <Text style={styles.heroAmount}>₹{wallet?.balance || 0}</Text>
-          <Text style={styles.heroSub}>Track your earnings and assigned groups in one place.</Text>
-        </View>
-        <View style={styles.heroIcon}>
-          <Ionicons name="wallet-outline" size={28} color={colors.primary} />
-        </View>
-      </LinearGradient>
-
-      <View style={styles.statRow}>
-        {statCards.map((s) => (
-          <View key={s.label} style={styles.statCard}>
-            <View style={[styles.statIcon, { backgroundColor: s.bg }]}>
-              <Ionicons name={s.icon} size={20} color={s.color} />
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={[styles.content, { paddingTop: insets.top + 16, paddingBottom: 40 }]}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Header */}
+        <View style={styles.topRow}>
+          <View style={styles.brandRow}>
+            <View style={styles.logoWrap}>
+              <Image source={logo} style={styles.logo} resizeMode="contain" />
             </View>
-            <Text style={styles.statValue}>{s.value}</Text>
-            <Text style={styles.statLabel}>{s.label}</Text>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={styles.appTitle} numberOfLines={1}>Curry4U Delivery</Text>
+              <Text style={styles.greetSmall} numberOfLines={1}>{timeGreeting()}, {partner?.name?.split(' ')[0] || 'Partner'}</Text>
+            </View>
           </View>
-        ))}
-      </View>
+          <View style={styles.headerActions}>
+            <TouchableOpacity onPress={() => navigation.navigate('Notifications')} style={styles.iconBtn} hitSlop={8}>
+              <Ionicons name="notifications-outline" size={22} color={colors.primary} />
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => dispatch(toggleTheme())} style={styles.iconBtn} hitSlop={8}>
+              <Ionicons name={isDark ? 'sunny-outline' : 'moon-outline'} size={22} color={colors.primary} />
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => setLogoutVisible(true)} style={styles.iconBtn} hitSlop={8}>
+              <Ionicons name="log-out-outline" size={22} color={colors.primary} />
+            </TouchableOpacity>
+          </View>
+        </View>
 
-      {activeGroup && (
-        <>
-          <View style={[styles.sectionHeader, { marginTop: 20 }]}>
-            <Text style={styles.sectionTitle}>🎯 Active Group</Text>
-            <Ionicons name="checkmark-circle" size={20} color={colors.success} />
+        {/* Wallet hero card ── */}
+        <LinearGradient
+          colors={[colors.heroFrom, colors.heroTo]}
+          start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+          style={styles.walletCard}
+        >
+          <View style={styles.walletTop}>
+            <View>
+              <Text style={styles.walletLabel}>Wallet Balance</Text>
+              <Text style={styles.walletAmount}>₹{balance}</Text>
+              <Text style={styles.walletNote}>Credited by 7 AM every morning</Text>
+            </View>
+            <TouchableOpacity
+              style={styles.walletIconBtn}
+              onPress={() => navigation.navigate('Wallet')}
+            >
+              <Ionicons name="wallet" size={26} color={colors.white} />
+              <Text style={styles.walletIconLbl}>View</Text>
+            </TouchableOpacity>
           </View>
+
+          <View style={styles.walletDivider} />
+
+          <View style={styles.walletStats}>
+            <View style={styles.walletStat}>
+              <Text style={styles.walletStatVal}>₹{earnedToday}</Text>
+              <Text style={styles.walletStatLbl}>Today</Text>
+            </View>
+            <View style={styles.walletStatDivider} />
+            <View style={styles.walletStat}>
+              <Text style={styles.walletStatVal}>₹{thisWeek}</Text>
+              <Text style={styles.walletStatLbl}>This Week</Text>
+            </View>
+            <View style={styles.walletStatDivider} />
+            <View style={styles.walletStat}>
+              <Text style={styles.walletStatVal}>{totalDeliveries}</Text>
+              <Text style={styles.walletStatLbl}>Deliveries</Text>
+            </View>
+          </View>
+        </LinearGradient>
+
+        {/* ── Stats grid ── */}
+        <View style={styles.statsGrid}>
+          <View style={[styles.statBox, { backgroundColor: colors.primarySoft }]}>
+            <Ionicons name="bicycle" size={22} color={colors.primary} />
+            <Text style={[styles.statVal, { color: colors.primary }]}>{totalDeliveries}</Text>
+            <Text style={styles.statLbl}>Total{'\n'}Deliveries</Text>
+          </View>
+          <View style={[styles.statBox, { backgroundColor: `${colors.success}18` }]}>
+            <Ionicons name="trending-up" size={22} color={colors.success} />
+            <Text style={[styles.statVal, { color: colors.success }]}>₹{earnedToday}</Text>
+            <Text style={styles.statLbl}>Earned{'\n'}Today</Text>
+          </View>
+          <View style={[styles.statBox, { backgroundColor: `${colors.warning}18` }]}>
+            <Ionicons name="layers" size={22} color={colors.warning} />
+            <Text style={[styles.statVal, { color: colors.warning }]}>{availableGroups.length}</Text>
+            <Text style={styles.statLbl}>Available{'\n'}Groups</Text>
+          </View>
+          <View style={[styles.statBox, { backgroundColor: `${colors.secondary}18` }]}>
+            <Ionicons name="star" size={22} color={colors.secondary} />
+            <Text style={[styles.statVal, { color: colors.secondary }]}>₹7</Text>
+            <Text style={styles.statLbl}>Per{'\n'}Delivery</Text>
+          </View>
+        </View>
+
+        {/* ── Active delivery / claim group ── */}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Current Delivery</Text>
+          {activeGroup && (
+            <View style={styles.livePill}>
+              <View style={styles.liveDot} />
+              <Text style={styles.livePillText}>ACTIVE</Text>
+            </View>
+          )}
+        </View>
+
+        {activeGroup ? (
           <TouchableOpacity
-            style={[styles.groupCard, { borderColor: colors.success, borderWidth: 2, marginBottom: 20 }]}
+            style={styles.activeCard}
             onPress={() => navigation.navigate('GroupDetails', { groupId: activeGroup._id })}
+            activeOpacity={0.88}
           >
-            <View style={styles.groupTop}>
-              <View style={[styles.groupIcon, { backgroundColor: colors.success }]}>
-                <Ionicons name="checkmark-circle" size={18} color={colors.white} />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.groupName}>Group #{activeGroup._id.slice(-6).toUpperCase()}</Text>
-                <Text style={styles.groupSub}>{activeGroup.orderCount} orders • Status: {activeGroup.status}</Text>
-              </View>
-              <Ionicons name="chevron-forward" size={18} color={colors.textLight} />
+            <LinearGradient colors={[colors.primary, colors.primaryDark]} style={styles.activeIconWrap}>
+              <Ionicons name="navigate" size={24} color={colors.white} />
+            </LinearGradient>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.activeName}>Group #{activeGroup._id.slice(-6).toUpperCase()}</Text>
+              <Text style={styles.activeSub}>{activeGroup.orderCount} orders · {String(activeGroup.status || '').replace(/_/g, ' ')}</Text>
+              <Text style={styles.activeTip}>Tap to view route and deliveries</Text>
+            </View>
+            <View style={styles.continueBtn}>
+              <Text style={styles.continueBtnText}>Continue</Text>
+              <Ionicons name="chevron-forward" size={14} color={colors.white} />
             </View>
           </TouchableOpacity>
-        </>
-      )}
-
-      <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>Available Groups</Text>
-        <View style={styles.countPill}>
-          <Text style={styles.countPillText}>{groups.length}</Text>
-        </View>
-      </View>
-
-      {groups.length === 0 ? (
-        <View style={styles.emptyCard}>
-          <View style={styles.emptyIcon}>
-            <Ionicons name="cube-outline" size={24} color={colors.primary} />
-          </View>
-          <Text style={styles.emptyTitle}>No groups available</Text>
-          <Text style={styles.emptyText}>New delivery groups will appear here when they’re ready.</Text>
-        </View>
-      ) : (
-        groups.map((g) => (
+        ) : (
           <TouchableOpacity
-            key={g._id}
-            style={styles.groupCard}
+            style={styles.claimCard}
             onPress={() => navigation.navigate('Groups')}
+            activeOpacity={0.88}
           >
-            <View style={styles.groupTop}>
-              <View style={styles.groupIcon}>
-                <Ionicons name="location-outline" size={18} color={colors.primary} />
+            <View style={styles.claimIconWrap}>
+              <Ionicons name="bicycle-outline" size={28} color={colors.primary} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.claimTitle}>No active delivery</Text>
+              <Text style={styles.claimSub}>
+                {availableGroups.length > 0
+                  ? `${availableGroups.length} group${availableGroups.length > 1 ? 's' : ''} available — tap to claim`
+                  : 'Check Groups tab for available orders'}
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color={colors.primary} />
+          </TouchableOpacity>
+        )}
+
+        {/* ── Available groups ── */}
+        <View style={[styles.sectionHeader, { marginTop: 24 }]}>
+          <Text style={styles.sectionTitle}>Available Groups</Text>
+          <View style={styles.countPill}>
+            <Text style={styles.countPillText}>{availableGroups.length}</Text>
+          </View>
+        </View>
+
+        {availableGroups.length === 0 ? (
+          <View style={styles.emptyCard}>
+            <Ionicons name="cube-outline" size={32} color={colors.textLight} />
+            <Text style={styles.emptyTitle}>No groups available</Text>
+            <Text style={styles.emptySub}>New delivery groups will appear here. Pull down to refresh.</Text>
+          </View>
+        ) : (
+          availableGroups.map((g) => (
+            <TouchableOpacity
+              key={g._id}
+              style={styles.groupCard}
+              onPress={() => navigation.navigate('Groups')}
+              activeOpacity={0.88}
+            >
+              <View style={styles.groupIconWrap}>
+                <Ionicons name="location" size={20} color={colors.primary} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.groupName}>{g.name || `Group #${g._id.slice(-6).toUpperCase()}`}</Text>
                 <Text style={styles.groupSub}>
-                  {g.orders?.length || 0} orders • ₹{g.estimatedEarning || 0} earning
+                  {g.orders?.length || g.orderCount || 0} orders · {g.businessUnit?.name || 'Ready for pickup'}
                 </Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color={colors.textLight} />
-            </View>
-          </TouchableOpacity>
-        ))
-      )}
-    </ScrollView>
-    <ConfirmModal
-      visible={logoutVisible}
-      onClose={() => setLogoutVisible(false)}
-      onConfirm={doLogout}
-      title="Logout?"
-      message="You’ll need to sign in again before taking new deliveries."
-      confirmTitle="Logout"
-      cancelTitle="Stay"
-      icon="log-out-outline"
-      tone="danger"
-    />
+              <View style={styles.claimBadge}>
+                <Text style={styles.claimBadgeText}>Claim</Text>
+              </View>
+            </TouchableOpacity>
+          ))
+        )}
+
+        {/* ── Earning info banner ── */}
+        <View style={styles.infoBanner}>
+          <Ionicons name="information-circle-outline" size={18} color={colors.primary} />
+          <Text style={styles.infoText}>
+            You earn <Text style={styles.infoHighlight}>₹7 per delivery</Text>. Wallet is credited every morning by 7 AM for the previous day's completed deliveries.
+          </Text>
+        </View>
+
+      </ScrollView>
+
+      <ConfirmModal
+        visible={logoutVisible}
+        onClose={() => setLogoutVisible(false)}
+        onConfirm={doLogout}
+        title="Logout?"
+        message="You'll need to sign in again before taking new deliveries."
+        confirmTitle="Logout"
+        cancelTitle="Stay"
+        icon="log-out-outline"
+        tone="danger"
+      />
     </>
   );
 }
 
-const makeStyles = (colors, isDark) => StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  content: { paddingHorizontal: 20 },
-  topRow: {
-    flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 22,
-  },
-  headerActions: { flexDirection: 'row', gap: 8 },
-  iconBtn: {
-    width: 42, height: 42, borderRadius: 21, backgroundColor: colors.surface,
-    alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border,
-    ...SHADOWS.sm,
-  },
-  logoutBtn: { backgroundColor: colors.errorSoft, borderColor: colors.errorSoft },
-  eyebrow: {
-    fontSize: 11, fontWeight: '800', color: colors.primary,
-    textTransform: 'uppercase', letterSpacing: 1, marginBottom: 6,
-  },
-  name: { fontSize: 28, fontWeight: '800', color: colors.text, letterSpacing: -0.4 },
-  sub: { fontSize: SIZES.sm, color: colors.textMid, marginTop: 4 },
-  heroCard: {
-    borderRadius: RADIUS.xxl, padding: 22, flexDirection: 'row', alignItems: 'center',
-    marginBottom: 18, ...SHADOWS.md,
-  },
-  heroLabel: { fontSize: SIZES.sm, color: colors.heroMid, marginBottom: 6 },
-  heroAmount: {
-    fontSize: 40, fontWeight: '800', color: colors.heroText, letterSpacing: -1,
-  },
-  heroSub: {
-    fontSize: SIZES.sm, color: colors.heroMid, marginTop: 8, lineHeight: 20, maxWidth: '90%',
-  },
-  heroIcon: {
-    width: 58, height: 58, borderRadius: 18, backgroundColor: colors.heroIconBg,
-    alignItems: 'center', justifyContent: 'center',
-  },
-  statRow: { flexDirection: 'row', gap: 12, marginBottom: 26 },
-  statCard: {
-    flex: 1, backgroundColor: colors.surface, borderRadius: RADIUS.xl, padding: 18,
-    borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm,
-  },
-  statIcon: {
-    width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginBottom: 14,
-  },
-  statValue: { fontSize: SIZES.xxl, fontWeight: '800', color: colors.text },
-  statLabel: { fontSize: SIZES.xs, color: colors.textMid, marginTop: 4, fontWeight: '600' },
-  sectionHeader: {
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14,
-  },
-  sectionTitle: { fontSize: SIZES.lg, fontWeight: '800', color: colors.text },
-  countPill: {
-    minWidth: 28, paddingHorizontal: 8, height: 28, borderRadius: 14,
-    backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center',
-  },
-  countPillText: { color: colors.primaryDark, fontWeight: '800', fontSize: SIZES.xs },
-  groupCard: {
-    backgroundColor: colors.surface, borderRadius: RADIUS.lg, padding: 16, marginBottom: 12,
-    borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm,
-  },
-  groupTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  groupIcon: {
-    width: 40, height: 40, borderRadius: 14, backgroundColor: colors.primarySoft,
-    alignItems: 'center', justifyContent: 'center',
-  },
-  groupName: { fontSize: SIZES.base, fontWeight: '700', color: colors.text, marginBottom: 3 },
-  groupSub: { fontSize: SIZES.xs, color: colors.textMid },
-  emptyCard: {
-    backgroundColor: colors.surface, borderRadius: RADIUS.xl, padding: 28, alignItems: 'center',
-    borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm,
-  },
-  emptyIcon: {
-    width: 56, height: 56, borderRadius: 18, backgroundColor: colors.primarySoft,
-    alignItems: 'center', justifyContent: 'center', marginBottom: 12,
-  },
-  emptyTitle: { fontSize: SIZES.md, fontWeight: '800', color: colors.text, marginBottom: 6 },
-  emptyText: { fontSize: SIZES.sm, color: colors.textLight, textAlign: 'center', lineHeight: 20 },
+const makeStyles = (colors) => StyleSheet.create({
+  container:       { flex: 1, backgroundColor: colors.background },
+  content:         { paddingHorizontal: 20 },
+
+  // Header
+  topRow:          { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 22 },
+  brandRow:        { flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1, paddingRight: 10, minWidth: 0 },
+  logoWrap:        { width: 54, height: 54, borderRadius: 16, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', padding: 6, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
+  logo:            { width: '100%', height: '100%' },
+  appTitle:        { fontSize: SIZES.md, fontWeight: '900', color: colors.text, flexShrink: 1 },
+  greetSmall:      { fontSize: SIZES.xs, color: colors.textMid, fontWeight: '600', marginTop: 2 },
+  greeting:        { fontSize: SIZES.xl, fontWeight: '900', color: colors.text },
+  headerActions:   { flexDirection: 'row', gap: 8, flexShrink: 0, marginTop: 2 },
+  iconBtn:         { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
+
+  // Wallet card
+  walletCard:      { borderRadius: 24, padding: 20, marginBottom: 20, ...SHADOWS.lg },
+  walletTop:       { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
+  walletLabel:     { fontSize: SIZES.sm, color: 'rgba(255,255,255,0.7)', fontWeight: '600', marginBottom: 4 },
+  walletAmount:    { fontSize: 42, fontWeight: '900', color: colors.white, letterSpacing: -1 },
+  walletNote:      { fontSize: 10, color: 'rgba(255,255,255,0.55)', marginTop: 4, fontWeight: '500' },
+  walletIconBtn:   { alignItems: 'center', gap: 4, backgroundColor: 'rgba(255,255,255,0.15)', borderRadius: 14, padding: 12 },
+  walletIconLbl:   { fontSize: 10, color: 'rgba(255,255,255,0.8)', fontWeight: '700' },
+  walletDivider:   { height: 1, backgroundColor: 'rgba(255,255,255,0.15)', marginVertical: 16 },
+  walletStats:     { flexDirection: 'row', alignItems: 'center' },
+  walletStat:      { flex: 1, alignItems: 'center' },
+  walletStatVal:   { fontSize: SIZES.lg, fontWeight: '900', color: colors.white },
+  walletStatLbl:   { fontSize: 10, color: 'rgba(255,255,255,0.65)', marginTop: 3, fontWeight: '600' },
+  walletStatDivider: { width: 1, height: 26, backgroundColor: 'rgba(255,255,255,0.15)' },
+
+  // Stats grid
+  statsGrid:       { flexDirection: 'row', gap: 10, marginBottom: 24 },
+  statBox:         { flex: 1, borderRadius: 16, padding: 14, alignItems: 'center', gap: 6 },
+  statVal:         { fontSize: SIZES.lg, fontWeight: '900' },
+  statLbl:         { fontSize: 10, color: colors.textMid, fontWeight: '600', textAlign: 'center', lineHeight: 14 },
+
+  // Section header
+  sectionHeader:   { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
+  sectionTitle:    { fontSize: SIZES.md, fontWeight: '900', color: colors.text },
+  livePill:        { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: `${colors.primary}18`, paddingHorizontal: 10, paddingVertical: 5, borderRadius: RADIUS.full },
+  liveDot:         { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.primary },
+  livePillText:    { color: colors.primary, fontSize: 10, fontWeight: '900', letterSpacing: 0.5 },
+
+  // Active delivery card
+  activeCard:      { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.surface, borderRadius: 20, padding: 16, borderWidth: 1.5, borderColor: colors.primary, ...SHADOWS.md, marginBottom: 4 },
+  activeIconWrap:  { width: 50, height: 50, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  activeName:      { fontSize: SIZES.base, fontWeight: '800', color: colors.text, marginBottom: 2 },
+  activeSub:       { fontSize: SIZES.xs, color: colors.textMid, marginBottom: 2 },
+  activeTip:       { fontSize: 10, color: colors.primary, fontWeight: '600' },
+  continueBtn:     { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.primary, paddingHorizontal: 10, paddingVertical: 8, borderRadius: RADIUS.md },
+  continueBtnText: { color: colors.white, fontWeight: '800', fontSize: SIZES.xs },
+
+  // Claim card
+  claimCard:       { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.surface, borderRadius: 20, padding: 16, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
+  claimIconWrap:   { width: 50, height: 50, borderRadius: 16, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+  claimTitle:      { fontSize: SIZES.base, fontWeight: '800', color: colors.text, marginBottom: 3 },
+  claimSub:        { fontSize: SIZES.xs, color: colors.textMid, lineHeight: 18 },
+
+  // Quick actions
+  quickGrid:       { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginBottom: 20 },
+  quickCard:       { width: '47%', backgroundColor: colors.surface, borderRadius: 18, padding: 16, alignItems: 'center', gap: 10, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
+  quickIcon:       { width: 46, height: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  quickLabel:      { fontSize: SIZES.sm, fontWeight: '700', color: colors.text, textAlign: 'center' },
+
+  // Info banner
+  infoBanner:      { flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: colors.primarySoft, borderRadius: 16, padding: 14 },
+  infoText:        { flex: 1, fontSize: SIZES.xs, color: colors.textMid, lineHeight: 18 },
+  infoHighlight:   { color: colors.primary, fontWeight: '800' },
 });

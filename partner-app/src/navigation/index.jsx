@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -8,6 +8,7 @@ import { useTheme } from '../utils/theme';
 import { loadPartnerSession, refreshPartnerProfile } from '../store/slices/authSlice';
 
 import SplashScreen       from '../screens/Splash';
+import OnboardingScreen   from '../screens/Onboarding';
 import LoginScreen        from '../screens/Login';
 import OTPLoginScreen     from '../screens/Login/OTPScreen';
 import AvailabilityScreen from '../screens/Availability';
@@ -32,24 +33,24 @@ function MainTabs() {
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarActiveTintColor:   colors.primary,
-        tabBarInactiveTintColor: colors.textLight,
+        tabBarInactiveTintColor: colors.textMid,
         tabBarStyle: {
           backgroundColor: colors.tabBar,
           borderTopColor: colors.tabBorder,
           borderTopWidth: 1,
-          height: 68,
-          paddingBottom: 8,
+          height: 72,
+          paddingBottom: 10,
           paddingTop: 8,
         },
         tabBarLabelStyle: { fontSize: 11, fontWeight: '700' },
-        tabBarIcon: ({ focused, color, size }) => {
+        tabBarIcon: ({ focused, color }) => {
           const icons = {
             Dashboard: focused ? 'home'         : 'home-outline',
             Groups:    focused ? 'layers'        : 'layers-outline',
             Map:       focused ? 'map'           : 'map-outline',
             Wallet:    focused ? 'wallet'        : 'wallet-outline',
           };
-          return <Ionicons name={icons[route.name] || 'ellipse-outline'} size={size} color={color} />;
+          return <Ionicons name={icons[route.name] || 'ellipse-outline'} size={24} color={color} />;
         },
       })}
     >
@@ -61,6 +62,8 @@ function MainTabs() {
   );
 }
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
 function SplashScreenWrapper({ navigation }) {
   const { sessionLoaded, token, partner } = useSelector((s) => s.auth);
   const dispatch = useDispatch();
@@ -71,12 +74,14 @@ function SplashScreenWrapper({ navigation }) {
 
   React.useEffect(() => {
     if (!sessionLoaded) return;
-    const timer = setTimeout(() => {
+    const timer = setTimeout(async () => {
       if (token && partner) {
-        // Always fetch the latest profile: activeGroupId can change after login.
         dispatch(refreshPartnerProfile());
         navigation.replace('MainTabs');
-      } else navigation.replace('Login');
+      } else {
+        const onboarded = await AsyncStorage.getItem('partner_onboarded');
+        navigation.replace(onboarded ? 'Login' : 'Onboarding');
+      }
     }, 800);
     return () => clearTimeout(timer);
   }, [sessionLoaded, token, partner, navigation, dispatch]);
@@ -108,6 +113,7 @@ export default function AppNavigator() {
         }}
       >
         <Stack.Screen name="Splash"         component={SplashScreenWrapper} />
+        <Stack.Screen name="Onboarding"     component={OnboardingScreen} />
         <Stack.Screen name="Login"          component={LoginScreen} />
         <Stack.Screen name="OTPLogin"       component={OTPLoginScreen} />
         <Stack.Screen name="Availability"   component={AvailabilityScreen} />
@@ -121,3 +127,5 @@ export default function AppNavigator() {
     </NavigationContainer>
   );
 }
+
+
