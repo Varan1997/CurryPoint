@@ -4,6 +4,7 @@ import { useSelector } from 'react-redux';
 import * as Notifications from 'expo-notifications';
 import { notificationAPI } from '../../services/api';
 import { getItem, setItem } from '../../utils/storage';
+import { navigate } from '../../navigation/navigationRef';
 
 const SEEN_KEY = 'seenNotificationIds';
 const POLL_MS = 20000;
@@ -21,6 +22,19 @@ export default function NotificationBridge() {
     }
 
     let active = true;
+    let responseSub;
+
+    const maybeOpenIncomingCall = (data) => {
+      const type = String(data?.type || '');
+      const callSessionId = data?.callSessionId;
+      if (type === 'INCOMING_CALL' && callSessionId) {
+        navigate('IncomingCall', { callSessionId: String(callSessionId), orderId: data?.orderId ? String(data.orderId) : undefined });
+      }
+    };
+
+    responseSub = Notifications.addNotificationResponseReceivedListener((response) => {
+      maybeOpenIncomingCall(response?.notification?.request?.content?.data || {});
+    });
 
     const check = async () => {
       try {
@@ -39,6 +53,12 @@ export default function NotificationBridge() {
 
         const fresh = items.filter((n) => !seenIds.has(n._id) && !n.isRead);
         if (fresh.length) {
+          for (const n of fresh) {
+            if (String(n.type) === 'INCOMING_CALL' && n.data?.callSessionId) {
+              navigate('IncomingCall', { callSessionId: String(n.data.callSessionId), orderId: n.data?.orderId ? String(n.data.orderId) : undefined });
+            }
+          }
+
           const { status } = await Notifications.getPermissionsAsync();
           if (status === 'granted') {
             for (const n of fresh) {
@@ -47,7 +67,7 @@ export default function NotificationBridge() {
                   title: n.title,
                   body: n.body,
                   sound: true,
-                  data: { notificationId: String(n._id || ''), type: String(n.type || '') },
+                  data: { notificationId: String(n._id || ''), type: String(n.type || ''), ...(n.data || {}) },
                 },
                 trigger: null,
               });
@@ -65,9 +85,9 @@ export default function NotificationBridge() {
     return () => {
       active = false;
       clearInterval(interval);
+      responseSub?.remove?.();
     };
   }, [token]);
 
   return null;
 }
-

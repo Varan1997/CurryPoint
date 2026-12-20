@@ -112,6 +112,48 @@ const initSocket = (io) => {
       }
     });
 
+    // Customer accepts call
+    socket.on('call:accept', async ({ callSessionId }) => {
+      try {
+        const session = await CallSession.findById(callSessionId);
+        if (!session) return;
+        const customer = await Customer.findOne({ userId: socket.userId });
+        if (!customer || session.customerId.toString() !== customer._id.toString()) return;
+
+        session.status = 'active';
+        session.startedAt = session.startedAt || new Date();
+        await session.save();
+
+        const partner = await DeliveryPartner.findById(session.partnerId).populate('userId');
+        if (partner?.userId?._id) {
+          io.to(`user_${partner.userId._id}`).emit('call:accepted', { callSessionId });
+        }
+      } catch (err) {
+        console.error('[Socket] call:accept error:', err.message);
+      }
+    });
+
+    // Customer rejects call
+    socket.on('call:reject', async ({ callSessionId }) => {
+      try {
+        const session = await CallSession.findById(callSessionId);
+        if (!session) return;
+        const customer = await Customer.findOne({ userId: socket.userId });
+        if (!customer || session.customerId.toString() !== customer._id.toString()) return;
+
+        session.status = 'ended';
+        session.endedAt = new Date();
+        await session.save();
+
+        const partner = await DeliveryPartner.findById(session.partnerId).populate('userId');
+        if (partner?.userId?._id) {
+          io.to(`user_${partner.userId._id}`).emit('call:rejected', { callSessionId });
+        }
+      } catch (err) {
+        console.error('[Socket] call:reject error:', err.message);
+      }
+    });
+
     // Call ended by either party
     socket.on('call:end', async ({ callSessionId }) => {
       try {

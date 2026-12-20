@@ -1,96 +1,97 @@
 ﻿import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Alert } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Alert, ScrollView, ActivityIndicator } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
 import { deliveryAPI, callAPI, groupAPI } from '../../services/api';
 import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
+import { openOrderInGoogleMaps } from '../../utils/googleMaps';
 import { Ionicons } from '@expo/vector-icons';
 
 export default function OrderDetailsScreen({ navigation, route }) {
-  const { colors, isDark } = useTheme();
-  const styles = makeStyles(colors, isDark);
-  const { order, group } = route.params;
-  const insets    = useSafeAreaInsets();
+  const { colors } = useTheme();
+  const styles = makeStyles(colors);
+  const { order, group } = route.params || {};
+  const insets = useSafeAreaInsets();
   const [delivering, setDelivering] = useState(false);
-  const [calling,    setCalling]    = useState(false);
+  const [calling, setCalling] = useState(false);
   const [currentOrder, setCurrentOrder] = useState(order);
 
-  // Refresh order status when screen is focused
   useEffect(() => {
-    const focusListener = navigation.addListener('focus', async () => {
+    const unsub = navigation.addListener('focus', async () => {
       try {
         const r = await deliveryAPI.getOrder(currentOrder._id);
         setCurrentOrder(r.data.data);
       } catch {}
     });
-    return focusListener;
-  }, [navigation, currentOrder._id]);
+    return unsub;
+  }, [navigation, currentOrder?._id]);
 
   const handleCall = async () => {
     setCalling(true);
     try {
       const r = await callAPI.initiate(currentOrder._id);
-      navigation.navigate('Calling', { callSessionId: r.data.data.callSessionId, orderId: currentOrder._id });
+      const callSessionId = r.data?.data?.callSessionId;
+      if (!callSessionId) throw new Error('Call session not created');
+      navigation.navigate('Calling', {
+        callSessionId,
+        orderId: currentOrder._id,
+        customerName: currentOrder?.customerId?.name || 'Customer',
+      });
     } catch (err) {
-      Alert.alert('Error', err.response?.data?.message || 'Could not initiate call');
+      Alert.alert('Call failed', err?.response?.data?.message || err.message || 'Could not initiate call');
+    } finally {
+      setCalling(false);
     }
-    setCalling(false);
-  };
-
-  const loadOrder = async () => {
-    try {
-      const r = await deliveryAPI.getOrder(currentOrder._id);
-      setCurrentOrder(r.data.data);
-    } catch {}
   };
 
   const handleMarkDelivered = async () => {
-    // Pick photo
     const { status } = await ImagePicker.requestCameraPermissionsAsync();
-    if (status !== 'granted') { Alert.alert('Camera permission required'); return; }
+    if (status !== 'granted') { Alert.alert('Permission needed', 'Camera permission is required for delivery photo proof.'); return; }
 
     const result = await ImagePicker.launchCameraAsync({ quality: 0.7, allowsEditing: false });
     if (result.canceled) return;
 
-    // Get GPS
     const { status: locStatus } = await Location.requestForegroundPermissionsAsync();
-    if (locStatus !== 'granted') { Alert.alert('Location permission required'); return; }
+    if (locStatus !== 'granted') { Alert.alert('Permission needed', 'Location permission is required for delivery proof.'); return; }
     const loc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
 
     setDelivering(true);
     try {
       const formData = new FormData();
-      formData.append('photo', { uri: result.assets[0].uri, type: 'image/jpeg', name: `delivery_${order._id}.jpg` });
+      formData.append('photo', { uri: result.assets[0].uri, type: 'image/jpeg', name: `delivery_${currentOrder._id}.jpg` });
       formData.append('gpsLat', String(loc.coords.latitude));
       formData.append('gpsLng', String(loc.coords.longitude));
 
       await deliveryAPI.markDelivered(currentOrder._id, formData);
-      Alert.alert('✅ Delivered!', 'Order marked as delivered.', [
-        { text: 'OK', onPress: async () => {
-          // Refresh the current order status
-          try {
-            const r = await deliveryAPI.getOrder(currentOrder._id);
-            setCurrentOrder(r.data.data);
-          } catch {}
-          // Also refresh group data if available
-          if (route.params?.group?._id) {
+      Alert.alert('Delivered ✅', 'Order marked as delivered.', [
+        {
+          text: 'OK',
+          onPress: async () => {
             try {
-              const r = await groupAPI.get(route.params.group._id);
-              navigation.setParams({ group: r.data.data, order: r.data.data });
-            } catch {}
-          }
-          navigation.goBack();
-        }}
+              const r = await groupAPI.get(group?._id);
+              navigation.navigate('MainTabs', { screen: 'Map', params: { group: r.data.data } });
+            } catch {
+              navigation.goBack();
+            }
+          },
+        },
       ]);
     } catch (err) {
-      Alert.alert('Error', err.response?.data?.message || 'Failed to mark delivered');
+      Alert.alert('Could not mark delivered', err.response?.data?.message || err.message || 'Failed to mark delivered');
     }
     setDelivering(false);
   };
 
-  const isDelivered = currentOrder.status === 'delivered';
+  const o = currentOrder || {};
+  const isDelivered = o.status === 'delivered';
+  const customerName = o.customerId?.name || 'Customer';
+  const phone = o.customerId?.phone || o.phone || '';
+  const address = o.deliveryLocation?.addressLabel || 'Address not available';
+  const coords = o.deliveryLocation?.coordinates;
+  const items = o.items || [];
+  const total = o.totalAmount ?? items.reduce((s, it) => s + (Number(it.price || 0) * Number(it.quantity || 1)), 0);
 
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
@@ -98,79 +99,144 @@ export default function OrderDetailsScreen({ navigation, route }) {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.back}>
           <Ionicons name="arrow-back" size={22} color={colors.text} />
         </TouchableOpacity>
-        <Text style={styles.title}>Order Details</Text>
-        <View style={{ width: 36 }} />
+        <View style={{ flex: 1 }}>
+          <Text style={styles.title}>Order Details</Text>
+          <Text style={styles.subtitle}>#{String(o._id || '').slice(-8).toUpperCase()}</Text>
+        </View>
+        <View style={[styles.statusPill, { backgroundColor: isDelivered ? `${colors.success}18` : `${colors.primary}18` }]}>
+          <View style={[styles.statusDot, { backgroundColor: isDelivered ? colors.success : colors.primary }]} />
+          <Text style={[styles.statusPillText, { color: isDelivered ? colors.success : colors.primary }]}>
+            {isDelivered ? 'Delivered' : 'Out for delivery'}
+          </Text>
+        </View>
       </View>
 
-      <View style={styles.content}>
+      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]} showsVerticalScrollIndicator={false}>
         <View style={styles.card}>
-          <Text style={styles.orderId}>#{(order._id || '').slice(-8).toUpperCase()}</Text>
-          <View style={[styles.statusBadge, { backgroundColor: isDelivered ? `${colors.success}20` : `${colors.primary}20` }]}>
-            <Text style={[styles.statusText, { color: isDelivered ? colors.success : colors.primary }]}>
-              {isDelivered ? '✅ Delivered' : '🛵 Out for Delivery'}
-            </Text>
+          <View style={styles.cardHeader}>
+            <View style={[styles.iconWrap, { backgroundColor: `${colors.primary}15` }]}>
+              <Ionicons name="person" size={18} color={colors.primary} />
+            </View>
+            <Text style={styles.cardTitle}>Customer</Text>
           </View>
+          <Text style={styles.customerName}>{customerName}</Text>
+          {phone ? <Text style={styles.muted}>{phone}</Text> : null}
         </View>
 
-        {/* Delivery location */}
-        {order.deliveryLocation?.coordinates && (
-          <View style={styles.card}>
-            <Text style={styles.cardTitle}>📦 Delivery Location</Text>
-            <Text style={styles.coords}>
-              {order.deliveryLocation.coordinates[1].toFixed(5)}, {order.deliveryLocation.coordinates[0].toFixed(5)}
-            </Text>
-          </View>
-        )}
-
-        {/* Items */}
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>🛒 Items</Text>
-          {order.items?.map((item, i) => (
-            <View key={i} style={styles.itemRow}>
-              <Text style={styles.itemName}>{item.name}</Text>
-              <Text style={styles.itemQty}>×{item.quantity}</Text>
+          <View style={styles.cardHeader}>
+            <View style={[styles.iconWrap, { backgroundColor: `${colors.info}15` }]}>
+              <Ionicons name="location" size={18} color={colors.info} />
+            </View>
+            <Text style={styles.cardTitle}>Delivery address</Text>
+          </View>
+          <Text style={styles.address}>{address}</Text>
+          {coords?.length >= 2 && (
+            <Text style={styles.coordsSmall}>{coords[1].toFixed(5)}, {coords[0].toFixed(5)}</Text>
+          )}
+          {!isDelivered && (
+            <TouchableOpacity style={styles.navBtn} onPress={() => openOrderInGoogleMaps(o)}>
+              <Ionicons name="navigate" size={16} color={colors.primary} />
+              <Text style={styles.navBtnText}>Navigate in Google Maps</Text>
+            </TouchableOpacity>
+          )}
+        </View>
+
+        <View style={styles.card}>
+          <View style={styles.cardHeader}>
+            <View style={[styles.iconWrap, { backgroundColor: `${colors.warning}15` }]}>
+              <Ionicons name="bag-handle" size={18} color={colors.warning} />
+            </View>
+            <Text style={styles.cardTitle}>Order items</Text>
+            <Text style={styles.itemsCount}>{items.length} item{items.length === 1 ? '' : 's'}</Text>
+          </View>
+
+          {items.length === 0 ? (
+            <Text style={styles.muted}>No items found for this order.</Text>
+          ) : items.map((item, i) => (
+            <View key={i} style={[styles.itemRow, i === items.length - 1 && { borderBottomWidth: 0, paddingBottom: 0 }]}>
+              <View style={styles.qtyBadge}><Text style={styles.qtyText}>{item.quantity || 1}x</Text></View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.itemName}>{item.name || 'Item'}</Text>
+                {item.price != null && <Text style={styles.itemPrice}>₹{item.price} each</Text>}
+              </View>
+              <Text style={styles.itemTotal}>₹{Number(item.price || 0) * Number(item.quantity || 1)}</Text>
             </View>
           ))}
+
+          <View style={styles.totalRow}>
+            <Text style={styles.totalLabel}>Total amount</Text>
+            <Text style={styles.totalValue}>₹{total}</Text>
+          </View>
         </View>
 
-        {/* Actions */}
         {!isDelivered && (
           <View style={styles.actions}>
-            <TouchableOpacity style={styles.callBtn} onPress={handleCall} disabled={calling}>
-              <Ionicons name="call" size={20} color={colors.text} />
-              <Text style={styles.callBtnText}>{calling ? 'Calling…' : 'Call Customer'}</Text>
+            <TouchableOpacity style={styles.callBtn} onPress={handleCall} disabled={calling || delivering}>
+              {calling ? <ActivityIndicator color={colors.white} /> : <Ionicons name="call" size={18} color={colors.white} />}
+              <Text style={styles.callBtnText}>{calling ? 'Calling...' : 'Call customer'}</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.deliverBtn} onPress={handleMarkDelivered} disabled={delivering}>
-              <Ionicons name="checkmark-circle" size={20} color={colors.text} />
-              <Text style={styles.deliverBtnText}>{delivering ? 'Processing…' : 'Mark Delivered'}</Text>
+            <TouchableOpacity style={styles.deliverBtn} onPress={handleMarkDelivered} disabled={delivering || calling}>
+              {delivering ? <ActivityIndicator color={colors.white} /> : <Ionicons name="checkmark-circle" size={20} color={colors.white} />}
+              <Text style={styles.deliverBtnText}>{delivering ? 'Submitting proof...' : 'Take photo & mark delivered'}</Text>
             </TouchableOpacity>
+
+            <Text style={styles.proofNote}>Tap "Mark Delivered" to capture a photo and GPS proof. Order status will update to Delivered.</Text>
           </View>
         )}
-      </View>
+
+        {isDelivered && (
+          <View style={styles.deliveredCard}>
+            <Ionicons name="checkmark-circle" size={28} color={colors.success} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.deliveredTitle}>Order delivered</Text>
+              <Text style={styles.deliveredSub}>This stop is completed. Go back to see the next active order.</Text>
+            </View>
+          </View>
+        )}
+      </ScrollView>
     </View>
   );
 }
 
-const makeStyles = (colors, isDark) => StyleSheet.create({
-  container:    { flex: 1, backgroundColor: colors.background },
-  header:       { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingVertical: 16 },
-  back:         { width: 36, height: 36, borderRadius: RADIUS.full, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  title:        { fontSize: SIZES.lg, fontWeight: '800', color: colors.text },
-  content:      { flex: 1, padding: 20 },
-  card:         { backgroundColor: colors.surface, borderRadius: RADIUS.xl, padding: 20, marginBottom: 12, borderWidth: 1, borderColor: colors.border },
-  orderId:      { fontSize: SIZES.xl, fontWeight: '800', color: colors.text, marginBottom: 10 },
-  statusBadge:  { borderRadius: RADIUS.full, paddingHorizontal: 14, paddingVertical: 6, alignSelf: 'flex-start' },
-  statusText:   { fontSize: SIZES.sm, fontWeight: '700' },
-  cardTitle:    { fontSize: SIZES.sm, fontWeight: '700', color: colors.textMid, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.5 },
-  coords:       { fontSize: SIZES.base, color: colors.text },
-  itemRow:      { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 4 },
-  itemName:     { fontSize: SIZES.base, color: colors.text },
-  itemQty:      { fontSize: SIZES.base, color: colors.textMid },
-  actions:      { gap: 12 },
-  callBtn:      { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: colors.info, borderRadius: RADIUS.xl, padding: 16 },
-  callBtnText:  { color: colors.white, fontWeight: '800', fontSize: SIZES.base },
-  deliverBtn:   { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: colors.success, borderRadius: RADIUS.xl, padding: 16 },
-  deliverBtnText:{ color: colors.white, fontWeight: '800', fontSize: SIZES.base },
+const makeStyles = (colors) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.background },
+  header: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingVertical: 14, gap: 12, borderBottomWidth: 1, borderBottomColor: colors.border, backgroundColor: colors.surface },
+  back: { width: 40, height: 40, borderRadius: RADIUS.full, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border },
+  title: { fontSize: SIZES.lg, fontWeight: '800', color: colors.text },
+  subtitle: { fontSize: SIZES.xs, color: colors.textMid, marginTop: 2, fontWeight: '600' },
+  statusPill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 8, borderRadius: RADIUS.full },
+  statusDot: { width: 8, height: 8, borderRadius: 4 },
+  statusPillText: { fontSize: SIZES.xs, fontWeight: '800' },
+  content: { padding: 16, gap: 12 },
+  card: { backgroundColor: colors.surface, borderRadius: RADIUS.xl, padding: 16, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
+  cardHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 },
+  iconWrap: { width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  cardTitle: { fontSize: SIZES.sm, fontWeight: '800', color: colors.text, flex: 1 },
+  customerName: { fontSize: SIZES.lg, fontWeight: '800', color: colors.text, marginBottom: 4 },
+  muted: { fontSize: SIZES.sm, color: colors.textMid, lineHeight: 20 },
+  address: { fontSize: SIZES.base, color: colors.text, lineHeight: 22, fontWeight: '500' },
+  coordsSmall: { fontSize: SIZES.xs, color: colors.textMuted, marginTop: 8 },
+  navBtn: { marginTop: 14, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: `${colors.primary}12`, paddingHorizontal: 14, paddingVertical: 10, borderRadius: RADIUS.lg },
+  navBtnText: { color: colors.primary, fontWeight: '800', fontSize: SIZES.sm },
+  itemsCount: { fontSize: SIZES.xs, color: colors.textMid, fontWeight: '700' },
+  itemRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.border },
+  qtyBadge: { minWidth: 34, paddingHorizontal: 8, paddingVertical: 6, borderRadius: RADIUS.md, backgroundColor: colors.background, alignItems: 'center', borderWidth: 1, borderColor: colors.border },
+  qtyText: { fontSize: SIZES.xs, fontWeight: '800', color: colors.text },
+  itemName: { fontSize: SIZES.base, fontWeight: '700', color: colors.text },
+  itemPrice: { fontSize: SIZES.xs, color: colors.textMid, marginTop: 2 },
+  itemTotal: { fontSize: SIZES.base, fontWeight: '800', color: colors.text },
+  totalRow: { marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: colors.border, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  totalLabel: { fontSize: SIZES.base, fontWeight: '700', color: colors.textMid },
+  totalValue: { fontSize: SIZES.xl, fontWeight: '900', color: colors.primary },
+  actions: { gap: 12, marginTop: 4 },
+  callBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, backgroundColor: colors.info, borderRadius: RADIUS.xl, padding: 16 },
+  callBtnText: { color: colors.white, fontWeight: '800', fontSize: SIZES.base },
+  deliverBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, backgroundColor: colors.success, borderRadius: RADIUS.xl, padding: 16, ...SHADOWS.sm },
+  deliverBtnText: { color: colors.white, fontWeight: '800', fontSize: SIZES.base },
+  proofNote: { fontSize: SIZES.xs, color: colors.textMid, lineHeight: 18, textAlign: 'center', paddingHorizontal: 8 },
+  deliveredCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: `${colors.success}12`, borderRadius: RADIUS.xl, padding: 16, borderWidth: 1, borderColor: `${colors.success}30` },
+  deliveredTitle: { fontSize: SIZES.base, fontWeight: '800', color: colors.success },
+  deliveredSub: { fontSize: SIZES.sm, color: colors.textMid, marginTop: 2, lineHeight: 20 },
 });
-
