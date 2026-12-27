@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  View, Text, StyleSheet, ScrollView, TouchableOpacity, RefreshControl, Image, Animated,
+  View, Text, StyleSheet, ScrollView, TouchableOpacity, RefreshControl, Animated,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSelector, useDispatch } from 'react-redux';
@@ -12,8 +12,6 @@ import { groupAPI, partnerAPI } from '../../services/api';
 import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
 import ConfirmModal from '../../components/common/ConfirmModal';
-
-const logo = require('../../../assets/images/curry4u_scooter_transparent.png');
 
 const timeGreeting = () => {
   const h = new Date().getHours();
@@ -91,13 +89,8 @@ export default function DashboardScreen({ navigation }) {
         {/* Header — icon buttons placed like the customer app */}
         <View style={styles.greetRow}>
           <View style={styles.brandRow}>
-            <View style={styles.logoWrap}>
-              <Image source={logo} style={styles.logo} resizeMode="contain" />
-            </View>
-            <View style={styles.brandTextWrap}>
-              <Text style={styles.appTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>Curry4U Delivery</Text>
-              <Text style={styles.greetSmall} numberOfLines={1}>{timeGreeting()}, {partner?.name?.split(' ')[0] || 'Partner'}</Text>
-            </View>
+            <Text style={styles.appTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>Curry4U Delivery</Text>
+            <Text style={styles.greetSmall} numberOfLines={1}>{timeGreeting()}, {partner?.name?.split(' ')[0] || 'Partner'}</Text>
           </View>
 
           <View style={styles.headerActions}>
@@ -315,11 +308,8 @@ const makeStyles = (colors) => StyleSheet.create({
 
   // Header — matches customer app icon buttons
   greetRow:        { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 22 },
-  brandRow:        { flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1, minWidth: 0 },
-  brandTextWrap:   { flex: 1, minWidth: 0 },
-  logoWrap:        { width: 48, height: 48, borderRadius: 14, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', padding: 5, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
-  logo:            { width: '100%', height: '100%' },
-  appTitle:        { fontSize: 20, fontWeight: '900', color: colors.text, letterSpacing: -0.2 },
+  brandRow:        { flex: 1, minWidth: 0, paddingRight: 6 },
+  appTitle:        { fontSize: 22, fontWeight: '900', color: colors.text, letterSpacing: -0.2 },
   greetSmall:      { fontSize: SIZES.xs, color: colors.textMid, fontWeight: '600', marginTop: 3 },
   greeting:        { fontSize: SIZES.xl, fontWeight: '900', color: colors.text },
   headerActions:   { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 0 },
