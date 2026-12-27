@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  View, Text, StyleSheet, ScrollView, TouchableOpacity, RefreshControl, Image, Animated,
+  View, Text, StyleSheet, ScrollView, TouchableOpacity, RefreshControl, Image, ImageBackground, Animated,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSelector, useDispatch } from 'react-redux';
@@ -14,6 +14,8 @@ import { useTheme } from '../../utils/theme';
 import ConfirmModal from '../../components/common/ConfirmModal';
 
 const logo = require('../../../assets/images/curry4u_scooter_transparent.png');
+const deliveryBg = require('../../../assets/images/delivery-bg.jpg');
+const mealPic = require('../../../assets/images/curry3.jpg');
 
 const timeGreeting = () => {
   const h = new Date().getHours();
@@ -79,6 +81,9 @@ export default function DashboardScreen({ navigation }) {
   const earnedToday    = wallet?.earnedToday ?? 0;
   const balance        = wallet?.balance ?? 0;
   const thisWeek       = wallet?.earnedThisWeek ?? 0;
+  const firstName      = partner?.name?.split(' ')[0] || 'Partner';
+  const unitName       = partner?.businessUnit?.name || 'Curry4U Kitchen';
+  const verified       = partner?.verificationStatus === 'verified';
 
   return (
     <>
@@ -88,7 +93,7 @@ export default function DashboardScreen({ navigation }) {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
         showsVerticalScrollIndicator={false}
       >
-        {/* Header — icon buttons placed like the customer app */}
+        {/* Header — logo with white background + customer app toggle */}
         <View style={styles.greetRow}>
           <View style={styles.brandRow}>
             <View style={styles.logoWrap}>
@@ -96,7 +101,7 @@ export default function DashboardScreen({ navigation }) {
             </View>
             <View style={styles.brandTextWrap}>
               <Text style={styles.appTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>Curry4U Delivery</Text>
-              <Text style={styles.greetSmall} numberOfLines={1}>{timeGreeting()}, {partner?.name?.split(' ')[0] || 'Partner'}</Text>
+              <Text style={styles.greetSmall} numberOfLines={1}>{timeGreeting()}, {firstName}</Text>
             </View>
           </View>
 
@@ -127,6 +132,52 @@ export default function DashboardScreen({ navigation }) {
             <TouchableOpacity onPress={toggleActions} style={[styles.iconBtn, styles.menuBtn, actionsOpen && styles.menuBtnActive]}>
               <Ionicons name={actionsOpen ? 'close' : 'grid-outline'} size={20} color={actionsOpen ? colors.white : colors.primary} />
             </TouchableOpacity>
+          </View>
+        </View>
+
+        {/* Delivery hero banner */}
+        <ImageBackground source={deliveryBg} style={styles.heroBanner} imageStyle={styles.heroBgImage}>
+          <LinearGradient colors={['rgba(31,41,55,0.55)', 'rgba(153,27,27,0.92)']} style={styles.heroOverlay}>
+            <View style={styles.heroTop}>
+              <View style={styles.heroLogoBox}>
+                <Image source={logo} style={styles.heroLogo} resizeMode="contain" />
+              </View>
+              <View style={styles.heroBadge}>
+                <Text style={styles.heroBadgeText}>DELIVERY PARTNER</Text>
+              </View>
+            </View>
+            <Text style={styles.heroTitle} numberOfLines={2}>
+              {activeGroup ? `On the road, ${firstName}!` : `Ready to ride, ${firstName}?`}
+            </Text>
+            <Text style={styles.heroSub} numberOfLines={2}>
+              {unitName} · Earn ₹7 for every completed delivery
+            </Text>
+            <TouchableOpacity
+              style={styles.heroCta}
+              onPress={() => activeGroup
+                ? navigation.navigate('GroupDetails', { groupId: activeGroup._id })
+                : navigation.navigate('Groups')}
+            >
+              <Ionicons name={activeGroup ? 'navigate' : 'bicycle-outline'} size={16} color={colors.white} />
+              <Text style={styles.heroCtaText}>{activeGroup ? 'Continue Delivery' : 'Claim a Group'}</Text>
+            </TouchableOpacity>
+          </LinearGradient>
+        </ImageBackground>
+
+        {/* Partner duty card */}
+        <View style={styles.dutyCard}>
+          <View style={styles.dutyIconWrap}>
+            <Ionicons name="bicycle" size={22} color={colors.primary} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.dutyName}>{partner?.name || 'Delivery Partner'}</Text>
+            <Text style={styles.dutySub} numberOfLines={1}>{unitName}</Text>
+          </View>
+          <View style={[styles.dutyStatus, { backgroundColor: verified ? colors.successSoft : colors.primarySoft }]}>
+            <View style={[styles.dutyDot, { backgroundColor: verified ? colors.success : colors.primary }]} />
+            <Text style={[styles.dutyStatusText, { color: verified ? colors.success : colors.primary }]}>
+              {verified ? 'Verified' : 'On duty'}
+            </Text>
           </View>
         </View>
 
@@ -284,6 +335,30 @@ export default function DashboardScreen({ navigation }) {
           ))
         )}
 
+        {/* ── Delivery guide with images ── */}
+        <View style={[styles.sectionHeader, { marginTop: 24 }]}>
+          <Text style={styles.sectionTitle}>Your Delivery Flow</Text>
+        </View>
+        <View style={styles.guideRow}>
+          <View style={styles.guideCard}>
+            <Image source={mealPic} style={styles.guideImage} resizeMode="cover" />
+            <Text style={styles.guideStep}>1. Pick up</Text>
+            <Text style={styles.guideText}>Hot meals from the kitchen</Text>
+          </View>
+          <View style={styles.guideCard}>
+            <View style={styles.guideImageBox}>
+              <Image source={logo} style={styles.guideLogo} resizeMode="contain" />
+            </View>
+            <Text style={styles.guideStep}>2. Call & ride</Text>
+            <Text style={styles.guideText}>In-app call, number hidden</Text>
+          </View>
+          <View style={styles.guideCard}>
+            <Image source={deliveryBg} style={styles.guideImage} resizeMode="cover" />
+            <Text style={styles.guideStep}>3. Deliver</Text>
+            <Text style={styles.guideText}>Photo + GPS proof, earn ₹7</Text>
+          </View>
+        </View>
+
         {/* ── Earning info banner ── */}
         <View style={styles.infoBanner}>
           <Ionicons name="information-circle-outline" size={18} color={colors.primary} />
@@ -314,7 +389,7 @@ const makeStyles = (colors) => StyleSheet.create({
   content:         { paddingHorizontal: 20 },
 
   // Header — matches customer app icon buttons
-  greetRow:        { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 22 },
+  greetRow:        { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 16 },
   brandRow:        { flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1, minWidth: 0 },
   brandTextWrap:   { flex: 1, minWidth: 0 },
   logoWrap:        { width: 48, height: 48, borderRadius: 12, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', padding: 5, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
@@ -327,6 +402,29 @@ const makeStyles = (colors) => StyleSheet.create({
   menuBtn:         { backgroundColor: colors.primarySoft, borderColor: `${colors.primary}33` },
   menuBtnActive:   { backgroundColor: colors.primary, borderColor: colors.primary },
   iconBtn:         { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
+
+  // Delivery hero
+  heroBanner:      { width: '100%', height: 210, borderRadius: RADIUS.xl, overflow: 'hidden', marginBottom: 14, ...SHADOWS.md },
+  heroBgImage:     { borderRadius: RADIUS.xl, resizeMode: 'cover' },
+  heroOverlay:     { flex: 1, borderRadius: RADIUS.xl, padding: 18, justifyContent: 'flex-end' },
+  heroTop:         { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', position: 'absolute', top: 16, left: 18, right: 18 },
+  heroLogoBox:     { width: 44, height: 44, borderRadius: 12, backgroundColor: '#FFFFFF', padding: 4 },
+  heroLogo:        { width: '100%', height: '100%' },
+  heroBadge:       { backgroundColor: 'rgba(255,255,255,0.18)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)', paddingHorizontal: 10, paddingVertical: 5, borderRadius: RADIUS.full },
+  heroBadgeText:   { color: '#FFFFFF', fontSize: 9, fontWeight: '900', letterSpacing: 0.8 },
+  heroTitle:       { fontSize: 24, fontWeight: '900', color: '#FFFFFF', marginBottom: 4, letterSpacing: -0.4 },
+  heroSub:         { fontSize: SIZES.sm, color: 'rgba(255,255,255,0.85)', marginBottom: 12 },
+  heroCta:         { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.primary, paddingHorizontal: 14, paddingVertical: 9, borderRadius: RADIUS.full },
+  heroCtaText:     { color: colors.white, fontSize: SIZES.xs, fontWeight: '800' },
+
+  // Partner duty card
+  dutyCard:        { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 16, padding: 12, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm, marginBottom: 18 },
+  dutyIconWrap:    { width: 42, height: 42, borderRadius: 13, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+  dutyName:        { fontSize: SIZES.base, fontWeight: '800', color: colors.text },
+  dutySub:         { fontSize: SIZES.xs, color: colors.textMid, marginTop: 2 },
+  dutyStatus:      { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 6, borderRadius: RADIUS.full },
+  dutyDot:         { width: 6, height: 6, borderRadius: 3 },
+  dutyStatusText:  { fontSize: 10, fontWeight: '800' },
 
   // Wallet card
   walletCard:      { borderRadius: 24, padding: 20, marginBottom: 20, ...SHADOWS.lg },
@@ -371,8 +469,6 @@ const makeStyles = (colors) => StyleSheet.create({
   claimTitle:      { fontSize: SIZES.base, fontWeight: '800', color: colors.text, marginBottom: 3 },
   claimSub:        { fontSize: SIZES.xs, color: colors.textMid, lineHeight: 18 },
 
-  // Quick actions - removed
-
   // Available groups
   countPill:       { minWidth: 28, paddingHorizontal: 10, height: 28, borderRadius: 14, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
   countPillText:   { color: colors.primary, fontWeight: '900', fontSize: SIZES.xs },
@@ -385,6 +481,15 @@ const makeStyles = (colors) => StyleSheet.create({
   emptyCard:       { backgroundColor: colors.surface, borderRadius: 18, padding: 28, alignItems: 'center', gap: 10, borderWidth: 1, borderColor: colors.border, marginBottom: 16 },
   emptyTitle:      { fontSize: SIZES.base, fontWeight: '800', color: colors.text },
   emptySub:        { fontSize: SIZES.sm, color: colors.textLight, textAlign: 'center', lineHeight: 20 },
+
+  // Delivery flow with images
+  guideRow:        { flexDirection: 'row', gap: 8, marginBottom: 20 },
+  guideCard:       { flex: 1, backgroundColor: colors.surface, borderRadius: 16, padding: 8, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm, alignItems: 'center' },
+  guideImage:      { width: '100%', height: 66, borderRadius: 10, marginBottom: 8 },
+  guideImageBox:   { width: '100%', height: 66, borderRadius: 10, marginBottom: 8, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', padding: 6 },
+  guideLogo:       { width: '100%', height: '100%' },
+  guideStep:       { fontSize: 11, fontWeight: '900', color: colors.text, textAlign: 'center', marginBottom: 3 },
+  guideText:       { fontSize: 9, color: colors.textMid, textAlign: 'center', lineHeight: 13 },
 
   // Info banner
   infoBanner:      { flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: colors.primarySoft, borderRadius: 16, padding: 14 },
