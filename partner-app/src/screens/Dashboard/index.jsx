@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
-  View, Text, StyleSheet, ScrollView, TouchableOpacity, RefreshControl, Image,
+  View, Text, StyleSheet, ScrollView, TouchableOpacity, RefreshControl, Image, Animated,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSelector, useDispatch } from 'react-redux';
@@ -33,6 +33,19 @@ export default function DashboardScreen({ navigation }) {
   const [availableGroups, setAvailableGroups] = useState([]);
   const [refreshing, setRefreshing] = useState(false);
   const [logoutVisible, setLogoutVisible] = useState(false);
+  const [actionsOpen, setActionsOpen] = useState(false);
+  const actionsAnim = useRef(new Animated.Value(0)).current;
+
+  const toggleActions = () => {
+    const next = !actionsOpen;
+    setActionsOpen(next);
+    Animated.spring(actionsAnim, {
+      toValue: next ? 1 : 0,
+      useNativeDriver: true,
+      tension: 70,
+      friction: 10,
+    }).start();
+  };
 
   const load = async () => {
     try {
@@ -88,14 +101,31 @@ export default function DashboardScreen({ navigation }) {
           </View>
 
           <View style={styles.headerActions}>
-            <TouchableOpacity onPress={() => dispatch(toggleTheme())} style={styles.iconBtn} accessibilityLabel="Theme">
-              <Ionicons name={isDark ? 'sunny-outline' : 'moon-outline'} size={20} color={colors.text} />
-            </TouchableOpacity>
-            <TouchableOpacity onPress={() => navigation.navigate('Notifications')} style={styles.iconBtn} accessibilityLabel="Notifications">
-              <Ionicons name="notifications-outline" size={20} color={colors.text} />
-            </TouchableOpacity>
-            <TouchableOpacity onPress={() => setLogoutVisible(true)} style={styles.iconBtn} accessibilityLabel="Logout">
-              <Ionicons name="log-out-outline" size={20} color={colors.text} />
+            <Animated.View
+              pointerEvents={actionsOpen ? 'auto' : 'none'}
+              style={[
+                styles.actionsReveal,
+                {
+                  opacity: actionsAnim,
+                  transform: [
+                    { translateX: actionsAnim.interpolate({ inputRange: [0, 1], outputRange: [18, 0] }) },
+                    { scale: actionsAnim.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1] }) },
+                  ],
+                },
+              ]}
+            >
+              <TouchableOpacity onPress={() => { dispatch(toggleTheme()); }} style={styles.iconBtn}>
+                <Ionicons name={isDark ? 'sunny-outline' : 'moon-outline'} size={20} color={colors.text} />
+              </TouchableOpacity>
+              <TouchableOpacity onPress={() => { toggleActions(); navigation.navigate('Notifications'); }} style={styles.iconBtn}>
+                <Ionicons name="notifications-outline" size={20} color={colors.text} />
+              </TouchableOpacity>
+              <TouchableOpacity onPress={() => { toggleActions(); setLogoutVisible(true); }} style={styles.iconBtn}>
+                <Ionicons name="log-out-outline" size={20} color={colors.text} />
+              </TouchableOpacity>
+            </Animated.View>
+            <TouchableOpacity onPress={toggleActions} style={[styles.iconBtn, styles.menuBtn, actionsOpen && styles.menuBtnActive]}>
+              <Ionicons name={actionsOpen ? 'close' : 'grid-outline'} size={20} color={actionsOpen ? colors.white : colors.primary} />
             </TouchableOpacity>
           </View>
         </View>
@@ -293,6 +323,9 @@ const makeStyles = (colors) => StyleSheet.create({
   greetSmall:      { fontSize: SIZES.xs, color: colors.textMid, fontWeight: '600', marginTop: 3 },
   greeting:        { fontSize: SIZES.xl, fontWeight: '900', color: colors.text },
   headerActions:   { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 0 },
+  actionsReveal:   { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  menuBtn:         { backgroundColor: colors.primarySoft, borderColor: `${colors.primary}33` },
+  menuBtnActive:   { backgroundColor: colors.primary, borderColor: colors.primary },
   iconBtn:         { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
 
   // Wallet card
