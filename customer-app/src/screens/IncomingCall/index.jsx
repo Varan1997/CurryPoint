@@ -4,7 +4,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../utils/theme';
 import { LinearGradient } from 'expo-linear-gradient';
 import { io } from 'socket.io-client';
-import { RTCPeerConnection, RTCIceCandidate, RTCSessionDescription, mediaDevices } from 'react-native-webrtc';
 import { getItem } from '../../utils/storage';
 import { callAPI } from '../../services/api';
 import { SIZES, RADIUS } from '../../constants/theme';
@@ -17,6 +16,20 @@ const ICE_SERVERS = {
     { urls: 'stun:stun.l.google.com:19302' },
     { urls: 'stun:stun1.l.google.com:19302' },
   ],
+};
+
+// react-native-webrtc is a native module. It is unavailable in Expo Go and works
+// only in a native build (EAS APK / custom dev build). Load it lazily so the app
+// never crashes on startup when running in Expo Go.
+let webrtcModule = null;
+const getWebRTC = () => {
+  if (webrtcModule) return webrtcModule;
+  try {
+    webrtcModule = require('react-native-webrtc');
+    return webrtcModule;
+  } catch (err) {
+    throw new Error('In-app voice calls need the installed APK (Expo Go does not support WebRTC native module).');
+  }
 };
 
 export default function IncomingCallScreen({ navigation, route }) {
@@ -52,6 +65,7 @@ export default function IncomingCallScreen({ navigation, route }) {
 
   const getLocalAudioStream = async () => {
     if (localStreamRef.current) return localStreamRef.current;
+    const { mediaDevices } = getWebRTC();
     const stream = await mediaDevices.getUserMedia({ audio: true, video: false });
     localStreamRef.current = stream;
     return stream;
@@ -59,6 +73,7 @@ export default function IncomingCallScreen({ navigation, route }) {
 
   const createPeerConnection = () => {
     if (pcRef.current) return pcRef.current;
+    const { RTCPeerConnection } = getWebRTC();
     const pc = new RTCPeerConnection(ICE_SERVERS);
     pc.onicecandidate = (event) => {
       if (event.candidate && socketRef.current && callSessionId) {
@@ -84,6 +99,7 @@ export default function IncomingCallScreen({ navigation, route }) {
       const stream = await getLocalAudioStream();
       const pc = createPeerConnection();
       stream.getTracks().forEach((track) => pc.addTrack(track, stream));
+      const { RTCSessionDescription } = getWebRTC();
       await pc.setRemoteDescription(new RTCSessionDescription(offer));
       const answer = await pc.createAnswer();
       await pc.setLocalDescription(answer);
@@ -117,7 +133,10 @@ export default function IncomingCallScreen({ navigation, route }) {
 
       socket.on('call:ice-candidate', async ({ candidate }) => {
         if (!pcRef.current || !candidate) return;
-        try { await pcRef.current.addIceCandidate(new RTCIceCandidate(candidate)); } catch {}
+        try {
+          const { RTCIceCandidate } = getWebRTC();
+          await pcRef.current.addIceCandidate(new RTCIceCandidate(candidate));
+        } catch {}
       });
 
       socket.on('call:ended', () => {
