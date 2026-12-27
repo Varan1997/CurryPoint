@@ -181,15 +181,16 @@ export default function DashboardScreen({ navigation }) {
           </View>
         </View>
 
-        {/* Wallet hero card ── */}
-        <LinearGradient
-          colors={[colors.heroFrom, colors.heroTo]}
-          start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
-          style={styles.walletCard}
-        >
+        {/* Wallet card — same data, clean white look */}
+        <View style={styles.walletCard}>
           <View style={styles.walletTop}>
-            <View>
-              <Text style={styles.walletLabel}>Wallet Balance</Text>
+            <View style={{ flex: 1 }}>
+              <View style={styles.walletLabelRow}>
+                <View style={styles.walletIconChip}>
+                  <Ionicons name="wallet-outline" size={15} color={colors.primary} />
+                </View>
+                <Text style={styles.walletLabel}>Wallet Balance</Text>
+              </View>
               <Text style={styles.walletAmount}>₹{balance}</Text>
               <Text style={styles.walletNote}>Credited by 7 AM every morning</Text>
             </View>
@@ -197,8 +198,8 @@ export default function DashboardScreen({ navigation }) {
               style={styles.walletIconBtn}
               onPress={() => navigation.navigate('Wallet')}
             >
-              <Ionicons name="wallet" size={26} color={colors.white} />
               <Text style={styles.walletIconLbl}>View</Text>
+              <Ionicons name="chevron-forward" size={14} color={colors.white} />
             </TouchableOpacity>
           </View>
 
@@ -220,7 +221,7 @@ export default function DashboardScreen({ navigation }) {
               <Text style={styles.walletStatLbl}>Deliveries</Text>
             </View>
           </View>
-        </LinearGradient>
+        </View>
 
         {/* ── Stats grid ── */}
         <View style={styles.statsGrid}>
@@ -427,19 +428,21 @@ const makeStyles = (colors) => StyleSheet.create({
   dutyStatusText:  { fontSize: 10, fontWeight: '800' },
 
   // Wallet card
-  walletCard:      { borderRadius: 24, padding: 20, marginBottom: 20, ...SHADOWS.lg },
-  walletTop:       { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
-  walletLabel:     { fontSize: SIZES.sm, color: 'rgba(255,255,255,0.7)', fontWeight: '600', marginBottom: 4 },
-  walletAmount:    { fontSize: 42, fontWeight: '900', color: colors.white, letterSpacing: -1 },
-  walletNote:      { fontSize: 10, color: 'rgba(255,255,255,0.55)', marginTop: 4, fontWeight: '500' },
-  walletIconBtn:   { alignItems: 'center', gap: 4, backgroundColor: 'rgba(255,255,255,0.15)', borderRadius: 14, padding: 12 },
-  walletIconLbl:   { fontSize: 10, color: 'rgba(255,255,255,0.8)', fontWeight: '700' },
-  walletDivider:   { height: 1, backgroundColor: 'rgba(255,255,255,0.15)', marginVertical: 16 },
+  walletCard:      { backgroundColor: colors.surface, borderRadius: 22, padding: 18, marginBottom: 20, borderWidth: 1, borderColor: colors.border, borderLeftWidth: 4, borderLeftColor: colors.primary, ...SHADOWS.sm },
+  walletTop:       { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 },
+  walletLabelRow:  { flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 4 },
+  walletIconChip:  { width: 24, height: 24, borderRadius: 8, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+  walletLabel:     { fontSize: SIZES.sm, color: colors.textMid, fontWeight: '700' },
+  walletAmount:    { fontSize: 40, fontWeight: '900', color: colors.primary, letterSpacing: -1 },
+  walletNote:      { fontSize: 11, color: colors.textLight, marginTop: 4, fontWeight: '500' },
+  walletIconBtn:   { flexDirection: 'row', alignItems: 'center', gap: 2, backgroundColor: colors.primary, borderRadius: RADIUS.full, paddingHorizontal: 12, paddingVertical: 9, marginTop: 4 },
+  walletIconLbl:   { fontSize: SIZES.xs, color: colors.white, fontWeight: '800' },
+  walletDivider:   { height: 1, backgroundColor: colors.border, marginVertical: 14 },
   walletStats:     { flexDirection: 'row', alignItems: 'center' },
   walletStat:      { flex: 1, alignItems: 'center' },
-  walletStatVal:   { fontSize: SIZES.lg, fontWeight: '900', color: colors.white },
-  walletStatLbl:   { fontSize: 10, color: 'rgba(255,255,255,0.65)', marginTop: 3, fontWeight: '600' },
-  walletStatDivider: { width: 1, height: 26, backgroundColor: 'rgba(255,255,255,0.15)' },
+  walletStatVal:   { fontSize: SIZES.lg, fontWeight: '900', color: colors.text },
+  walletStatLbl:   { fontSize: 10, color: colors.textMid, marginTop: 3, fontWeight: '600' },
+  walletStatDivider: { width: 1, height: 26, backgroundColor: colors.border },
 
   // Stats grid
   statsGrid:       { flexDirection: 'row', gap: 10, marginBottom: 24 },
