@@ -5,6 +5,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSelector, useDispatch } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { logoutPartner } from '../../store/slices/authSlice';
 import { toggleTheme } from '../../store/slices/themeSlice';
 import { groupAPI, partnerAPI } from '../../services/api';
@@ -74,7 +75,7 @@ export default function DashboardScreen({ navigation }) {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
         showsVerticalScrollIndicator={false}
       >
-        {/* Header — same content, icons moved into the brand row */}
+        {/* Header */}
         <View style={styles.headerBlock}>
           <View style={styles.topRow}>
             <View style={styles.brandRow}>
@@ -86,23 +87,27 @@ export default function DashboardScreen({ navigation }) {
                 <Text style={styles.greetSmall} numberOfLines={1}>{timeGreeting()}, {partner?.name?.split(' ')[0] || 'Partner'}</Text>
               </View>
             </View>
+          </View>
 
-            <View style={styles.headerActions}>
-              <TouchableOpacity onPress={() => navigation.navigate('Notifications')} style={styles.iconBtn} accessibilityLabel="Notifications">
-                <Ionicons name="notifications-outline" size={20} color={colors.primaryDark} />
-              </TouchableOpacity>
-              <TouchableOpacity onPress={() => dispatch(toggleTheme())} style={styles.iconBtn} accessibilityLabel="Theme">
-                <Ionicons name={isDark ? 'sunny-outline' : 'moon-outline'} size={20} color={colors.primaryDark} />
-              </TouchableOpacity>
-              <TouchableOpacity onPress={() => setLogoutVisible(true)} style={styles.iconBtn} accessibilityLabel="Logout">
-                <Ionicons name="log-out-outline" size={20} color={colors.error} />
-              </TouchableOpacity>
-            </View>
+          <View style={styles.headerActions}>
+            <TouchableOpacity onPress={() => navigation.navigate('Notifications')} style={styles.iconBtn} accessibilityLabel="Notifications">
+              <Ionicons name="notifications-outline" size={22} color={colors.primaryDark} />
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => dispatch(toggleTheme())} style={styles.iconBtn} accessibilityLabel="Theme">
+              <Ionicons name={isDark ? 'sunny-outline' : 'moon-outline'} size={22} color={colors.primaryDark} />
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => setLogoutVisible(true)} style={styles.iconBtn} accessibilityLabel="Logout">
+              <Ionicons name="log-out-outline" size={22} color={colors.error} />
+            </TouchableOpacity>
           </View>
         </View>
 
-        {/* Wallet card ── same content, clean white layout */}
-        <View style={styles.walletCard}>
+        {/* Wallet hero card ── */}
+        <LinearGradient
+          colors={[colors.heroFrom, colors.heroTo]}
+          start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+          style={styles.walletCard}
+        >
           <View style={styles.walletTop}>
             <View>
               <Text style={styles.walletLabel}>Wallet Balance</Text>
@@ -113,7 +118,7 @@ export default function DashboardScreen({ navigation }) {
               style={styles.walletIconBtn}
               onPress={() => navigation.navigate('Wallet')}
             >
-              <Ionicons name="wallet" size={24} color={colors.white} />
+              <Ionicons name="wallet" size={26} color={colors.white} />
               <Text style={styles.walletIconLbl}>View</Text>
             </TouchableOpacity>
           </View>
@@ -136,26 +141,26 @@ export default function DashboardScreen({ navigation }) {
               <Text style={styles.walletStatLbl}>Deliveries</Text>
             </View>
           </View>
-        </View>
+        </LinearGradient>
 
-        {/* ── Stats grid ── same 4 stats, clean white cards */}
+        {/* ── Stats grid ── */}
         <View style={styles.statsGrid}>
-          <View style={styles.statBox}>
+          <View style={[styles.statBox, { backgroundColor: colors.primarySoft }]}>
             <Ionicons name="bicycle" size={22} color={colors.primary} />
             <Text style={[styles.statVal, { color: colors.primary }]}>{totalDeliveries}</Text>
             <Text style={styles.statLbl}>Total{'\n'}Deliveries</Text>
           </View>
-          <View style={styles.statBox}>
+          <View style={[styles.statBox, { backgroundColor: `${colors.success}18` }]}>
             <Ionicons name="trending-up" size={22} color={colors.success} />
             <Text style={[styles.statVal, { color: colors.success }]}>₹{earnedToday}</Text>
             <Text style={styles.statLbl}>Earned{'\n'}Today</Text>
           </View>
-          <View style={styles.statBox}>
+          <View style={[styles.statBox, { backgroundColor: `${colors.warning}18` }]}>
             <Ionicons name="layers" size={22} color={colors.warning} />
             <Text style={[styles.statVal, { color: colors.warning }]}>{availableGroups.length}</Text>
             <Text style={styles.statLbl}>Available{'\n'}Groups</Text>
           </View>
-          <View style={styles.statBox}>
+          <View style={[styles.statBox, { backgroundColor: `${colors.secondary}18` }]}>
             <Ionicons name="star" size={22} color={colors.secondary} />
             <Text style={[styles.statVal, { color: colors.secondary }]}>₹7</Text>
             <Text style={styles.statLbl}>Per{'\n'}Delivery</Text>
@@ -179,9 +184,9 @@ export default function DashboardScreen({ navigation }) {
             onPress={() => navigation.navigate('GroupDetails', { groupId: activeGroup._id })}
             activeOpacity={0.88}
           >
-            <View style={styles.activeIconWrap}>
+            <LinearGradient colors={[colors.primary, colors.primaryDark]} style={styles.activeIconWrap}>
               <Ionicons name="navigate" size={24} color={colors.white} />
-            </View>
+            </LinearGradient>
             <View style={{ flex: 1 }}>
               <Text style={styles.activeName}>Group #{activeGroup._id.slice(-6).toUpperCase()}</Text>
               <Text style={styles.activeSub}>{activeGroup.orderCount} orders · {String(activeGroup.status || '').replace(/_/g, ' ')}</Text>
@@ -277,40 +282,40 @@ export default function DashboardScreen({ navigation }) {
 }
 
 const makeStyles = (colors) => StyleSheet.create({
-  container:       { flex: 1, backgroundColor: colors.surface },
-  content:         { paddingHorizontal: 18 },
+  container:       { flex: 1, backgroundColor: colors.background },
+  content:         { paddingHorizontal: 20 },
 
   // Header
   headerBlock:     { marginBottom: 18 },
-  topRow:          { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
-  brandRow:        { flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1, minWidth: 0 },
+  topRow:          { flexDirection: 'row', alignItems: 'center' },
+  brandRow:        { flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1, minWidth: 0 },
   brandTextWrap:   { flex: 1, minWidth: 0 },
-  logoWrap:        { width: 48, height: 48, borderRadius: 13, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', padding: 5, borderWidth: 1, borderColor: '#F3DADA' },
+  logoWrap:        { width: 56, height: 56, borderRadius: 14, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', padding: 6, borderWidth: 1, borderColor: '#F3DADA' },
   logo:            { width: '100%', height: '100%' },
-  appTitle:        { fontSize: 20, fontWeight: '900', color: colors.text, letterSpacing: -0.2 },
+  appTitle:        { fontSize: 22, fontWeight: '900', color: colors.text, letterSpacing: -0.2 },
   greetSmall:      { fontSize: SIZES.xs, color: colors.textMid, fontWeight: '600', marginTop: 3 },
   greeting:        { fontSize: SIZES.xl, fontWeight: '900', color: colors.text },
-  headerActions:   { flexDirection: 'row', gap: 6, flexShrink: 0 },
-  iconBtn:         { width: 38, height: 38, borderRadius: 12, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#F3DADA' },
+  headerActions:   { flexDirection: 'row', gap: 10, marginTop: 12, alignSelf: 'flex-start' },
+  iconBtn:         { width: 44, height: 44, borderRadius: 14, backgroundColor: '#FFF5F5', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#FECACA' },
 
   // Wallet card
-  walletCard:      { backgroundColor: colors.surface, borderRadius: 22, padding: 18, marginBottom: 18, borderWidth: 1, borderColor: '#F0E4E4', borderLeftWidth: 4, borderLeftColor: colors.primary, ...SHADOWS.sm },
+  walletCard:      { borderRadius: 24, padding: 20, marginBottom: 20, ...SHADOWS.lg },
   walletTop:       { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
-  walletLabel:     { fontSize: SIZES.sm, color: colors.textMid, fontWeight: '700', marginBottom: 4, textTransform: 'uppercase', letterSpacing: 0.5 },
-  walletAmount:    { fontSize: 40, fontWeight: '900', color: colors.primary, letterSpacing: -1 },
-  walletNote:      { fontSize: 10, color: colors.textLight, marginTop: 4, fontWeight: '500' },
-  walletIconBtn:   { alignItems: 'center', gap: 4, backgroundColor: colors.primary, borderRadius: 14, padding: 12 },
-  walletIconLbl:   { fontSize: 10, color: colors.white, fontWeight: '700' },
-  walletDivider:   { height: 1, backgroundColor: '#F3EAEA', marginVertical: 14 },
+  walletLabel:     { fontSize: SIZES.sm, color: 'rgba(255,255,255,0.7)', fontWeight: '600', marginBottom: 4 },
+  walletAmount:    { fontSize: 42, fontWeight: '900', color: colors.white, letterSpacing: -1 },
+  walletNote:      { fontSize: 10, color: 'rgba(255,255,255,0.55)', marginTop: 4, fontWeight: '500' },
+  walletIconBtn:   { alignItems: 'center', gap: 4, backgroundColor: 'rgba(255,255,255,0.15)', borderRadius: 14, padding: 12 },
+  walletIconLbl:   { fontSize: 10, color: 'rgba(255,255,255,0.8)', fontWeight: '700' },
+  walletDivider:   { height: 1, backgroundColor: 'rgba(255,255,255,0.15)', marginVertical: 16 },
   walletStats:     { flexDirection: 'row', alignItems: 'center' },
   walletStat:      { flex: 1, alignItems: 'center' },
-  walletStatVal:   { fontSize: SIZES.lg, fontWeight: '900', color: colors.text },
-  walletStatLbl:   { fontSize: 10, color: colors.textLight, marginTop: 3, fontWeight: '600' },
-  walletStatDivider: { width: 1, height: 26, backgroundColor: '#F3EAEA' },
+  walletStatVal:   { fontSize: SIZES.lg, fontWeight: '900', color: colors.white },
+  walletStatLbl:   { fontSize: 10, color: 'rgba(255,255,255,0.65)', marginTop: 3, fontWeight: '600' },
+  walletStatDivider: { width: 1, height: 26, backgroundColor: 'rgba(255,255,255,0.15)' },
 
   // Stats grid
-  statsGrid:       { flexDirection: 'row', gap: 8, marginBottom: 24 },
-  statBox:         { flex: 1, backgroundColor: colors.surface, borderRadius: 16, padding: 12, alignItems: 'center', gap: 5, borderWidth: 1, borderColor: '#F0E4E4', ...SHADOWS.sm },
+  statsGrid:       { flexDirection: 'row', gap: 10, marginBottom: 24 },
+  statBox:         { flex: 1, borderRadius: 16, padding: 14, alignItems: 'center', gap: 6 },
   statVal:         { fontSize: SIZES.lg, fontWeight: '900' },
   statLbl:         { fontSize: 10, color: colors.textMid, fontWeight: '600', textAlign: 'center', lineHeight: 14 },
 
@@ -322,8 +327,8 @@ const makeStyles = (colors) => StyleSheet.create({
   livePillText:    { color: colors.primary, fontSize: 10, fontWeight: '900', letterSpacing: 0.5 },
 
   // Active delivery card
-  activeCard:      { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 20, padding: 16, borderWidth: 1.5, borderColor: colors.primary, ...SHADOWS.sm, marginBottom: 4 },
-  activeIconWrap:  { width: 46, height: 46, borderRadius: 15, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  activeCard:      { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.surface, borderRadius: 20, padding: 16, borderWidth: 1.5, borderColor: colors.primary, ...SHADOWS.md, marginBottom: 4 },
+  activeIconWrap:  { width: 50, height: 50, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   activeName:      { fontSize: SIZES.base, fontWeight: '800', color: colors.text, marginBottom: 2 },
   activeSub:       { fontSize: SIZES.xs, color: colors.textMid, marginBottom: 2 },
   activeTip:       { fontSize: 10, color: colors.primary, fontWeight: '600' },
@@ -331,21 +336,23 @@ const makeStyles = (colors) => StyleSheet.create({
   continueBtnText: { color: colors.white, fontWeight: '800', fontSize: SIZES.xs },
 
   // Claim card
-  claimCard:       { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 20, padding: 16, borderWidth: 1, borderColor: '#F0E4E4', ...SHADOWS.sm },
-  claimIconWrap:   { width: 46, height: 46, borderRadius: 15, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+  claimCard:       { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.surface, borderRadius: 20, padding: 16, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
+  claimIconWrap:   { width: 50, height: 50, borderRadius: 16, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
   claimTitle:      { fontSize: SIZES.base, fontWeight: '800', color: colors.text, marginBottom: 3 },
   claimSub:        { fontSize: SIZES.xs, color: colors.textMid, lineHeight: 18 },
+
+  // Quick actions - removed
 
   // Available groups
   countPill:       { minWidth: 28, paddingHorizontal: 10, height: 28, borderRadius: 14, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
   countPillText:   { color: colors.primary, fontWeight: '900', fontSize: SIZES.xs },
-  groupCard:       { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 18, padding: 14, borderWidth: 1, borderColor: '#F0E4E4', ...SHADOWS.sm, marginBottom: 10 },
-  groupIconWrap:   { width: 42, height: 42, borderRadius: 13, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+  groupCard:       { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 18, padding: 16, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm, marginBottom: 10 },
+  groupIconWrap:   { width: 44, height: 44, borderRadius: 14, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
   groupName:       { fontSize: SIZES.base, fontWeight: '800', color: colors.text, marginBottom: 3 },
   groupSub:        { fontSize: SIZES.xs, color: colors.textMid },
   claimBadge:      { backgroundColor: colors.primary, paddingHorizontal: 14, paddingVertical: 8, borderRadius: RADIUS.full },
   claimBadgeText:  { color: colors.white, fontWeight: '800', fontSize: SIZES.xs },
-  emptyCard:       { backgroundColor: colors.surface, borderRadius: 18, padding: 28, alignItems: 'center', gap: 10, borderWidth: 1, borderColor: '#F0E4E4', marginBottom: 16 },
+  emptyCard:       { backgroundColor: colors.surface, borderRadius: 18, padding: 28, alignItems: 'center', gap: 10, borderWidth: 1, borderColor: colors.border, marginBottom: 16 },
   emptyTitle:      { fontSize: SIZES.base, fontWeight: '800', color: colors.text },
   emptySub:        { fontSize: SIZES.sm, color: colors.textLight, textAlign: 'center', lineHeight: 20 },
 
