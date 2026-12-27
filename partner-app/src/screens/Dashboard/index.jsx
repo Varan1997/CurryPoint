@@ -75,29 +75,27 @@ export default function DashboardScreen({ navigation }) {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
         showsVerticalScrollIndicator={false}
       >
-        {/* Header */}
-        <View style={styles.headerBlock}>
-          <View style={styles.topRow}>
-            <View style={styles.brandRow}>
-              <View style={styles.logoWrap}>
-                <Image source={logo} style={styles.logo} resizeMode="contain" />
-              </View>
-              <View style={styles.brandTextWrap}>
-                <Text style={styles.appTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>Curry4U Delivery</Text>
-                <Text style={styles.greetSmall} numberOfLines={1}>{timeGreeting()}, {partner?.name?.split(' ')[0] || 'Partner'}</Text>
-              </View>
+        {/* Header — icon buttons placed like the customer app */}
+        <View style={styles.greetRow}>
+          <View style={styles.brandRow}>
+            <View style={styles.logoWrap}>
+              <Image source={logo} style={styles.logo} resizeMode="contain" />
+            </View>
+            <View style={styles.brandTextWrap}>
+              <Text style={styles.appTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>Curry4U Delivery</Text>
+              <Text style={styles.greetSmall} numberOfLines={1}>{timeGreeting()}, {partner?.name?.split(' ')[0] || 'Partner'}</Text>
             </View>
           </View>
 
           <View style={styles.headerActions}>
-            <TouchableOpacity onPress={() => navigation.navigate('Notifications')} style={styles.iconBtn} accessibilityLabel="Notifications">
-              <Ionicons name="notifications-outline" size={22} color={colors.primaryDark} />
-            </TouchableOpacity>
             <TouchableOpacity onPress={() => dispatch(toggleTheme())} style={styles.iconBtn} accessibilityLabel="Theme">
-              <Ionicons name={isDark ? 'sunny-outline' : 'moon-outline'} size={22} color={colors.primaryDark} />
+              <Ionicons name={isDark ? 'sunny-outline' : 'moon-outline'} size={20} color={colors.text} />
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => navigation.navigate('Notifications')} style={styles.iconBtn} accessibilityLabel="Notifications">
+              <Ionicons name="notifications-outline" size={20} color={colors.text} />
             </TouchableOpacity>
             <TouchableOpacity onPress={() => setLogoutVisible(true)} style={styles.iconBtn} accessibilityLabel="Logout">
-              <Ionicons name="log-out-outline" size={22} color={colors.error} />
+              <Ionicons name="log-out-outline" size={20} color={colors.text} />
             </TouchableOpacity>
           </View>
         </View>
@@ -285,18 +283,17 @@ const makeStyles = (colors) => StyleSheet.create({
   container:       { flex: 1, backgroundColor: colors.background },
   content:         { paddingHorizontal: 20 },
 
-  // Header
-  headerBlock:     { marginBottom: 18 },
-  topRow:          { flexDirection: 'row', alignItems: 'center' },
-  brandRow:        { flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1, minWidth: 0 },
+  // Header — matches customer app icon buttons
+  greetRow:        { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 22 },
+  brandRow:        { flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1, minWidth: 0 },
   brandTextWrap:   { flex: 1, minWidth: 0 },
-  logoWrap:        { width: 56, height: 56, borderRadius: 14, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', padding: 6, borderWidth: 1, borderColor: '#F3DADA' },
+  logoWrap:        { width: 48, height: 48, borderRadius: 14, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', padding: 5, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
   logo:            { width: '100%', height: '100%' },
-  appTitle:        { fontSize: 22, fontWeight: '900', color: colors.text, letterSpacing: -0.2 },
+  appTitle:        { fontSize: 20, fontWeight: '900', color: colors.text, letterSpacing: -0.2 },
   greetSmall:      { fontSize: SIZES.xs, color: colors.textMid, fontWeight: '600', marginTop: 3 },
   greeting:        { fontSize: SIZES.xl, fontWeight: '900', color: colors.text },
-  headerActions:   { flexDirection: 'row', gap: 10, marginTop: 12, alignSelf: 'flex-start' },
-  iconBtn:         { width: 44, height: 44, borderRadius: 14, backgroundColor: '#FFF5F5', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#FECACA' },
+  headerActions:   { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 0 },
+  iconBtn:         { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
 
   // Wallet card
   walletCard:      { borderRadius: 24, padding: 20, marginBottom: 20, ...SHADOWS.lg },
