@@ -20,7 +20,7 @@ export default function HomeScreen({ navigation }) {
   const dispatch = useDispatch();
   const { customer } = useSelector((s) => s.auth);
   const { orders } = useSelector((s) => s.order);
-  const logo = require('../../../assets/images/curry4u_logo.png');
+  const logo = require('../../../assets/images/curry4u_logo_no_yellow.png');
   const curryThumb = require('../../../assets/images/curry3.jpg');
   const slides = useMemo(() => ([
     {

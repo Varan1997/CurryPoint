@@ -9,7 +9,7 @@ import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
 import Button from '../../components/common/Button';
 
-const logo = require('../../../assets/images/curry4u_logo.png');
+const logo = require('../../../assets/images/curry4u_logo_no_yellow.png');
 const curryPic = require('../../../assets/images/curry1.jpg');
 
 export default function RegisterScreen({ navigation }) {

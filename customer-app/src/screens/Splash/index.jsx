@@ -8,7 +8,7 @@ import { useTheme } from '../../utils/theme';
 
 const { width } = Dimensions.get('window');
 const nativeDriver = Platform.OS !== 'web';
-const logo = require('../../../assets/images/curry4u_logo.png');
+const logo = require('../../../assets/images/curry4u_logo_no_yellow.png');
 
 export default function SplashScreen({ navigation }) {
   const { colors } = useTheme();
