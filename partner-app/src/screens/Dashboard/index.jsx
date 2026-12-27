@@ -13,7 +13,7 @@ import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
 import ConfirmModal from '../../components/common/ConfirmModal';
 
-const logo = require('../../../assets/images/curry4u_scooter_white_square.png');
+const logo = require('../../../assets/images/curry4u_scooter_transparent.png');
 
 const timeGreeting = () => {
   const h = new Date().getHours();
