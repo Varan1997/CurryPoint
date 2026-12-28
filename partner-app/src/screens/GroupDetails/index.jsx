@@ -1,5 +1,5 @@
 ﻿import React, { useEffect, useState } from 'react';
-import { View, Text, FlatList, StyleSheet, TouchableOpacity, ScrollView, Alert, ActivityIndicator } from 'react-native';
+import { View, Text, FlatList, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { groupAPI } from '../../services/api';
 import { SIZES, RADIUS } from '../../constants/theme';
@@ -24,7 +24,7 @@ export default function GroupDetailsScreen({ route, navigation }) {
       const response = await groupAPI.get(groupId);
       setGroup(response.data.data);
     } catch (err) {
-      Alert.alert('Error', err.response?.data?.message || 'Failed to load group details');
+      console.warn('Load group details failed:', err?.message || err);
       navigation.goBack();
     }
     setLoading(false);

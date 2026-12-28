@@ -28,6 +28,7 @@ export default function AddressDetailsScreen({ navigation, route }) {
   const [landmark, setLandmark] = useState('');
   const [pinCode, setPinCode] = useState('');
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
 
   const busy = loading || saving;
 
@@ -93,7 +94,8 @@ export default function AddressDetailsScreen({ navigation, route }) {
           { text: 'OK', onPress: () => (returnTo ? navigation.navigate(returnTo) : navigation.goBack()) },
         ]);
       } catch (e) {
-        Alert.alert('Could not save address', e?.response?.data?.message || e?.message || 'Please try again.');
+        console.warn('Save address failed:', e?.message || e);
+        setSaveError('Could not save address. Please try again.');
       } finally {
         setSaving(false);
       }
@@ -191,10 +193,10 @@ export default function AddressDetailsScreen({ navigation, route }) {
             <Field label="Landmark (optional)" value={landmark} onChangeText={setLandmark} placeholder="Near temple, school, etc." colors={colors} />
             <Field label="Pincode (optional)" value={pinCode} onChangeText={(v) => setPinCode(v.replace(/\D/g, '').slice(0, 6))} placeholder="6-digit pincode" colors={colors} keyboardType="number-pad" />
 
-            {error ? (
+            {(error || saveError) ? (
               <View style={styles.errorBox}>
                 <Ionicons name="alert-circle" size={16} color={colors.error} />
-                <Text style={styles.errorText}>{error}</Text>
+                <Text style={styles.errorText}>{error || saveError}</Text>
               </View>
             ) : null}
 

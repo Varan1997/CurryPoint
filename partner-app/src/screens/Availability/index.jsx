@@ -24,7 +24,7 @@ export default function AvailabilityScreen({ navigation, route }) {
         [{ text: 'OK', onPress: () => navigation.goBack() }]
       );
     } catch (err) {
-      Alert.alert('Error', err.response?.data?.message || 'Failed');
+      console.warn('Availability response failed:', err?.message || err);
     }
     setResponding(false);
   };

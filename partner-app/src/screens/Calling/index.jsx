@@ -1,5 +1,5 @@
 ﻿import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Vibration, Platform, Alert } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Vibration, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { io } from 'socket.io-client';
 import { getItem } from '../../utils/storage';
@@ -136,7 +136,6 @@ export default function CallingScreen({ navigation, route }) {
       });
     } catch (err) {
       console.error('WebRTC offer error', err);
-      Alert.alert('Call error', err?.message || 'Could not start audio call');
       endCall(false);
     }
   };
@@ -146,7 +145,7 @@ export default function CallingScreen({ navigation, route }) {
     const start = async () => {
       try {
         if (!callSessionId) {
-          Alert.alert('Call error', 'Missing call session');
+          console.warn('Missing call session');
           navigation.goBack();
           return;
         }

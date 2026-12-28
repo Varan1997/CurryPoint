@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, FlatList, StyleSheet, TouchableOpacity, RefreshControl, Alert } from 'react-native';
+import { View, Text, FlatList, StyleSheet, TouchableOpacity, RefreshControl } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Swipeable } from 'react-native-gesture-handler';
 import { Ionicons } from '@expo/vector-icons';
@@ -64,9 +64,9 @@ export default function NotificationsScreen({ navigation }) {
     setItems((cur) => cur.filter((n) => n._id !== id));
     try {
       await notificationAPI.remove(id);
-    } catch {
+    } catch (e) {
+      console.warn('Notification delete failed:', e?.message || e);
       setItems(prev);
-      Alert.alert('Error', 'Could not delete notification. Please try again.');
     }
   };
 

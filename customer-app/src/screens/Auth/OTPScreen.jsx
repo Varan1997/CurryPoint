@@ -1,5 +1,5 @@
 ﻿import React, { useState, useRef, useEffect } from 'react';
-import { View, Text, TextInput, StyleSheet, TouchableOpacity, KeyboardAvoidingView, Platform, Animated, ScrollView, Alert } from 'react-native';
+import { View, Text, TextInput, StyleSheet, TouchableOpacity, KeyboardAvoidingView, Platform, Animated, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -83,8 +83,8 @@ export default function OTPScreen({ navigation, route }) {
         return;
       }
 
-      // Actual OTP/auth error is already shown via Redux error.
-      if (!msg) Alert.alert('Login failed', 'Please try again.');
+      // Actual OTP/auth error is already shown inline via Redux error.
+      if (!msg) console.warn('OTP login failed');
     } finally {
       setSubmitting(false);
     }

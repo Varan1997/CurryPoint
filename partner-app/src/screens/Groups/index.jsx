@@ -38,7 +38,8 @@ export default function GroupsScreen({ navigation }) {
               navigation.navigate('Map', { group: claimedGroup });
               load();
             } catch (err) {
-              Alert.alert('Not Available', err.response?.data?.message || 'Already claimed by another partner.');
+              console.warn('Claim group failed:', err?.message || err);
+              load();
             }
             setClaiming(null);
           }

@@ -28,7 +28,7 @@ export default function ReturnRequestScreen({ navigation }) {
       // Pre-select undelivered orders
       const undelivered = (g.orderIds || []).filter((o) => o.status !== 'delivered');
       setSelectedOrders(undelivered.map((o) => o._id));
-    } catch { Alert.alert('Error', 'Could not load group'); }
+    } catch (err) { console.warn('Load group failed:', err?.message || err); }
     setLoading(false);
   };
 
@@ -43,7 +43,7 @@ export default function ReturnRequestScreen({ navigation }) {
     try {
       await deliveryAPI.submitReturn({ orderIds: selectedOrders, reason });
       Alert.alert('Return Request Submitted', 'Please bring the packages to the Food Point.', [{ text: 'OK', onPress: () => navigation.goBack() }]);
-    } catch (err) { Alert.alert('Error', err.response?.data?.message || 'Failed'); }
+    } catch (err) { console.warn('Return request failed:', err?.message || err); }
     setSubmitting(false);
   };
 

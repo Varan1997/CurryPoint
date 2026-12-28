@@ -61,7 +61,7 @@ export default function ProfileScreen({ navigation }) {
       const res = await customerAPI.setDefaultAddress(id);
       await persist(res.data?.data);
     } catch (e) {
-      Alert.alert('Error', e?.response?.data?.message || 'Could not set default address');
+      console.warn('Set default address failed:', e?.message || e);
     }
   };
 
@@ -71,7 +71,7 @@ export default function ProfileScreen({ navigation }) {
         const res = await customerAPI.deleteAddress(id);
         await persist(res.data?.data);
       } catch (e) {
-        Alert.alert('Error', e?.response?.data?.message || 'Could not delete address');
+        console.warn('Delete address failed:', e?.message || e);
       }
     };
     if (Platform.OS === 'web') { if (window.confirm('Delete this address?')) run(); return; }

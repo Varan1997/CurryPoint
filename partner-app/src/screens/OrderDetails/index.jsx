@@ -40,7 +40,7 @@ export default function OrderDetailsScreen({ navigation, route }) {
         customerName: currentOrder?.customerId?.name || 'Customer',
       });
     } catch (err) {
-      Alert.alert('Call failed', err?.response?.data?.message || err.message || 'Could not initiate call');
+      console.warn('Call initiation failed:', err?.message || err);
     } finally {
       setCalling(false);
     }
@@ -79,7 +79,7 @@ export default function OrderDetailsScreen({ navigation, route }) {
         },
       ]);
     } catch (err) {
-      Alert.alert('Could not mark delivered', err.response?.data?.message || err.message || 'Failed to mark delivered');
+      console.warn('Mark delivered failed:', err?.message || err);
     }
     setDelivering(false);
   };

@@ -107,7 +107,6 @@ export default function IncomingCallScreen({ navigation, route }) {
       setStatus('connected');
     } catch (err) {
       console.error('handleOffer error', err);
-      Alert.alert('Call error', err?.message || 'Could not connect audio');
       await handleHangup(false);
     }
   };

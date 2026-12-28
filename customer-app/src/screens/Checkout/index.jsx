@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSelector, useDispatch } from 'react-redux';
 import * as Location from 'expo-location';
@@ -25,6 +25,7 @@ export default function CheckoutScreen({ navigation }) {
   const [selectedAddressId, setSelectedAddressId] = useState(null);
   const [useCurrentLocation, setUseCurrentLocation] = useState(false);
   const [locLoading, setLocLoading] = useState(false);
+  const [inlineError, setInlineError] = useState('');
 
   useEffect(() => {
     if (useCurrentLocation) return;
@@ -39,18 +40,20 @@ export default function CheckoutScreen({ navigation }) {
     : (customer?.formattedAddress || [customer?.houseNumber, customer?.addressLine].filter(Boolean).join(', ') || 'Saved address');
 
   const handlePlaceOrder = async () => {
+    setInlineError('');
     let latitude, longitude;
 
     if (useCurrentLocation) {
       setLocLoading(true);
       try {
         const { status } = await Location.requestForegroundPermissionsAsync();
-        if (status !== 'granted') { Alert.alert('Permission Denied', 'Location permission needed.'); setLocLoading(false); return; }
+        if (status !== 'granted') { setInlineError('Location permission is needed to use your current location.'); setLocLoading(false); return; }
         const loc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
         latitude = loc.coords.latitude;
         longitude = loc.coords.longitude;
-      } catch {
-        Alert.alert('Error', 'Could not get current location.');
+      } catch (e) {
+        console.warn('Current location failed:', e?.message || e);
+        setInlineError('Could not get your location. Please try again.');
         setLocLoading(false);
         return;
       }
@@ -69,7 +72,8 @@ export default function CheckoutScreen({ navigation }) {
     if (result.meta.requestStatus === 'fulfilled') {
       navigation.navigate('Payment', { order: result.payload.order });
     } else {
-      Alert.alert('Error', result.payload || 'Could not place order');
+      console.warn('Place order failed:', result.payload);
+      setInlineError(typeof result.payload === 'string' && result.payload ? result.payload : 'Could not place order. Please try again.');
     }
   };
 
@@ -161,12 +165,15 @@ export default function CheckoutScreen({ navigation }) {
         </View>
       </ScrollView>
 
-      <View style={[styles.footer, { paddingBottom: insets.bottom + 16 }]}>
-        <View style={styles.footerMeta}>
-          <Text style={styles.footerTotalLabel}>Total</Text>
-          <Text style={styles.footerTotal}>₹{subtotal}</Text>
+      <View style={[styles.footerWrap, { paddingBottom: insets.bottom + 16 }]}>
+        {inlineError ? <Text style={styles.inlineError}>{inlineError}</Text> : null}
+        <View style={styles.footer}>
+          <View style={styles.footerMeta}>
+            <Text style={styles.footerTotalLabel}>Total</Text>
+            <Text style={styles.footerTotal}>₹{subtotal}</Text>
+          </View>
+          <Button title="Pay securely" onPress={handlePlaceOrder} loading={loading || locLoading} style={{ flex: 1 }} />
         </View>
-        <Button title="Pay securely" onPress={handlePlaceOrder} loading={loading || locLoading} style={{ flex: 1 }} />
       </View>
     </View>
   );
@@ -203,7 +210,9 @@ const makeStyles = (colors) => StyleSheet.create({
   billTotalValue: { fontSize: SIZES.lg, fontWeight: '800', color: colors.primary },
   noteRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 4 },
   note: { fontSize: SIZES.sm, color: colors.textLight },
-  footer: { paddingHorizontal: 20, paddingTop: 14, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border, flexDirection: 'row', alignItems: 'center', gap: 16 },
+  footerWrap: { backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border },
+  inlineError: { paddingHorizontal: 20, paddingTop: 10, fontSize: SIZES.xs, color: colors.error, textAlign: 'center' },
+  footer: { paddingHorizontal: 20, paddingTop: 14, flexDirection: 'row', alignItems: 'center', gap: 16 },
   footerMeta: { minWidth: 72 },
   footerTotalLabel: { fontSize: SIZES.xs, color: colors.textLight, fontWeight: '600', marginBottom: 2 },
   footerTotal: { fontSize: SIZES.xl, fontWeight: '800', color: colors.text },
