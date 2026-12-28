@@ -184,7 +184,7 @@ export default function DeliveryMapScreen({ navigation, route }) {
         style={styles.mapArea}
       >
         <View style={styles.bgContent}>
-          <Text style={styles.bgIcon}>??</Text>
+          <Text style={styles.bgIcon}>ðŸ›µ</Text>
           <Text style={styles.bgText}>Delivery in Progress</Text>
         </View>
       </LinearGradient>
@@ -193,7 +193,7 @@ export default function DeliveryMapScreen({ navigation, route }) {
         <View style={styles.topInfo}>
           <Text style={styles.topGroupId}>Group #{String(group._id || '').slice(-6).toUpperCase()}</Text>
           <Text style={styles.topCount}>
-            {allDone ? 'All delivered ?' : `Next: Stop ${deliveredOrders.length + 1} of ${sortedOrders.length} · ${pendingOrders.length} left`}
+            {allDone ? 'All delivered ?' : `Next: Stop ${deliveredOrders.length + 1} of ${sortedOrders.length} Â· ${pendingOrders.length} left`}
           </Text>
         </View>
       </View>
@@ -225,7 +225,7 @@ export default function DeliveryMapScreen({ navigation, route }) {
 
                 <View style={styles.listInfo}>
                   <Text style={styles.listCustomer} numberOfLines={1}>{item.customerId?.name || 'Customer'}</Text>
-                  <Text style={styles.listOrderId} numberOfLines={1}>#{String(item._id || '').slice(-6).toUpperCase()} · {item.deliveryLocation?.addressLabel || 'Delivery point'}</Text>
+                  <Text style={styles.listOrderId} numberOfLines={1}>#{String(item._id || '').slice(-6).toUpperCase()} Â· {item.deliveryLocation?.addressLabel || 'Delivery point'}</Text>
                   {distance !== null && !isDelivered && (
                     <Text style={styles.distanceValue}>{formatDistance(distance)} from you</Text>
                   )}

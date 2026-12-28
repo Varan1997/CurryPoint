@@ -148,8 +148,8 @@ export default function OrderTracking({ navigation, route }) {
             <View style={[styles.liveDot, { backgroundColor: partnerLocation ? colors.success : colors.warning }]} />
             <Text style={styles.liveText}>
               {partnerLocation
-                ? 'Live partner location connected  •  Pull down to refresh'
-                : 'Auto-updates every 15s  •  Pull down to refresh'}
+                ? 'Live partner location connected  Â·  Pull down to refresh'
+                : 'Auto-updates every 15s  Â·  Pull down to refresh'}
             </Text>
           </View>
         </View>

@@ -87,7 +87,6 @@ export default function OrderDetailsScreen({ navigation, route }) {
   const o = currentOrder || {};
   const isDelivered = o.status === 'delivered';
   const customerName = o.customerId?.name || 'Customer';
-  const phone = o.customerId?.phone || o.phone || '';
   const address = o.deliveryLocation?.addressLabel || 'Address not available';
   const coords = o.deliveryLocation?.coordinates;
   const items = o.items || [];
@@ -120,7 +119,7 @@ export default function OrderDetailsScreen({ navigation, route }) {
             <Text style={styles.cardTitle}>Customer</Text>
           </View>
           <Text style={styles.customerName}>{customerName}</Text>
-          {phone ? <Text style={styles.muted}>{phone}</Text> : null}
+          <Text style={styles.muted}>Call via in-app button to contact customer</Text>
         </View>
 
         <View style={styles.card}>

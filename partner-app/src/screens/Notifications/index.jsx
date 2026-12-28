@@ -9,18 +9,18 @@ import { notificationAPI } from '../../services/api';
 import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
 
 const TYPE_CONFIG = {
-  GROUP_AVAILABLE:          { emoji: '??', bg: 'primary' },
-  GROUP_CLAIMED:            { emoji: '?', bg: 'success' },
-  BOOKING_CLOSE:            { emoji: '?', bg: 'primary' },
-  AVAILABILITY_REQUEST:     { emoji: '??', bg: 'warning' },
-  RETURNED_GROUP_AVAILABLE: { emoji: '??', bg: 'info' },
-  RETURN_REQUEST_SUBMITTED: { emoji: '??', bg: 'warning' },
-  RETURN_CONFIRMED:         { emoji: '?', bg: 'success' },
-  ORDER_DELIVERED:          { emoji: '??', bg: 'success' },
-  WALLET_CREDITED:          { emoji: '??', bg: 'success' },
-  INCOMING_CALL:            { emoji: '??', bg: 'warning' },
-  ADMIN_BROADCAST:          { emoji: '??', bg: 'primary' },
-  DEFAULT:                  { emoji: '??', bg: 'textLight' },
+  GROUP_AVAILABLE:          { emoji: '🛵', bg: 'primary' },
+  GROUP_CLAIMED:            { emoji: '✅', bg: 'success' },
+  BOOKING_CLOSE:            { emoji: '🔔', bg: 'primary' },
+  AVAILABILITY_REQUEST:     { emoji: '📢', bg: 'warning' },
+  RETURNED_GROUP_AVAILABLE: { emoji: '↩️', bg: 'info' },
+  RETURN_REQUEST_SUBMITTED: { emoji: '📝', bg: 'warning' },
+  RETURN_CONFIRMED:         { emoji: '✅', bg: 'success' },
+  ORDER_DELIVERED:          { emoji: '🎉', bg: 'success' },
+  WALLET_CREDITED:          { emoji: '💰', bg: 'success' },
+  INCOMING_CALL:            { emoji: '📞', bg: 'warning' },
+  ADMIN_BROADCAST:          { emoji: '📢', bg: 'primary' },
+  DEFAULT:                  { emoji: '🔔', bg: 'textLight' },
 };
 
 export default function NotificationsScreen({ navigation }) {
@@ -131,7 +131,7 @@ export default function NotificationsScreen({ navigation }) {
         }}
         ListEmptyComponent={() => (
           <View style={styles.empty}>
-            <Text style={styles.emptyEmoji}>??</Text>
+            <Text style={styles.emptyEmoji}>🔕</Text>
             <Text style={styles.emptyText}>No notifications yet</Text>
             <Text style={styles.emptyHint}>Swipe left on a notification to delete it permanently</Text>
           </View>

@@ -135,7 +135,7 @@ export default function HomeScreen({ navigation }) {
         <View style={styles.greetRow}>
           <View style={{ flex: 1 }}>
             <Text style={styles.greeting}>{greeting}</Text>
-            <Text style={styles.name} numberOfLines={1}>{customer?.name?.split(' ')[0] || 'there'} ??</Text>
+            <Text style={styles.name} numberOfLines={1}>{customer?.name || 'there'} </Text>
             <Text style={styles.sub}>What would you like for dinner?</Text>
           </View>
           <View style={styles.headerActions}>

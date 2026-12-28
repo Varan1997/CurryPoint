@@ -10,18 +10,18 @@ import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
 import { format } from 'date-fns';
 
 const TYPE_CONFIG = {
-  ORDER_PLACED:          { emoji: '??', bg: 'primary' },
-  ORDER_CONFIRMED:       { emoji: '?', bg: 'success' },
-  ORDER_OUT_FOR_DELIVERY:{ emoji: '??', bg: 'info' },
-  ORDER_DELIVERED:       { emoji: '??', bg: 'success' },
-  ORDER_RETURNED:        { emoji: '??', bg: 'warning' },
-  PAYMENT_SUCCESS:       { emoji: '??', bg: 'info' },
-  PAYMENT_FAILED:        { emoji: '??', bg: 'error' },
-  INCOMING_CALL:         { emoji: '??', bg: 'warning' },
-  BOOKING_OPEN:          { emoji: '??', bg: 'primary' },
-  GROUP_AVAILABLE:       { emoji: '??', bg: 'primary' },
-  ADMIN_BROADCAST:       { emoji: '??', bg: 'primary' },
-  DEFAULT:               { emoji: '??', bg: 'textLight' },
+  ORDER_PLACED:          { emoji: '🍲', bg: 'primary' },
+  ORDER_CONFIRMED:       { emoji: '✅', bg: 'success' },
+  ORDER_OUT_FOR_DELIVERY:{ emoji: '🛵', bg: 'info' },
+  ORDER_DELIVERED:       { emoji: '🎉', bg: 'success' },
+  ORDER_RETURNED:        { emoji: '↩️', bg: 'warning' },
+  PAYMENT_SUCCESS:       { emoji: '💳', bg: 'info' },
+  PAYMENT_FAILED:        { emoji: '⚠️', bg: 'error' },
+  INCOMING_CALL:         { emoji: '📞', bg: 'warning' },
+  BOOKING_OPEN:          { emoji: '🔔', bg: 'primary' },
+  GROUP_AVAILABLE:       { emoji: '🛵', bg: 'primary' },
+  ADMIN_BROADCAST:       { emoji: '📢', bg: 'primary' },
+  DEFAULT:               { emoji: '🔔', bg: 'textLight' },
 };
 
 export default function NotificationsScreen({ navigation }) {
@@ -113,7 +113,7 @@ export default function NotificationsScreen({ navigation }) {
         }}
         ListEmptyComponent={() => (
           <View style={styles.empty}>
-            <Text style={styles.emptyEmoji}>??</Text>
+            <Text style={styles.emptyEmoji}>🔕</Text>
             <Text style={styles.emptyText}>No notifications yet</Text>
             <Text style={styles.emptyHint}>Swipe left on a notification to delete it permanently</Text>
           </View>

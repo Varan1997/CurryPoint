@@ -277,13 +277,13 @@ export default function DeliveryMap({ order, partnerLocation }) {
 
   const title = rider ? 'Live Delivery Tracking' : 'Delivery Route';
   const subtitle = rider
-    ? (rider.live ? 'Your delivery partner is on the way with your order' : 'Delivery partner assigned — waiting for live GPS')
+    ? (rider.live ? 'Your delivery partner is on the way with your order' : 'Delivery partner assigned Â· waiting for live GPS')
     : (pickup && delivery ? `${pickup.label} -> ${delivery.label}` : 'Tracking will appear when delivery starts');
 
   const liveText = rider?.live
-    ? `Live location updating${rider.updatedAt ? ` • ${new Date(rider.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : ''}`
+    ? `Live location updating${rider.updatedAt ? ` Â· ${new Date(rider.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : ''}`
     : (rider
-      ? 'Showing partner at pickup — live GPS updates when partner shares location'
+      ? 'Showing partner at pickup Â· live GPS updates when partner shares location'
       : (distanceMeters != null ? 'Live partner location appears after pickup' : 'Waiting for location data'));
 
   return (

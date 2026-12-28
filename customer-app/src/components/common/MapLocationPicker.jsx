@@ -36,7 +36,7 @@ const buildHTML = (lat, lng, bg = '#f0f0f0') => `
     var pinIcon = L.divIcon({
       className: '',
       html: '<div style="position:relative;width:44px;height:54px;">'
-        + '<div style="position:absolute;left:2px;top:0;width:40px;height:40px;border-radius:20px 20px 20px 6px;transform:rotate(-45deg);background:linear-gradient(135deg,#FB7185,#DC2626);border:3px solid #fff;box-shadow:0 8px 16px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;"><span style="transform:rotate(45deg);font-size:18px;line-height:1;">??</span></div>'
+        + '<div style="position:absolute;left:2px;top:0;width:40px;height:40px;border-radius:20px 20px 20px 6px;transform:rotate(-45deg);background:linear-gradient(135deg,#FB7185,#DC2626);border:3px solid #fff;box-shadow:0 8px 16px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;"><svg width="18" height="18" viewBox="0 0 24 24" style="transform:rotate(45deg);"><circle cx="12" cy="12" r="5" fill="#FFFFFF"/></svg></div>'
         + '</div>',
       iconSize:[44,54], iconAnchor:[10,44]
     });
