@@ -20,14 +20,18 @@ const buildHTML = (lat, lng, bg = '#f0f0f0') => `
   <style>
     body { margin: 0; padding: 0; overflow: hidden; background: ${bg}; }
     #map { width: 100%; height: 100vh; }
+    .leaflet-control-zoom { border: none !important; border-radius: 12px !important; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.18) !important; margin: 12px 12px !important; }
+    .leaflet-control-zoom a { width: 34px !important; height: 34px !important; line-height: 34px !important; color: #DC2626 !important; background: #FFFFFF !important; border-bottom-color: #F3E8E8 !important; font-size: 18px !important; }
+    .leaflet-control-zoom a:hover { background: #FEF2F2 !important; }
   </style>
 </head>
 <body>
   <div id="map"></div>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
-    var map = L.map('map', { zoomControl: true, attributionControl: false }).setView([${lat}, ${lng}], 16);
+    var map = L.map('map', { zoomControl: false, attributionControl: false }).setView([${lat}, ${lng}], 16);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
+    L.control.zoom({ position: 'topright' }).addTo(map);
 
     var pinIcon = L.divIcon({
       className: '',
@@ -277,7 +281,7 @@ export default function MapLocationPicker({ initialLat, initialLng, onLocationSe
 const makeStyles = (colors) => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   map: { flex: 1 },
-  searchWrap: { position: 'absolute', top: 12, left: 12, right: 70, zIndex: 20 },
+  searchWrap: { position: 'absolute', top: 12, left: 12, right: 62, zIndex: 20 },
   searchBar: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
     backgroundColor: colors.surface, borderRadius: RADIUS.full,
@@ -309,7 +313,7 @@ const makeStyles = (colors) => StyleSheet.create({
   },
   loadingText: { fontSize: SIZES.sm, fontWeight: '600', color: colors.textMid },
   locateBtn: {
-    position: 'absolute', top: 12, right: 12, width: 46, height: 46, borderRadius: 23,
+    position: 'absolute', top: 104, right: 12, width: 46, height: 46, borderRadius: 23,
     backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center',
     ...SHADOWS.md, borderWidth: 1, borderColor: colors.border, zIndex: 20,
   },
