@@ -1,4 +1,4 @@
-﻿import React, { useEffect } from 'react';
+import React, { useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Platform } from 'react-native';
@@ -20,6 +20,31 @@ Notifications.setNotificationHandler({
   }),
 });
 
+async function ensureNotificationSoundSetup() {
+  if (Platform.OS === 'web') return;
+  try {
+    const { status: existing } = await Notifications.getPermissionsAsync();
+    let status = existing;
+    if (status !== 'granted') {
+      const req = await Notifications.requestPermissionsAsync();
+      status = req.status;
+    }
+    if (status !== 'granted') return;
+
+    if (Platform.OS === 'android') {
+      await Notifications.setNotificationChannelAsync('default', {
+        name: 'Default',
+        importance: Notifications.AndroidImportance.MAX,
+        vibrationPattern: [0, 250, 250, 250],
+        lightColor: '#DC2626',
+        sound: 'default',
+        enableVibrate: true,
+        showBadge: true,
+      });
+    }
+  } catch {}
+}
+
 function SessionExpiryBridge() {
   const dispatch = useDispatch();
   useEffect(() => {
@@ -35,6 +60,7 @@ function ThemedStatusBar() {
 }
 
 export default function App() {
+  useEffect(() => { ensureNotificationSoundSetup(); }, []);
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>

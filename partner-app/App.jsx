@@ -21,6 +21,30 @@ Notifications.setNotificationHandler({
   }),
 });
 
+async function ensureNotificationSoundSetup() {
+  if (Platform.OS === 'web') return;
+  try {
+    const { status: existing } = await Notifications.getPermissionsAsync();
+    let status = existing;
+    if (status !== 'granted') {
+      const req = await Notifications.requestPermissionsAsync();
+      status = req.status;
+    }
+    if (status !== 'granted') return;
+    if (Platform.OS === 'android') {
+      await Notifications.setNotificationChannelAsync('default', {
+        name: 'Default',
+        importance: Notifications.AndroidImportance.MAX,
+        vibrationPattern: [0, 250, 250, 250],
+        lightColor: '#DC2626',
+        sound: 'default',
+        enableVibrate: true,
+        showBadge: true,
+      });
+    }
+  } catch {}
+}
+
 function PushTokenBridge() {
   const token = useSelector((s) => s.auth?.token);
 
@@ -76,6 +100,7 @@ function ThemedStatusBar() {
 }
 
 export default function App() {
+  useEffect(() => { ensureNotificationSoundSetup(); }, []);
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>

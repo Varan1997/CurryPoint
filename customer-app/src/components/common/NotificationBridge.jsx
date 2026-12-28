@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Platform } from 'react-native';
 import { useSelector } from 'react-redux';
 import * as Notifications from 'expo-notifications';
@@ -40,15 +40,15 @@ export default function NotificationBridge() {
       try {
         const res = await notificationAPI.list();
         const items = res.data?.data || [];
+        try { await Notifications.setBadgeCountAsync(items.filter((n) => !n.isRead).length); } catch {}
         let seen = [];
         try { seen = JSON.parse((await getItem(SEEN_KEY)) || '[]'); } catch { seen = []; }
         const seenIds = new Set(seen);
-
-        if (!initialized.current) {
-          // Seed silently so old notifications do not pop up on app start.
-          await setItem(SEEN_KEY, JSON.stringify(items.map((n) => n._id)));
-          initialized.current = true;
-          return;
+        // Remove deleted notification ids from seen set so they never reappear as fresh.
+        const currentIds = new Set(items.map((n) => String(n._id)));
+        const prunedSeen = [...seenIds].filter((id) => currentIds.has(String(id)));
+        if (prunedSeen.length !== seenIds.size) {
+          await setItem(SEEN_KEY, JSON.stringify(prunedSeen));
         }
 
         const fresh = items.filter((n) => !seenIds.has(n._id) && !n.isRead);
@@ -66,7 +66,8 @@ export default function NotificationBridge() {
                 content: {
                   title: n.title,
                   body: n.body,
-                  sound: true,
+                  sound: 'default',
+                  ...(Platform.OS === 'android' ? { channelId: 'default' } : {}),
                   data: { notificationId: String(n._id || ''), type: String(n.type || ''), ...(n.data || {}) },
                 },
                 trigger: null,

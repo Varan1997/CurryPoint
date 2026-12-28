@@ -1,14 +1,15 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
 import {
   View, Text, StyleSheet, ScrollView, TouchableOpacity, RefreshControl, Image, ImageBackground, Animated,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useFocusEffect } from '@react-navigation/native';
 import { useSelector, useDispatch } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { logoutPartner } from '../../store/slices/authSlice';
 import { toggleTheme } from '../../store/slices/themeSlice';
-import { groupAPI, partnerAPI } from '../../services/api';
+import { groupAPI, partnerAPI, notificationAPI } from '../../services/api';
 import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
 import ConfirmModal from '../../components/common/ConfirmModal';
@@ -34,6 +35,7 @@ export default function DashboardScreen({ navigation }) {
   const [activeGroup, setActiveGroup] = useState(null);
   const [availableGroups, setAvailableGroups] = useState([]);
   const [refreshing, setRefreshing] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
   const [logoutVisible, setLogoutVisible] = useState(false);
   const [actionsOpen, setActionsOpen] = useState(false);
   const actionsAnim = useRef(new Animated.Value(0)).current;
@@ -62,7 +64,16 @@ export default function DashboardScreen({ navigation }) {
     } catch {}
   };
 
-  useEffect(() => { load(); }, []);
+  const loadUnread = useCallback(async () => {
+    try { const r = await notificationAPI.unreadCount(); setUnreadCount(Number(r.data?.data?.count || 0)); } catch {}
+  }, []);
+
+  useFocusEffect(useCallback(() => {
+    load();
+    loadUnread();
+    const t = setInterval(loadUnread, 20000);
+    return () => clearInterval(t);
+  }, [load, loadUnread]));
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -124,6 +135,14 @@ export default function DashboardScreen({ navigation }) {
               </TouchableOpacity>
               <TouchableOpacity onPress={() => { toggleActions(); navigation.navigate('Notifications'); }} style={styles.iconBtn}>
                 <Ionicons name="notifications-outline" size={20} color={colors.text} />
+                {unreadCount > 0 && (
+                  <View style={styles.notifBadge}>
+                    <Text style={styles.notifBadgeText}>{unreadCount > 99 ? '99+' : unreadCount}</Text>
+                  </View>
+                )}
+              </TouchableOpacity>
+              <TouchableOpacity onPress={() => { toggleActions(); navigation.navigate('Support'); }} style={styles.iconBtn}>
+                <Ionicons name="help-circle-outline" size={20} color={colors.text} />
               </TouchableOpacity>
               <TouchableOpacity onPress={() => { toggleActions(); setLogoutVisible(true); }} style={styles.iconBtn}>
                 <Ionicons name="log-out-outline" size={20} color={colors.text} />
@@ -403,6 +422,8 @@ const makeStyles = (colors) => StyleSheet.create({
   menuBtn:         { backgroundColor: colors.primarySoft, borderColor: `${colors.primary}33` },
   menuBtnActive:   { backgroundColor: colors.primary, borderColor: colors.primary },
   iconBtn:         { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
+  notifBadge:      { position: 'absolute', top: -4, right: -4, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, borderWidth: 2, borderColor: colors.surface },
+  notifBadgeText:  { color: '#FFFFFF', fontSize: 9, fontWeight: '900', lineHeight: 11 },
 
   // Delivery hero
   heroBanner:      { width: '100%', height: 210, borderRadius: RADIUS.xl, overflow: 'hidden', marginBottom: 14, ...SHADOWS.md },

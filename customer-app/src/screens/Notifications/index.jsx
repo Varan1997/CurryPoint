@@ -1,6 +1,8 @@
-﻿import React, { useEffect, useState } from 'react';
-import { View, Text, FlatList, StyleSheet, TouchableOpacity, RefreshControl } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Text, FlatList, StyleSheet, TouchableOpacity, RefreshControl, Alert } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Swipeable } from 'react-native-gesture-handler';
+import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../utils/theme';
 import { notificationAPI } from '../../services/api';
 import Header from '../../components/common/Header';
@@ -21,6 +23,7 @@ const TYPE_CONFIG = {
   ADMIN_BROADCAST:       { emoji: '??', bg: 'primary' },
   DEFAULT:               { emoji: '??', bg: 'textLight' },
 };
+
 export default function NotificationsScreen({ navigation }) {
   const { colors, isDark } = useTheme();
   const styles = makeStyles(colors, isDark);
@@ -30,7 +33,7 @@ export default function NotificationsScreen({ navigation }) {
   const insets = useSafeAreaInsets();
 
   const load = async () => {
-    try { const r = await notificationAPI.list(); setItems(r.data.data); } catch {}
+    try { const r = await notificationAPI.list(); setItems(r.data.data || []); } catch {}
     setLoading(false);
   };
 
@@ -50,10 +53,23 @@ export default function NotificationsScreen({ navigation }) {
     } catch {}
   };
 
+  const deleteNotification = async (id) => {
+    const prev = items;
+    setItems((cur) => cur.filter((n) => n._id !== id));
+    try {
+      await notificationAPI.remove(id);
+    } catch {
+      setItems(prev);
+      Alert.alert('Error', 'Could not delete notification. Please try again.');
+    }
+  };
+
+  const unreadCount = items.filter((n) => !n.isRead).length;
+
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
       <Header
-        title="Notifications"
+        title={unreadCount > 0 ? `Notifications (${unreadCount})` : 'Notifications'}
         onBack={() => navigation.goBack()}
         right={(
           <TouchableOpacity onPress={markAllRead} style={styles.readAllBtn} activeOpacity={0.8}>
@@ -68,24 +84,38 @@ export default function NotificationsScreen({ navigation }) {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} tintColor={colors.primary} colors={[colors.primary]} />}
         renderItem={({ item }) => {
           const cfg = TYPE_CONFIG[item.type] || TYPE_CONFIG.DEFAULT;
+          const renderRightActions = () => (
+            <View style={styles.deleteAction}>
+              <Ionicons name="trash-outline" size={20} color="#FFFFFF" />
+              <Text style={styles.deleteActionText}>Delete</Text>
+            </View>
+          );
           return (
-            <TouchableOpacity onPress={() => markRead(item._id)} style={[styles.card, !item.isRead && styles.cardUnread]} activeOpacity={0.8}>
-              <View style={[styles.iconBox, { backgroundColor: colors[cfg.bg] + (isDark ? '28' : '18') }]}>
-                <Text style={styles.icon}>{cfg.emoji}</Text>
-              </View>
-              <View style={styles.text}>
-                <Text style={[styles.ntitle, !item.isRead && styles.ntitleUnread]}>{item.title}</Text>
-                <Text style={styles.nbody}>{item.body}</Text>
-                <Text style={styles.ntime}>{format(new Date(item.sentAt), 'dd MMM, hh:mm a')}</Text>
-              </View>
-              {!item.isRead && <View style={styles.dot} />}
-            </TouchableOpacity>
+            <Swipeable
+              renderRightActions={renderRightActions}
+              overshootRight={false}
+              rightThreshold={70}
+              onSwipeableOpen={(direction) => { if (direction === 'right') deleteNotification(item._id); }}
+            >
+              <TouchableOpacity onPress={() => markRead(item._id)} style={[styles.card, !item.isRead && styles.cardUnread]} activeOpacity={0.8}>
+                <View style={[styles.iconBox, { backgroundColor: (colors[cfg.bg] || colors.textLight) + (isDark ? '28' : '18') }]}>
+                  <Text style={styles.icon}>{cfg.emoji}</Text>
+                </View>
+                <View style={styles.text}>
+                  <Text style={[styles.ntitle, !item.isRead && styles.ntitleUnread]}>{item.title}</Text>
+                  <Text style={styles.nbody}>{item.body}</Text>
+                  <Text style={styles.ntime}>{item.sentAt ? format(new Date(item.sentAt), 'dd MMM, hh:mm a') : ''}</Text>
+                </View>
+                {!item.isRead && <View style={styles.dot} />}
+              </TouchableOpacity>
+            </Swipeable>
           );
         }}
         ListEmptyComponent={() => (
           <View style={styles.empty}>
-            <Text style={styles.emptyEmoji}>ðŸ””</Text>
+            <Text style={styles.emptyEmoji}>??</Text>
             <Text style={styles.emptyText}>No notifications yet</Text>
+            <Text style={styles.emptyHint}>Swipe left on a notification to delete it permanently</Text>
           </View>
         )}
       />
@@ -108,9 +138,10 @@ const makeStyles = (colors, isDark) => StyleSheet.create({
   nbody:        { fontSize: SIZES.sm, color: colors.textMid, lineHeight: 18 },
   ntime:        { fontSize: SIZES.xs, color: colors.textLight },
   dot:          { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.primary, marginTop: 4 },
+  deleteAction: { width: 88, marginBottom: 10, marginLeft: 8, borderRadius: RADIUS.xl, backgroundColor: '#DC2626', alignItems: 'center', justifyContent: 'center', gap: 4 },
+  deleteActionText: { color: '#FFFFFF', fontSize: SIZES.xs, fontWeight: '800' },
   empty:        { alignItems: 'center', paddingTop: 80 },
   emptyEmoji:   { fontSize: 56, marginBottom: 16 },
-  emptyText:    { fontSize: SIZES.base, color: colors.textLight },
+  emptyText:    { fontSize: SIZES.base, color: colors.textLight, fontWeight: '700' },
+  emptyHint:    { fontSize: SIZES.xs, color: colors.textLight, marginTop: 8, textAlign: 'center' },
 });
-
-

@@ -146,7 +146,8 @@ exports.getOrder = async (req, res) => {
     const order = await Order.findById(req.params.id)
       .populate('items.menuItem')
       .populate('businessUnit')
-      .populate('paymentId');
+      .populate('paymentId')
+      .populate('groupId', 'status currentLocation claimedAt');
 
     if (!order) return error(res, 'Order not found', 404);
 
@@ -160,6 +161,15 @@ exports.getOrder = async (req, res) => {
     
     // Add lat/lng to businessUnit response if not present
     const orderData = order.toObject();
+
+    // Expose partner live location (coords only) for active delivery tracking
+    if (orderData.groupId?.currentLocation?.lat != null) {
+      orderData.partnerLocation = {
+        lat: orderData.groupId.currentLocation.lat,
+        lng: orderData.groupId.currentLocation.lng,
+        updatedAt: orderData.groupId.currentLocation.updatedAt,
+      };
+    }
     if (orderData.businessUnit && !orderData.businessUnit.lat && !orderData.businessUnit.lng) {
       // Try to get coordinates from serviceArea
       const ServiceArea = require('../models/ServiceArea');

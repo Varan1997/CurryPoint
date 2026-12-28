@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { View, Text, FlatList, StyleSheet, TouchableOpacity, ScrollView, Alert, ActivityIndicator } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { groupAPI } from '../../services/api';
@@ -76,7 +76,7 @@ export default function GroupDetailsScreen({ route, navigation }) {
           <View style={styles.divider} />
           <View style={styles.summaryRow}>
             <Text style={styles.label}>Total Value</Text>
-            <Text style={styles.valueLarge}>₹{calculateTotalAmount()}</Text>
+            <Text style={styles.valueLarge}>â‚¹{calculateTotalAmount()}</Text>
           </View>
           <View style={styles.divider} />
           <View style={styles.summaryRow}>
@@ -96,7 +96,7 @@ export default function GroupDetailsScreen({ route, navigation }) {
               <View key={order._id || index} style={styles.orderCard}>
                 <View style={styles.orderHeader}>
                   <Text style={styles.orderNumber}>Order #{index + 1}</Text>
-                  <Text style={styles.orderAmount}>₹{order.totalAmount}</Text>
+                  <Text style={styles.orderAmount}>â‚¹{order.totalAmount}</Text>
                 </View>
                 
                 <View style={styles.orderDetails}>
@@ -142,15 +142,17 @@ export default function GroupDetailsScreen({ route, navigation }) {
       </ScrollView>
 
       {/* Action Button */}
-      {group.status === 'available' && (
+      {['available', 'claimed', 'in_progress', 'returned_available'].includes(group.status) && (
         <View style={[styles.actionBar, { paddingBottom: insets.bottom + 12 }]}>
-          <TouchableOpacity 
+          <TouchableOpacity
             style={styles.primaryBtn}
             onPress={() => {
-              navigation.navigate('DeliveryMap', { group });
+              console.log('[GroupDetails] Start -> Map', group?._id, group?.status);
+              navigation.navigate('MainTabs', { screen: 'Map', params: { group } });
             }}
           >
-            <Text style={styles.primaryBtnText}>📍 Start Delivering</Text>
+            <Ionicons name="navigate" size={18} color={colors.white} style={{ marginRight: 8 }} />
+            <Text style={styles.primaryBtnText}>{group.status === 'available' ? 'Start Delivering' : 'Start'}</Text>
           </TouchableOpacity>
         </View>
       )}
@@ -340,3 +342,4 @@ const makeStyles = (colors, isDark) => StyleSheet.create({
     color: colors.textMid,
   },
 });
+

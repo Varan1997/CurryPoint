@@ -26,6 +26,7 @@ import OrderTracking         from '../screens/OrderTracking';
 import OrderHistory          from '../screens/OrderHistory';
 import NotificationsScreen   from '../screens/Notifications';
 import ProfileScreen         from '../screens/Profile';
+import SupportScreen         from '../screens/Support';
 import IncomingCallScreen    from '../screens/IncomingCall';
 
 const Stack = createNativeStackNavigator();
@@ -111,6 +112,7 @@ export default function AppNavigator() {
         <Stack.Screen name="OrderTracking"       component={OrderTracking} />
         <Stack.Screen name="Notifications"       component={NotificationsScreen} options={{ animation: 'slide_from_bottom' }} />
         <Stack.Screen name="Profile"             component={ProfileScreen} />
+        <Stack.Screen name="Support"             component={SupportScreen} />
         <Stack.Screen name="IncomingCall"        component={IncomingCallScreen} options={{ animation: 'slide_from_bottom', gestureEnabled: false }} />
       </Stack.Navigator>
     </NavigationContainer>

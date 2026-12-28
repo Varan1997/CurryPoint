@@ -6,269 +6,203 @@ import { useSelector } from 'react-redux';
 import { groupAPI, partnerAPI } from '../../services/api';
 import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
-import { fetchRoute, formatDistance, formatDuration } from '../../utils/route';
+import { fetchRoute, formatDistance } from '../../utils/route';
+import { openOrderInGoogleMaps } from '../../utils/googleMaps';
 import { Ionicons } from '@expo/vector-icons';
 
-function projectPoints(coords, width, height) {
-  if (!coords.length) return '';
-  const lats = coords.map((p) => p[0]);
-  const lngs = coords.map((p) => p[1]);
-  const minLat = Math.min(...lats);
-  const maxLat = Math.max(...lats);
-  const minLng = Math.min(...lngs);
-  const maxLng = Math.max(...lngs);
-  const spanLat = Math.max(maxLat - minLat, 0.0005);
-  const spanLng = Math.max(maxLng - minLng, 0.0005);
-  const pad = 28;
-  return coords.map(([lat, lng]) => {
-    const x = pad + ((lng - minLng) / spanLng) * (width - pad * 2);
-    const y = height - pad - ((lat - minLat) / spanLat) * (height - pad * 2);
-    return `${x.toFixed(1)},${y.toFixed(1)}`;
-  }).join(' ');
-}
+const toRad = (v) => (v * Math.PI) / 180;
+const distanceMeters = (a, b) => {
+  const R = 6371000;
+  const dLat = toRad(b.latitude - a.latitude);
+  const dLon = toRad(b.longitude - a.longitude);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.latitude)) * Math.cos(toRad(b.latitude)) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+};
 
-function buildMapHtml(points, route, colors) {
-  const routeCoords = route?.coordinates?.length
-    ? route.coordinates.map((p) => [p.latitude, p.longitude])
-    : [];
-  const markers = points.map((p) => [p.lat, p.lng]);
-  const all = routeCoords.length > 1 ? routeCoords : markers;
-  const projectedRoute = projectPoints(routeCoords, 800, 400);
-  const projectedMarkers = projectPoints(markers, 800, 400);
-  const markerEls = markers.map((p, i) => {
-    const xy = projectPoints([p], 800, 400).split(',');
-    return `<circle cx="${xy[0]}" cy="${xy[1]}" r="8" fill="${i === 0 ? colors.primary : colors.success}" stroke="${colors.white}" stroke-width="3"/>`;
-  }).join('');
-
+function buildMapHtml(points, route, colors, orders = [], activeOrderId) {
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const routeCoords = route?.coordinates?.length ? route.coordinates.map((p) => [p.latitude, p.longitude]) : [];
+  const markers = points.map((p) => [p.lat, p.lng, p.label, p.color, p.subtitle]);
   return `<!doctype html><html><head><meta charset="utf-8"/>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-<style>
-  html,body,#map{height:100%;margin:0;background:${colors.background}}
-  .leaflet-container{background:${colors.background}}
-  #fallback{display:none;width:100%;height:100%;background:${colors.surfaceAlt}}
-</style>
-</head><body>
-<div id="map"></div>
-<svg id="fallback" viewBox="0 0 800 400" preserveAspectRatio="xMidYMid meet">
-  <polyline points="${projectedRoute}" fill="none" stroke="${colors.primary}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
-  ${markerEls}
-  <text x="16" y="26" fill="${colors.textMid}" font-size="14" font-family="sans-serif">Route preview</text>
-</svg>
+<style>html,body,#map{height:100%;margin:0;background:${colors.background}} .pin{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;font-weight:800;border:3px solid #fff;box-shadow:0 3px 12px rgba(0,0,0,.35)}</style>
+</head><body><div id="map"></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 (function(){
-  var markers = ${JSON.stringify(markers)};
-  var route = ${JSON.stringify(routeCoords)};
-  if (typeof L === 'undefined') {
-    document.getElementById('fallback').style.display = 'block';
-    return;
-  }
-  try {
-    var map = L.map('map');
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap contributors', maxZoom: 19
-    }).addTo(map);
-    if (route.length > 1) {
-      L.polyline(route, { color: '${colors.primary}', weight: 5, opacity: 0.9 }).addTo(map);
-    }
-    markers.forEach(function(p, i){
-      L.circleMarker(p, { radius: 8, color: '${colors.white}', weight: 2,
-        fillColor: i === 0 ? '${colors.primary}' : '${colors.success}', fillOpacity: 1 })
-        .bindPopup(i === 0 ? 'Pickup Point' : 'Delivery #' + i).addTo(map);
-    });
-    var all = route.length > 1 ? route : markers;
-    if (all.length > 1) {
-      map.fitBounds(L.latLngBounds(all).pad(0.2));
-    } else if (all.length === 1) {
-      map.setView(all[0], 15);
-    }
-  } catch (e) {
-    document.getElementById('map').style.display = 'none';
-    document.getElementById('fallback').style.display = 'block';
-  }
+  var markers=${JSON.stringify(markers)}; var route=${JSON.stringify(routeCoords)};
+  var map=L.map('map'); L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap contributors',maxZoom:19}).addTo(map);
+  if(route.length>1) L.polyline(route,{color:'${colors.primary}',weight:5,opacity:.9}).addTo(map);
+  markers.forEach(function(p){ var icon=L.divIcon({className:'',html:'<div class="pin" style="background:'+p[3]+'">'+p[2]+'</div>',iconSize:[42,42],iconAnchor:[21,21],popupAnchor:[0,-18]}); L.marker([p[0],p[1]],{icon}).bindPopup('<b>'+p[2]+'</b><br/>'+p[4]).addTo(map); });
+  var all=route.length>1?route:markers.map(function(m){return [m[0],m[1]];});
+  if(all.length>1) map.fitBounds(L.latLngBounds(all).pad(.25)); else if(all.length===1) map.setView(all[0],15);
 })();
 </script></body></html>`;
 }
 
 export default function DeliveryMapScreen({ navigation }) {
-  const { colors, isDark } = useTheme();
-  const styles = makeStyles(colors, isDark);
+  const { colors } = useTheme();
+  const styles = makeStyles(colors);
   const { partner } = useSelector((s) => s.auth);
   const [group, setGroup] = useState(null);
-  const [pickup, setPickup] = useState(null);
+  const [myLocation, setMyLocation] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [showList, setShowList] = useState(true);
   const [route, setRoute] = useState(null);
   const insets = useSafeAreaInsets();
 
-  useEffect(() => {
-    let cancelled = false;
-    const loadGroup = async () => {
-      setLoading(true);
+  const loadGroup = async (silent=false) => {
+    if (!silent) setLoading(true);
+    try {
+      const me = await partnerAPI.getMe();
+      const activeGroupId = me.data.data?.activeGroupId;
+      if (!activeGroupId) { setGroup(null); }
+      else { const r = await groupAPI.get(activeGroupId); setGroup(r.data.data); }
       setError(null);
-      try {
-        const me = await partnerAPI.getMe();
-        const fresh = me.data.data || {};
-        const activeGroupId = fresh.activeGroupId;
-        const bu = fresh.businessUnit;
-        if (!cancelled) {
-          setPickup(bu?.lat != null && bu?.lng != null
-            ? { lat: bu.lat, lng: bu.lng }
-            : null);
-        }
-        if (!activeGroupId) {
-          if (!cancelled) setGroup(null);
-        } else {
-          const r = await groupAPI.get(activeGroupId);
-          if (!cancelled) setGroup(r.data.data);
-        }
-      } catch (e) {
-        if (!cancelled) {
-          setGroup(null);
-          setError(e?.message || 'Could not load map');
-        }
-      }
-      if (!cancelled) setLoading(false);
-    };
-    loadGroup();
-    return () => { cancelled = true; };
-  }, [partner?.activeGroupId]);
+    } catch (e) { setError(e?.message || 'Could not load map'); }
+    if (!silent) setLoading(false);
+  };
+
+  useEffect(() => { loadGroup(); }, [partner?.activeGroupId]);
+  useEffect(() => {
+    const unsub = navigation.addListener('focus', () => { if (group?._id) loadGroup(true); else loadGroup(true); });
+    return unsub;
+  }, [navigation, group?._id]);
+
+  useEffect(() => {
+    if (!navigator?.geolocation) return;
+    const id = navigator.geolocation.watchPosition(
+      (pos) => setMyLocation({ latitude: pos.coords.latitude, longitude: pos.coords.longitude }),
+      () => {},
+      { enableHighAccuracy: true, maximumAge: 5000 }
+    );
+    return () => navigator.geolocation.clearWatch?.(id);
+  }, []);
 
   const orders = group?.orderIds || [];
-  const pendingOrders = orders.filter((o) => o.status === 'out_for_delivery');
+  const sortedOrders = useMemo(() => {
+    const list = [...orders].filter((o) => o?.deliveryLocation?.coordinates?.length >= 2);
+    if (!myLocation) return list;
+    return list.sort((a,b) => {
+      const ac=a.deliveryLocation.coordinates; const bc=b.deliveryLocation.coordinates;
+      return distanceMeters(myLocation,{latitude:ac[1],longitude:ac[0]}) - distanceMeters(myLocation,{latitude:bc[1],longitude:bc[0]});
+    });
+  }, [orders, myLocation]);
+  const pendingOrders = sortedOrders.filter((o) => o.status !== 'delivered');
+  const activeOrder = pendingOrders[0] || null;
 
   const points = useMemo(() => {
     const list = [];
-    const fp = group?.foodPoint?.location?.coordinates;
-    if (fp?.length >= 2) list.push({ lat: fp[1], lng: fp[0] });
-    else if (pickup) list.push({ lat: pickup.lat, lng: pickup.lng });
-    orders.forEach((o) => {
-      const c = o?.deliveryLocation?.coordinates;
-      if (c?.length >= 2) list.push({ lat: c[1], lng: c[0] });
+    if (myLocation) list.push({ lat: myLocation.latitude, lng: myLocation.longitude, label: 'You', color: '#ef4444', subtitle: 'Current location' });
+    sortedOrders.forEach((o, i) => {
+      const c = o.deliveryLocation.coordinates;
+      const delivered = o.status === 'delivered';
+      const active = activeOrder?._id === o._id;
+      list.push({ lat: c[1], lng: c[0], label: delivered ? '✓' : String(i+1), color: delivered ? colors.success : active ? colors.primary : '#94a3b8', subtitle: (o.customerId?.name || 'Customer') + ' - #' + String(o._id).slice(-6).toUpperCase() });
     });
     return list;
-  }, [group, pickup, orders]);
+  }, [myLocation, sortedOrders, activeOrder, colors]);
 
   useEffect(() => {
     let cancelled = false;
-    if (points.length < 2) {
-      setRoute(null);
-      return undefined;
+    const routePoints = [];
+    if (myLocation) routePoints.push({ latitude: myLocation.latitude, longitude: myLocation.longitude });
+    if (activeOrder?.deliveryLocation?.coordinates?.length >= 2) {
+      const c = activeOrder.deliveryLocation.coordinates;
+      routePoints.push({ latitude: c[1], longitude: c[0] });
     }
-    fetchRoute(points.map((p) => ({ latitude: p.lat, longitude: p.lng })))
-      .then((r) => { if (!cancelled) setRoute(r); });
+    if (routePoints.length < 2) { setRoute(null); return; }
+    fetchRoute(routePoints).then((r) => { if (!cancelled) setRoute(r); });
     return () => { cancelled = true; };
-  }, [points]);
+  }, [myLocation, activeOrder?._id]);
 
-  if (loading) {
-    return (
-      <View style={[styles.container, styles.center, { paddingTop: insets.top }]}>
-        <Text style={styles.noGroupEmoji}>🗺️</Text>
-        <Text style={styles.loadingText}>Loading your map…</Text>
-      </View>
-    );
-  }
-
-  if (!group) {
-    return (
-      <View style={[styles.container, styles.center, { paddingTop: insets.top }]}>
-        <Text style={styles.noGroupEmoji}>🗺️</Text>
-        <Text style={styles.noGroupText}>No Active Group</Text>
-        <Text style={styles.noGroupSub}>{error || 'Claim a delivery group first to see delivery details.'}</Text>
-        <TouchableOpacity style={styles.claimBtn} onPress={() => navigation.navigate('Groups')}>
-          <Text style={styles.claimBtnText}>View Available Groups</Text>
-        </TouchableOpacity>
-      </View>
-    );
-  }
+  if (loading) return <View style={[styles.container, styles.center, { paddingTop: insets.top }]}><Text style={styles.loadingText}>Loading your map...</Text></View>;
+  if (!group) return <View style={[styles.container, styles.center, { paddingTop: insets.top }]}><Ionicons name="map-outline" size={56} color={colors.border} /><Text style={styles.noGroupText}>No Active Group</Text><Text style={styles.noGroupSub}>Claim a group from the Groups tab.</Text><TouchableOpacity style={styles.claimBtn} onPress={() => navigation.navigate('Groups')}><Text style={styles.claimBtnText}>View Available Groups</Text></TouchableOpacity></View>;
 
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
       <View style={styles.topBar}>
-        <View style={styles.topInfo}>
-          <Text style={styles.topGroupId}>Group #{String(group._id || '').slice(-6).toUpperCase()}</Text>
-          <Text style={styles.topCount}>📦 {pendingOrders.length} remaining of {orders.length}</Text>
-          {route && (
-            <Text style={styles.routeText}>
-              {`🚗 ${formatDistance(route.distance)}`}{route.duration ? ` · ${formatDuration(route.duration)}` : ''}
-              {route.fallback ? ' · offline' : ''}
-            </Text>
-          )}
+        <View style={{ flex: 1 }}>
+          <Text style={styles.topGroupId}>Group #{String(group._id).slice(-6).toUpperCase()}</Text>
+          <Text style={styles.topCount}>{pendingOrders.length ? `Next stop ${sortedOrders.length - pendingOrders.length + 1} of ${sortedOrders.length}` : 'All delivered ✅'}</Text>
+          {route && <Text style={styles.routeText}>Route {formatDistance(route.distance)}</Text>}
           {error ? <Text style={styles.errorText}>{error}</Text> : null}
         </View>
-        <TouchableOpacity style={styles.listToggle} onPress={() => setShowList(!showList)}>
-          <Ionicons name={showList ? 'chevron-up' : 'list-outline'} size={22} color={colors.white} />
-        </TouchableOpacity>
       </View>
 
       <View style={styles.mapCard}>
         {points.length > 0 ? createHostElement('iframe', {
-          key: `${group._id}-${route?.fallback}-${points.length}`,
-          srcDoc: buildMapHtml(points, route, colors),
-          title: 'Delivery map',
-          style: { width: '100%', height: 260, border: 0, borderRadius: 16 },
-        }) : (
-          <View style={styles.mapFallback}>
-            <Ionicons name="location-outline" size={26} color={colors.textMid} />
-            <Text style={styles.mapFallbackText}>No delivery locations available</Text>
-          </View>
-        )}
+          key: `${group._id}-${activeOrder?._id || 'done'}-${points.length}`,
+          srcDoc: buildMapHtml(points, route, colors, sortedOrders, activeOrder?._id),
+          style: { width: '100%', height: 320, border: 'none', borderRadius: 16 },
+          title: 'Delivery route map',
+        }) : <View style={styles.mapFallback}><Text style={styles.mapFallbackText}>No coordinates.</Text></View>}
       </View>
 
-      {showList && (
-        <View style={styles.listPanel}>
-          <Text style={styles.listTitle}>Delivery List</Text>
-          <FlatList
-            data={orders}
-            keyExtractor={(o, i) => o._id || String(i)}
-            renderItem={({ item, index }) => (
-              <TouchableOpacity
-                style={styles.listRow}
-                onPress={() => navigation.navigate('OrderDetails', { order: item, group })}
-              >
-                <View style={[styles.listNum, { backgroundColor: item.status === 'delivered' ? `${colors.success}20` : `${colors.primary}20` }]}>
-                  <Text style={[styles.listNumText, { color: item.status === 'delivered' ? colors.success : colors.primary }]}>{index + 1}</Text>
+      <View style={styles.listPanel}>
+        <Text style={styles.listTitle}>Deliveries</Text>
+        <FlatList
+          data={sortedOrders}
+          keyExtractor={(o, i) => o._id || String(i)}
+          renderItem={({ item, index }) => {
+            const isDelivered = item.status === 'delivered';
+            const isActive = activeOrder?._id === item._id;
+            const c = item.deliveryLocation?.coordinates;
+            const distance = myLocation && c?.length >= 2 ? distanceMeters(myLocation, { latitude: c[1], longitude: c[0] }) : null;
+            return (
+              <View style={[styles.listRow, isActive && styles.listRowActive]}>
+                <View style={[styles.listNum, { backgroundColor: isDelivered ? `${colors.success}20` : isActive ? `${colors.primary}20` : `${colors.textMuted}20` }]}>
+                  <Text style={[styles.listNumText, { color: isDelivered ? colors.success : isActive ? colors.primary : colors.textMuted }]}>{isDelivered ? '✓' : index + 1}</Text>
                 </View>
-                <View style={styles.listInfo}>
-                  <Text style={styles.listOrderId}>#{(item._id || '').slice(-6).toUpperCase()}</Text>
-                  <Text style={styles.listStatus}>{String(item.status || '').replace(/_/g, ' ')}</Text>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.listOrderId}>{item.customerId?.name || 'Customer'} · #{String(item._id).slice(-6).toUpperCase()}</Text>
+                  <Text style={styles.listStatus}>{isDelivered ? 'Delivered / Completed' : 'Ready to start'}{distance != null && !isDelivered ? ` · ${formatDistance(distance)} from you` : ''}</Text>
                 </View>
-                <Ionicons name="chevron-forward" size={18} color={colors.textMid} />
-              </TouchableOpacity>
-            )}
-          />
-        </View>
-      )}
+                {isDelivered ? (
+                  <Text style={{ color: colors.success, fontWeight: '800' }}>Done</Text>
+                ) : (
+                  <View style={{ gap: 6 }}>
+                    <TouchableOpacity style={styles.startBtn} onPress={() => openOrderInGoogleMaps(item)}><Text style={styles.startBtnText}>Start</Text></TouchableOpacity>
+                    <TouchableOpacity style={styles.deliverBtn} onPress={() => navigation.navigate('OrderDetails', { order: item, group })}><Text style={styles.deliverBtnText}>Open</Text></TouchableOpacity>
+                  </View>
+                )}
+              </View>
+            );
+          }}
+        />
+      </View>
     </View>
   );
 }
 
-const makeStyles = (colors, isDark) => StyleSheet.create({
+const makeStyles = (colors) => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   center: { alignItems: 'center', justifyContent: 'center', padding: 32 },
-  noGroupEmoji: { fontSize: 56, marginBottom: 16 },
+  loadingText: { fontSize: SIZES.base, color: colors.textMid, fontWeight: '600' },
   noGroupText: { fontSize: SIZES.xl, fontWeight: '800', color: colors.text, marginBottom: 8 },
   noGroupSub: { fontSize: SIZES.base, color: colors.textMid, textAlign: 'center', marginBottom: 24 },
-  loadingText: { fontSize: SIZES.base, color: colors.textMid, fontWeight: '600' },
   claimBtn: { backgroundColor: colors.primary, borderRadius: RADIUS.xl, paddingHorizontal: 24, paddingVertical: 14 },
   claimBtnText: { color: colors.white, fontWeight: '700', fontSize: SIZES.base },
-  topBar: { margin: 16, marginBottom: 8, backgroundColor: colors.surface, borderRadius: RADIUS.xl, padding: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', ...SHADOWS.md },
-  topInfo: { flex: 1, paddingRight: 12 },
+  topBar: { margin: 16, marginBottom: 8, backgroundColor: colors.surface, borderRadius: RADIUS.xl, padding: 16, ...SHADOWS.md },
   topGroupId: { fontSize: SIZES.base, fontWeight: '700', color: colors.text },
   topCount: { fontSize: SIZES.sm, color: colors.textMid, marginTop: 2 },
   routeText: { fontSize: SIZES.xs, color: colors.primary, fontWeight: '700', marginTop: 4 },
   errorText: { color: colors.error, fontSize: SIZES.xs, marginTop: 4 },
-  listToggle: { width: 40, height: 40, borderRadius: RADIUS.full, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   mapCard: { marginHorizontal: 16, marginBottom: 12, backgroundColor: colors.surface, borderRadius: RADIUS.xxl, padding: 6, overflow: 'hidden', ...SHADOWS.md },
-  mapFallback: { height: 260, alignItems: 'center', justifyContent: 'center', gap: 10 },
+  mapFallback: { height: 260, alignItems: 'center', justifyContent: 'center' },
   mapFallbackText: { color: colors.textMid, fontSize: SIZES.sm },
   listPanel: { flex: 1, backgroundColor: colors.surface, marginHorizontal: 16, marginBottom: 16, borderRadius: RADIUS.xxl, padding: 20, ...SHADOWS.lg },
   listTitle: { fontSize: SIZES.base, fontWeight: '700', color: colors.text, marginBottom: 12 },
   listRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.border, gap: 12 },
+  listRowActive: { backgroundColor: `${colors.primary}08`, borderRadius: RADIUS.lg, paddingHorizontal: 8 },
   listNum: { width: 32, height: 32, borderRadius: RADIUS.full, alignItems: 'center', justifyContent: 'center' },
   listNumText: { fontWeight: '800', fontSize: SIZES.sm },
-  listInfo: { flex: 1 },
   listOrderId: { fontSize: SIZES.sm, fontWeight: '700', color: colors.text },
-  listStatus: { fontSize: SIZES.xs, color: colors.textMid, marginTop: 2, textTransform: 'capitalize' },
+  listStatus: { fontSize: SIZES.xs, color: colors.textMid, marginTop: 2 },
+  startBtn: { backgroundColor: colors.primary, paddingHorizontal: 12, paddingVertical: 8, borderRadius: RADIUS.lg, alignItems: 'center' },
+  startBtnText: { color: colors.white, fontWeight: '800', fontSize: SIZES.xs },
+  deliverBtn: { backgroundColor: colors.successSoft, paddingHorizontal: 12, paddingVertical: 8, borderRadius: RADIUS.lg, alignItems: 'center' },
+  deliverBtnText: { color: colors.success, fontWeight: '800', fontSize: SIZES.xs },
 });
+
+

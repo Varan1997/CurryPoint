@@ -1,4 +1,4 @@
-﻿const express = require('express');
+const express = require('express');
 const router = express.Router();
 const { authenticate, authorize } = require('../middleware/auth');
 const Notification = require('../models/Notification');
@@ -87,6 +87,18 @@ router.patch('/:id/read', authenticate, authorize('customer', 'partner'), async 
       { isRead: true }
     );
     return success(res, {}, 'Marked as read');
+  } catch (err) {
+    return error(res, err.message, 500);
+  }
+});
+
+// Delete one notification (permanent)
+router.delete('/:id', authenticate, authorize('customer', 'partner'), async (req, res) => {
+  try {
+    const recipientId = await resolveRecipientId(req);
+    if (!recipientId) return error(res, 'Profile not found', 404);
+    await Notification.findOneAndDelete({ _id: req.params.id, recipientId });
+    return success(res, {}, 'Notification deleted');
   } catch (err) {
     return error(res, err.message, 500);
   }

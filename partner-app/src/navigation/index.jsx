@@ -21,6 +21,7 @@ import CallingScreen      from '../screens/Calling';
 import ReturnRequestScreen from '../screens/ReturnRequest';
 import WalletScreen       from '../screens/Wallet';
 import NotificationsScreen from '../screens/Notifications';
+import SupportScreen       from '../screens/Support';
 
 const Stack = createNativeStackNavigator();
 const Tab   = createBottomTabNavigator();
@@ -123,6 +124,7 @@ export default function AppNavigator() {
         <Stack.Screen name="Calling"        component={CallingScreen} options={{ gestureEnabled: false, animation: 'slide_from_bottom' }} />
         <Stack.Screen name="ReturnRequest"  component={ReturnRequestScreen} />
         <Stack.Screen name="Notifications"  component={NotificationsScreen} options={{ animation: 'slide_from_bottom' }} />
+        <Stack.Screen name="Support"        component={SupportScreen} />
       </Stack.Navigator>
     </NavigationContainer>
   );

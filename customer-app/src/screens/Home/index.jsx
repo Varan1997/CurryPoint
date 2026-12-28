@@ -1,10 +1,11 @@
-﻿import React, { useEffect, useState, useMemo, useRef } from 'react';
+﻿import React, { useEffect, useState, useMemo, useRef, useCallback } from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, RefreshControl, Image, ImageBackground, Dimensions, FlatList, Animated } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useFocusEffect } from '@react-navigation/native';
 import { useSelector, useDispatch } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { orderAPI } from '../../services/api';
+import { orderAPI, notificationAPI } from '../../services/api';
 import { logoutCustomer } from '../../store/slices/authSlice';
 import { toggleTheme } from '../../store/slices/themeSlice';
 import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
@@ -51,9 +52,23 @@ export default function HomeScreen({ navigation }) {
   const [logoutVisible, setLogoutVisible] = useState(false);
   const [activeSlide, setActiveSlide] = useState(0);
   const [actionsOpen, setActionsOpen] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
   const sliderRef = useRef(null);
   const actionsAnim = useRef(new Animated.Value(0)).current;
   const insets = useSafeAreaInsets();
+
+  const loadUnread = useCallback(async () => {
+    try {
+      const r = await notificationAPI.unreadCount();
+      setUnreadCount(Number(r.data?.data?.count || 0));
+    } catch {}
+  }, []);
+
+  useFocusEffect(useCallback(() => {
+    loadUnread();
+    const t = setInterval(loadUnread, 20000);
+    return () => clearInterval(t);
+  }, [loadUnread]));
   const cardW = SCREEN_W - 40;
 
   const toggleActions = () => {
@@ -145,6 +160,9 @@ export default function HomeScreen({ navigation }) {
               </TouchableOpacity>
               <TouchableOpacity onPress={() => { toggleActions(); navigation.navigate('Profile'); }} style={styles.iconBtn}>
                 <Ionicons name="person-outline" size={20} color={colors.text} />
+              </TouchableOpacity>
+              <TouchableOpacity onPress={() => { toggleActions(); navigation.navigate('Support'); }} style={styles.iconBtn}>
+                <Ionicons name="help-circle-outline" size={20} color={colors.text} />
               </TouchableOpacity>
               <TouchableOpacity onPress={() => { toggleActions(); handleLogout(); }} style={styles.iconBtn}>
                 <Ionicons name="log-out-outline" size={20} color={colors.text} />
@@ -262,6 +280,8 @@ const makeStyles = (colors, isDark, cardW) => StyleSheet.create({
   menuBtn: { backgroundColor: colors.primarySoft, borderColor: `${colors.primary}33` },
   menuBtnActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   iconBtn: { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
+  notifBadge: { position: 'absolute', top: -4, right: -4, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, borderWidth: 2, borderColor: colors.surface },
+  notifBadgeText: { color: '#FFFFFF', fontSize: 9, fontWeight: '900', lineHeight: 11 },
   sliderWrap: { marginBottom: 16 },
   heroBanner: { borderRadius: RADIUS.xl, overflow: 'hidden', minHeight: 230, width: cardW, ...SHADOWS.md },
   heroImageStyle: { borderRadius: RADIUS.xl },

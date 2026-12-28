@@ -1,13 +1,15 @@
-﻿import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { View, Text, StyleSheet, ScrollView, RefreshControl, Animated, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { orderAPI } from '../../services/api';
+import { getSocket } from '../../services/socket';
 import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
 import Header from '../../components/common/Header';
 import OrderStatusBadge from '../../components/order/OrderStatusBadge';
 import VegBadge from '../../components/common/VegBadge';
+import DeliveryMap from '../../components/order/DeliveryMap';
 
 const STEPS = ['confirmed', 'grouped', 'out_for_delivery', 'delivered'];
 const STEP_META = {
@@ -25,21 +27,61 @@ export default function OrderTracking({ navigation, route }) {
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [partnerLocation, setPartnerLocation] = useState(null);
   const insets = useSafeAreaInsets();
   const pulseAnim = useRef(new Animated.Value(1)).current;
 
   const load = async () => {
     try {
       const r = await orderAPI.get(orderId);
-      setOrder(r.data.data);
+      const data = r.data.data;
+      setOrder(data);
+      if (data?.partnerLocation?.lat != null) setPartnerLocation(data.partnerLocation);
     } catch {}
     setLoading(false);
   };
 
   useEffect(() => {
     load();
-    const interval = setInterval(load, 30000);
+    const interval = setInterval(load, 15000);
     return () => clearInterval(interval);
+  }, [orderId]);
+
+  // Live partner location via socket (real-time)
+  useEffect(() => {
+    let mounted = true;
+    let sock;
+    const onLocation = (payload) => {
+      if (!mounted) return;
+      if (!payload || String(payload.orderId) !== String(orderId)) return;
+      if (payload.lat == null || payload.lng == null) return;
+      setPartnerLocation({
+        lat: payload.lat,
+        lng: payload.lng,
+        updatedAt: payload.updatedAt || new Date().toISOString(),
+        distanceMeters: payload.distanceMeters,
+        etaMinutes: payload.etaMinutes,
+      });
+    };
+
+    (async () => {
+      try {
+        sock = await getSocket();
+        if (!sock || !mounted) return;
+        sock.emit('tracking:join', { orderId });
+        sock.on('tracking:location', onLocation);
+      } catch {}
+    })();
+
+    return () => {
+      mounted = false;
+      try {
+        if (sock) {
+          sock.off('tracking:location', onLocation);
+          sock.emit('tracking:leave', { orderId });
+        }
+      } catch {}
+    };
   }, [orderId]);
 
   useEffect(() => {
@@ -59,6 +101,7 @@ export default function OrderTracking({ navigation, route }) {
   const stepIdx = rawIdx === -1 && order?.status === 'delivered' ? STEPS.length - 1 : rawIdx;
   const activeStep = stepIdx >= 0 ? STEPS[stepIdx] : 'confirmed';
   const activeMeta = STEP_META[activeStep] || STEP_META.confirmed;
+  const showTracking = ['confirmed', 'grouped', 'out_for_delivery'].includes(order?.status) && order?.status !== 'delivered';
 
   if (loading) {
     return (
@@ -102,10 +145,18 @@ export default function OrderTracking({ navigation, route }) {
             </View>
           </View>
           <View style={styles.liveRow}>
-            <View style={styles.liveDot} />
-            <Text style={styles.liveText}>Auto-updates every 30s • Pull down to refresh</Text>
+            <View style={[styles.liveDot, { backgroundColor: partnerLocation ? colors.success : colors.warning }]} />
+            <Text style={styles.liveText}>
+              {partnerLocation
+                ? 'Live partner location connected  �  Pull down to refresh'
+                : 'Auto-updates every 15s  �  Pull down to refresh'}
+            </Text>
           </View>
         </View>
+
+        {showTracking && (
+          <DeliveryMap order={order} partnerLocation={partnerLocation} />
+        )}
 
         <View style={styles.card}>
           <Text style={styles.sectionTitle}>Delivery progress</Text>
@@ -152,12 +203,12 @@ export default function OrderTracking({ navigation, route }) {
                 <Text style={styles.itemName} numberOfLines={1}>{item.name}</Text>
                 <Text style={styles.itemQty}>Qty {item.quantity}</Text>
               </View>
-              <Text style={styles.itemPrice}>₹{(item.price || 0) * (item.quantity || 0)}</Text>
+              <Text style={styles.itemPrice}>?{(item.price || 0) * (item.quantity || 0)}</Text>
             </View>
           ))}
           <View style={styles.totalRow}>
             <Text style={styles.totalLabel}>Total paid</Text>
-            <Text style={styles.totalValue}>₹{order?.totalAmount || 0}</Text>
+            <Text style={styles.totalValue}>?{order?.totalAmount || 0}</Text>
           </View>
         </View>
 

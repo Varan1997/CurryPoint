@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Dinner Delivery",
+    "name": "Curry4U",
     "slug": "dinner-delivery-customer",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -66,7 +66,7 @@
     ],
     "extra": {
       "eas": {
-        "projectId": "a541b4bc-c185-435a-94c3-9036be798820"
+        "projectId": "372f0596-baca-47cc-8c75-581f9dd4b4e5"
       }
     },
     "updates": {
@@ -84,6 +84,6 @@
     "androidNavigationBar": {
       "backgroundColor": "#000000"
     },
-    "owner": "7893858514"
+    "owner": "currypoint"
   }
 }

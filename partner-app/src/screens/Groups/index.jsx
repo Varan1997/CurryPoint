@@ -33,11 +33,9 @@ export default function GroupsScreen({ navigation }) {
             setClaiming(group._id);
             try {
               await groupAPI.claim(group._id);
-              Alert.alert('✅ Claimed!', 'Navigating to delivery map...');
-              navigation.reset({
-                index: 0,
-                routes: [{ name: 'DeliveryMap', params: { group } }],
-              });
+              const full = await groupAPI.get(group._id);
+              const claimedGroup = full.data.data || group;
+              navigation.navigate('Map', { group: claimedGroup });
               load();
             } catch (err) {
               Alert.alert('Not Available', err.response?.data?.message || 'Already claimed by another partner.');
@@ -68,7 +66,7 @@ export default function GroupsScreen({ navigation }) {
             <View style={styles.cardTop}>
               <View>
                 <Text style={styles.groupId}>Group #{item._id.slice(-6).toUpperCase()}</Text>
-                {item.isReturnedGroup && <View style={styles.returnBadge}><Text style={styles.returnBadgeText}>↩ Returned</Text></View>}
+                {item.isReturnedGroup && <View style={styles.returnBadge}><Text style={styles.returnBadgeText}>Returned</Text></View>}
               </View>
               <View style={styles.orderCount}>
                 <Text style={styles.orderCountNum}>{item.orderCount}</Text>
@@ -78,7 +76,7 @@ export default function GroupsScreen({ navigation }) {
 
             <View style={styles.infoRow}>
               <Ionicons name="business-outline" size={14} color={colors.textMid} />
-              <Text style={styles.infoText}>{item.businessUnit?.name || '—'}</Text>
+              <Text style={styles.infoText}>{item.businessUnit?.name || '-'}</Text>
             </View>
             {item.foodPoint && (
               <View style={styles.infoRow}>
@@ -98,7 +96,7 @@ export default function GroupsScreen({ navigation }) {
               onPress={() => handleClaim(item)}
               disabled={claiming === item._id}
             >
-              <Text style={styles.claimBtnText}>{claiming === item._id ? 'Claiming…' : '🚀 Claim & Deliver'}</Text>
+              <Text style={styles.claimBtnText}>{claiming === item._id ? 'Claiming...' : 'Claim & Start Delivering'}</Text>
             </TouchableOpacity>
           </View>
         )}
@@ -138,4 +136,3 @@ const makeStyles = (colors, isDark) => StyleSheet.create({
   emptyText:       { fontSize: SIZES.lg, fontWeight: '700', color: colors.text },
   emptySub:        { fontSize: SIZES.sm, color: colors.textMid, marginTop: 6 },
 });
-
