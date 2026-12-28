@@ -6,6 +6,7 @@ const DeliveryGroup = require('../models/DeliveryGroup');
 const { ORDER_STATUS } = require('../config/constants');
 const { success, error } = require('../utils/apiResponse');
 const notificationService = require('../services/notificationService');
+const { getIO } = require('../socket/socketHandler');
 
 // ─── Partner: Initiate call ────────────────────────────────────────────────────
 exports.initiateCall = async (req, res) => {
@@ -38,6 +39,17 @@ exports.initiateCall = async (req, res) => {
     });
 
     // Notify customer of incoming call via push — no phone number exposed
+    // Signal the customer's live app immediately (no phone number exposed)
+    const customerUser = await Customer.findById(customer._id).populate('userId');
+    const io = getIO();
+    if (io && customerUser?.userId?._id) {
+      io.to(`user_${customerUser.userId._id}`).emit('call:incoming', {
+        callSessionId: callSession._id.toString(),
+        orderId: orderId.toString(),
+        partnerName: partner.name || 'Delivery partner',
+      });
+    }
+
     await notificationService.sendToCustomer(customer, 'INCOMING_CALL', {
       title: 'Incoming Call',
       body: 'Your delivery partner is calling you.',

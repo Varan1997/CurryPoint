@@ -4,8 +4,11 @@ import { useSelector } from 'react-redux';
 import * as Notifications from 'expo-notifications';
 import { notificationAPI } from '../../services/api';
 import { getItem, setItem } from '../../utils/storage';
-import { navigate } from '../../navigation/navigationRef';
+import { io } from 'socket.io-client';
+import { navigate, navigationRef } from '../../navigation/navigationRef';
+import { API_BASE_URL, STORAGE_KEYS } from '../../constants';
 
+const SOCKET_URL = API_BASE_URL.replace('/api/v1', '');
 const SEEN_KEY = 'seenNotificationIds';
 const POLL_MS = 20000;
 
@@ -28,6 +31,7 @@ export default function NotificationBridge() {
       const type = String(data?.type || '');
       const callSessionId = data?.callSessionId;
       if (type === 'INCOMING_CALL' && callSessionId) {
+        if (navigationRef.getCurrentRoute?.()?.name === 'IncomingCall') return;
         navigate('IncomingCall', { callSessionId: String(callSessionId), orderId: data?.orderId ? String(data.orderId) : undefined });
       }
     };
@@ -87,6 +91,34 @@ export default function NotificationBridge() {
       active = false;
       clearInterval(interval);
       responseSub?.remove?.();
+    };
+  }, [token]);
+
+  // Real-time incoming call signal from the backend (instant ring while app is open).
+  useEffect(() => {
+    if (Platform.OS === 'web' || !token) return undefined;
+    let socket = null;
+    let active = true;
+    (async () => {
+      try {
+        const authToken = await getItem(STORAGE_KEYS.ACCESS_TOKEN);
+        if (!active || !authToken) return;
+        socket = io(SOCKET_URL, { auth: { token: authToken }, transports: ['websocket'] });
+        socket.on('call:incoming', ({ callSessionId, orderId }) => {
+          if (!callSessionId) return;
+          if (navigationRef.getCurrentRoute?.()?.name === 'IncomingCall') return;
+          navigate('IncomingCall', {
+            callSessionId: String(callSessionId),
+            orderId: orderId ? String(orderId) : undefined,
+          });
+        });
+      } catch (err) {
+        console.warn('[CallBridge] connect failed:', err?.message || err);
+      }
+    })();
+    return () => {
+      active = false;
+      try { socket?.disconnect(); } catch {}
     };
   }, [token]);
 

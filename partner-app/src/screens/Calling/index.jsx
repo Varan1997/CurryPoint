@@ -40,6 +40,7 @@ export default function CallingScreen({ navigation, route }) {
   const socketRef = useRef(null);
   const pcRef = useRef(null);
   const localStreamRef = useRef(null);
+  const pendingCandidatesRef = useRef([]);
   const endedRef = useRef(false);
   const acceptedRef = useRef(false);
   const insets = useSafeAreaInsets();
@@ -165,8 +166,12 @@ export default function CallingScreen({ navigation, route }) {
         socket.on('call:answer', async ({ answer }) => {
           if (!mounted || !pcRef.current || !answer) return;
           try {
-            const { RTCSessionDescription } = getWebRTC();
+            const { RTCSessionDescription, RTCIceCandidate } = getWebRTC();
             await pcRef.current.setRemoteDescription(new RTCSessionDescription(answer));
+            const queued = pendingCandidatesRef.current.splice(0);
+            for (const candidate of queued) {
+              try { await pcRef.current.addIceCandidate(new RTCIceCandidate(candidate)); } catch {}
+            }
             setStatus('connected');
             startTimer();
           } catch (err) {
@@ -175,7 +180,11 @@ export default function CallingScreen({ navigation, route }) {
         });
 
         socket.on('call:ice-candidate', async ({ candidate }) => {
-          if (!mounted || !pcRef.current || !candidate) return;
+          if (!mounted || !candidate) return;
+          if (!pcRef.current) {
+            pendingCandidatesRef.current.push(candidate);
+            return;
+          }
           try {
             const { RTCIceCandidate } = getWebRTC();
             await pcRef.current.addIceCandidate(new RTCIceCandidate(candidate));

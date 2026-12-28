@@ -41,6 +41,7 @@ export default function IncomingCallScreen({ navigation, route }) {
   const socketRef = useRef(null);
   const pcRef = useRef(null);
   const localStreamRef = useRef(null);
+  const pendingCandidatesRef = useRef([]);
   const endedRef = useRef(false);
   const acceptedRef = useRef(false);
   const pulseAnim = useRef(new Animated.Value(1)).current;
@@ -92,6 +93,14 @@ export default function IncomingCallScreen({ navigation, route }) {
     return pc;
   };
 
+  const flushPendingCandidates = async (pc) => {
+    const { RTCIceCandidate } = getWebRTC();
+    const queued = pendingCandidatesRef.current.splice(0);
+    for (const candidate of queued) {
+      try { await pc.addIceCandidate(new RTCIceCandidate(candidate)); } catch {}
+    }
+  };
+
   const handleOffer = async (offer) => {
     try {
       if (!offer) return;
@@ -101,6 +110,7 @@ export default function IncomingCallScreen({ navigation, route }) {
       stream.getTracks().forEach((track) => pc.addTrack(track, stream));
       const { RTCSessionDescription } = getWebRTC();
       await pc.setRemoteDescription(new RTCSessionDescription(offer));
+      await flushPendingCandidates(pc);
       const answer = await pc.createAnswer();
       await pc.setLocalDescription(answer);
       socketRef.current?.emit('call:answer', { callSessionId, answer: pc.localDescription || answer });
@@ -131,7 +141,11 @@ export default function IncomingCallScreen({ navigation, route }) {
       });
 
       socket.on('call:ice-candidate', async ({ candidate }) => {
-        if (!pcRef.current || !candidate) return;
+        if (!candidate) return;
+        if (!pcRef.current) {
+          pendingCandidatesRef.current.push(candidate);
+          return;
+        }
         try {
           const { RTCIceCandidate } = getWebRTC();
           await pcRef.current.addIceCandidate(new RTCIceCandidate(candidate));

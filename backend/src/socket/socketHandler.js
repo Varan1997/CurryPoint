@@ -33,7 +33,11 @@ const etaMinutes = (meters) => {
  *   - Call session management
  *   - Live delivery tracking (partner location -> customer)
  */
+let ioInstance = null;
+const getIO = () => ioInstance;
+
 const initSocket = (io) => {
+  ioInstance = io;
   // Authenticate every socket connection
   io.use(async (socket, next) => {
     try {
@@ -295,4 +299,4 @@ const initSocket = (io) => {
   });
 };
 
-module.exports = { initSocket };
+module.exports = { initSocket, getIO };
