@@ -50,15 +50,6 @@ export default function NotificationsScreen({ navigation }) {
     }
   };
 
-  const markAllRead = async () => {
-    try {
-      await notificationAPI.markAllRead();
-      setItems((prev) => prev.map((n) => ({ ...n, isRead: true })));
-    } catch {
-      // Ignore offline failures.
-    }
-  };
-
   const deleteNotification = async (id) => {
     const prev = items;
     setItems((cur) => cur.filter((n) => n._id !== id));
@@ -79,9 +70,6 @@ export default function NotificationsScreen({ navigation }) {
           <Ionicons name="arrow-back" size={20} color={colors.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{unreadCount > 0 ? `Notifications (${unreadCount})` : 'Notifications'}</Text>
-        <TouchableOpacity onPress={markAllRead} style={styles.readBtn} activeOpacity={0.8}>
-          <Text style={styles.readText}>Read all</Text>
-        </TouchableOpacity>
       </View>
 
       <FlatList
@@ -153,8 +141,6 @@ const makeStyles = (colors, isDark) => StyleSheet.create({
     alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border,
   },
   headerTitle: { flex: 1, fontSize: SIZES.lg, fontWeight: '800', color: colors.text },
-  readBtn: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: RADIUS.md, backgroundColor: colors.primarySoft },
-  readText: { color: colors.primary, fontWeight: '700', fontSize: SIZES.xs },
   list: { padding: 16 },
   card: {
     flexDirection: 'row', backgroundColor: colors.surface, borderRadius: RADIUS.xl,
