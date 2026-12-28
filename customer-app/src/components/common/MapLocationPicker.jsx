@@ -69,6 +69,7 @@ export default function MapLocationPicker({ initialLat, initialLng, onLocationSe
   const styles = makeStyles(colors);
   const webviewRef = useRef(null);
   const searchSeq = useRef(0);
+  const locationRef = useRef({ lat: initialLat, lng: initialLng });
   const [loading, setLoading] = useState(true);
   const [currentLat, setCurrentLat] = useState(initialLat);
   const [currentLng, setCurrentLng] = useState(initialLng);
@@ -79,6 +80,7 @@ export default function MapLocationPicker({ initialLat, initialLng, onLocationSe
   const [searchOpen, setSearchOpen] = useState(false);
 
   const moveTo = (lat, lng, formatted) => {
+    locationRef.current = { lat, lng };
     setCurrentLat(lat);
     setCurrentLng(lng);
     setResults([]);
@@ -107,32 +109,43 @@ export default function MapLocationPicker({ initialLat, initialLng, onLocationSe
     return () => clearTimeout(timer);
   }, []);
 
-  // Search places via OpenStreetMap Nominatim (no API key needed)
+  // Search any place/small shop via OpenStreetMap Nominatim (no API key needed).
+  // Results are biased to the current map area so nearby shops show up first.
   useEffect(() => {
     const text = query.trim();
-    if (text.length < 3) {
+    if (!text) {
       setResults([]);
       setSearching(false);
+      setSearchOpen(false);
       return undefined;
     }
     const seq = ++searchSeq.current;
     setSearching(true);
     const timer = setTimeout(async () => {
       try {
-        const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&accept-language=en&q=${encodeURIComponent(text)}`;
-        const res = await fetch(url, {
-          headers: { Accept: 'application/json', 'User-Agent': 'Curry4U-App/1.0' },
-        });
-        const data = await res.json();
+        const span = 0.6;
+        const { lat, lng } = locationRef.current;
+        const viewbox = `${lng - span},${lat + span},${lng + span},${lat - span}`;
+        const base = `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&extratags=1&limit=10&accept-language=en&bounded=0&viewbox=${encodeURIComponent(viewbox)}&q=${encodeURIComponent(text)}`;
+        const headers = { Accept: 'application/json', 'User-Agent': 'Curry4U-App/1.0' };
+        // Prefer Indian shops/localities; fall back to worldwide if nothing found.
+        let data = await (await fetch(`${base}&countrycodes=in`, { headers })).json();
+        if ((!Array.isArray(data) || !data.length) && seq === searchSeq.current) {
+          data = await (await fetch(base, { headers })).json();
+        }
         if (seq !== searchSeq.current) return;
         const mapped = (Array.isArray(data) ? data : [])
           .filter((p) => Number.isFinite(Number(p.lat)) && Number.isFinite(Number(p.lon)))
           .map((p) => {
             const parts = String(p.display_name || '').split(',').map((s) => s.trim()).filter(Boolean);
+            const kind = p.category && p.category !== 'boundary'
+              ? String(p.type || p.category).replace(/_/g, ' ')
+              : '';
             return {
               id: String(p.place_id || `${p.lat},${p.lon}`),
               title: parts[0] || text,
               subtitle: parts.slice(1, 4).join(', '),
+              kind,
               full: parts.join(', '),
               lat: Number(p.lat),
               lng: Number(p.lon),
@@ -145,13 +158,14 @@ export default function MapLocationPicker({ initialLat, initialLng, onLocationSe
       } finally {
         if (seq === searchSeq.current) setSearching(false);
       }
-    }, 350);
+    }, 600);
     return () => clearTimeout(timer);
   }, [query]);
 
   const onMessage = (event) => {
     try {
       const data = JSON.parse(event.nativeEvent.data);
+      locationRef.current = { lat: data.lat, lng: data.lng };
       setCurrentLat(data.lat);
       setCurrentLng(data.lng);
       onLocationSelect?.({ latitude: data.lat, longitude: data.lng }, undefined, { skipReverse: !!data.skipReverse });
@@ -196,6 +210,12 @@ export default function MapLocationPicker({ initialLat, initialLng, onLocationSe
           ) : null}
         </View>
 
+        {searchOpen && results.length === 0 && !searching && query.trim() ? (
+          <View style={styles.resultsBox}>
+            <Text style={styles.noResults}>No places found for “{query.trim()}”</Text>
+          </View>
+        ) : null}
+
         {searchOpen && results.length > 0 && (
           <View style={styles.resultsBox}>
             <FlatList
@@ -214,7 +234,9 @@ export default function MapLocationPicker({ initialLat, initialLng, onLocationSe
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.resultTitle} numberOfLines={1}>{item.title}</Text>
-                    <Text style={styles.resultSub} numberOfLines={2}>{item.subtitle}</Text>
+                    <Text style={styles.resultSub} numberOfLines={2}>
+                      {[item.kind, item.subtitle].filter(Boolean).join(' • ')}
+                    </Text>
                   </View>
                   <Ionicons name="arrow-forward-outline" size={16} color={colors.textLight} />
                 </TouchableOpacity>
@@ -280,6 +302,7 @@ const makeStyles = (colors) => StyleSheet.create({
   },
   resultTitle: { fontSize: SIZES.sm, fontWeight: '700', color: colors.text },
   resultSub: { fontSize: 11, color: colors.textMid, marginTop: 2 },
+  noResults: { padding: 14, fontSize: SIZES.xs, color: colors.textMid, textAlign: 'center' },
   loadingOverlay: {
     position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
     backgroundColor: colors.surfaceAlt, alignItems: 'center', justifyContent: 'center', gap: 10, zIndex: 100,
