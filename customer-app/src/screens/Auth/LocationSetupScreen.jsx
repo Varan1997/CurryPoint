@@ -24,8 +24,12 @@ export default function LocationSetupScreen({ navigation, route }) {
   const [addressText, setAddressText] = useState('');
   const [pin, setPin] = useState(INITIAL_LOCATION);
 
-  const handleLocationSelect = async (coords) => {
+  const handleLocationSelect = async (coords, formatted, opts) => {
     setPin(coords);
+    if (formatted || opts?.skipReverse) {
+      if (formatted) setAddressText(formatted);
+      return;
+    }
     try {
       const res = await Location.reverseGeocodeAsync(coords);
       const a = res?.[0];
@@ -67,7 +71,7 @@ export default function LocationSetupScreen({ navigation, route }) {
         </TouchableOpacity>
         <Text style={styles.eyebrow}>{mode === 'addAddress' ? 'New address' : 'Step 2 of 3'}</Text>
         <Text style={styles.title}>{mode === 'addAddress' ? 'Pick address location' : 'Confirm your location'}</Text>
-        <Text style={styles.subtitle}>Drag the marker to select your exact location</Text>
+        <Text style={styles.subtitle}>Search a place or drag the marker to select your exact location</Text>
       </LinearGradient>
 
       <View style={styles.mapContainer}>
