@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, FlatList, ActivityIndicator, Alert } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, FlatList, ActivityIndicator } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Location from 'expo-location';
@@ -125,33 +125,6 @@ export default function DeliveryMapScreen({ navigation, route }) {
     setActionOrderId(null);
   };
 
-  const handleDelivered = async (order) => {
-    if (!order) return;
-    Alert.alert('Mark delivered?', `Order #${String(order._id).slice(-6).toUpperCase()} delivered?`, [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delivered',
-        onPress: async () => {
-          setActionOrderId(order._id);
-          try {
-            const { status } = await Location.requestForegroundPermissionsAsync();
-            if (status !== 'granted') throw new Error('Location permission required');
-            const loc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
-            const formData = new FormData();
-            // backend expects photo file; create tiny placeholder marker file not available here.
-            // Use image picker flow in OrderDetails for photo proof. Here we guide partner.
-            navigation.navigate('OrderDetails', { order, group });
-          } catch (e) {
-            Alert.alert('Need photo proof', 'Delivered mark cheyyadaniki photo proof kavali. Order details open chestunna.', [
-              { text: 'OK', onPress: () => navigation.navigate('OrderDetails', { order, group }) }
-            ]);
-          }
-          setActionOrderId(null);
-        },
-      },
-    ]);
-  };
-
   if (loading && !group) {
     return (
       <View style={[styles.container, styles.center, { paddingTop: insets.top }]}>
@@ -180,7 +153,7 @@ export default function DeliveryMapScreen({ navigation, route }) {
     <View style={[styles.container, { paddingTop: insets.top }]}>
       {/* Background - gradient with delivery icon */}
       <LinearGradient
-        colors={['#1a1a2e', '#16213e', '#0f3460']}
+        colors={['#1F2937', '#7F1D1D']}
         style={styles.mapArea}
       >
         <View style={styles.bgContent}>
@@ -193,7 +166,7 @@ export default function DeliveryMapScreen({ navigation, route }) {
         <View style={styles.topInfo}>
           <Text style={styles.topGroupId}>Group #{String(group._id || '').slice(-6).toUpperCase()}</Text>
           <Text style={styles.topCount}>
-            {allDone ? 'All delivered ?' : `Next: Stop ${deliveredOrders.length + 1} of ${sortedOrders.length} · ${pendingOrders.length} left`}
+            {allDone ? 'All delivered ✅' : `Next: Stop ${deliveredOrders.length + 1} of ${sortedOrders.length} · ${pendingOrders.length} left`}
           </Text>
         </View>
       </View>
@@ -219,7 +192,7 @@ export default function DeliveryMapScreen({ navigation, route }) {
               <View style={[styles.listRow, isDelivered && styles.listRowDelivered, isActive && styles.listRowActive]}>
                 <View style={[styles.listNum, { backgroundColor: isDelivered ? `${colors.success}20` : isActive ? `${colors.primary}20` : `${colors.textMuted}20` }]}>
                   <Text style={[styles.listNumText, { color: isDelivered ? colors.success : colors.primary }]}>
-                    {isDelivered ? '?' : index + 1}
+                    {isDelivered ? '✓' : index + 1}
                   </Text>
                 </View>
 

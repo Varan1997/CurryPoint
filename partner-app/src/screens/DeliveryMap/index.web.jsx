@@ -93,12 +93,12 @@ export default function DeliveryMapScreen({ navigation }) {
 
   const points = useMemo(() => {
     const list = [];
-    if (myLocation) list.push({ lat: myLocation.latitude, lng: myLocation.longitude, label: 'You', color: '#ef4444', subtitle: 'Current location' });
+    if (myLocation) list.push({ lat: myLocation.latitude, lng: myLocation.longitude, label: 'You', color: colors.primary, subtitle: 'Current location' });
     sortedOrders.forEach((o, i) => {
       const c = o.deliveryLocation.coordinates;
       const delivered = o.status === 'delivered';
       const active = activeOrder?._id === o._id;
-      list.push({ lat: c[1], lng: c[0], label: delivered ? '✓' : String(i+1), color: delivered ? colors.success : active ? colors.primary : '#94a3b8', subtitle: (o.customerId?.name || 'Customer') + ' - #' + String(o._id).slice(-6).toUpperCase() });
+      list.push({ lat: c[1], lng: c[0], label: delivered ? '✓' : String(i+1), color: delivered ? colors.success : active ? colors.primary : colors.secondaryMid, subtitle: (o.customerId?.name || 'Customer') + ' - #' + String(o._id).slice(-6).toUpperCase() });
     });
     return list;
   }, [myLocation, sortedOrders, activeOrder, colors]);

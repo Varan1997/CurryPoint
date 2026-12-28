@@ -54,11 +54,17 @@ function PushTokenBridge() {
       try {
         const { status } = await Notifications.requestPermissionsAsync();
         if (status !== 'granted') return;
-        const pushToken = await Notifications.getExpoPushTokenAsync({
-          // Local Expo Go build has no EAS projectId. Use the legacy experience ID
-          // so Expo does not attempt a remote EAS update request.
-          experienceId: '@anonymous/dinner-delivery-partner',
-        });
+        let pushToken;
+        try {
+          pushToken = await Notifications.getExpoPushTokenAsync({
+            projectId: 'e3912c62-fe6c-4031-ae98-960b12520e16',
+          });
+        } catch {
+          // Local Expo Go build has no EAS projectId; use the legacy experience ID.
+          pushToken = await Notifications.getExpoPushTokenAsync({
+            experienceId: '@anonymous/dinner-delivery-partner',
+          });
+        }
         if (pushToken?.data) {
           await partnerAPI.updateFcmToken(pushToken.data);
           console.log('[PushToken] Registered partner device');
@@ -74,7 +80,7 @@ function PushTokenBridge() {
 
 function ThemeBridge() {
   const dispatch = useDispatch();
-  const mode = useSelector((s) => s.theme?.mode || 'dark');
+  const mode = useSelector((s) => s.theme?.mode || 'light');
   const hydrated = useSelector((s) => s.theme?.hydrated);
 
   useEffect(() => {
@@ -89,7 +95,7 @@ function ThemeBridge() {
 }
 
 function ThemedStatusBar() {
-  const mode = useSelector((s) => s.theme?.mode || 'dark');
+  const mode = useSelector((s) => s.theme?.mode || 'light');
   return (
     <StatusBar
       style={mode === 'dark' ? 'light' : 'dark'}

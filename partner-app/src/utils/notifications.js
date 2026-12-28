@@ -14,7 +14,7 @@ export async function sendLoginNotification(partnerName) {
     await Notifications.scheduleNotificationAsync({
       content: {
         title: 'Login successful',
-        body: 'Welcome' + (partnerName ? ', ' + partnerName : '') + '! You are logged in to DD Partner.',
+        body: 'Welcome' + (partnerName ? ', ' + partnerName : '') + '! You are logged in to Curry4U Delivery.',
         sound: true,
       },
       trigger: null,

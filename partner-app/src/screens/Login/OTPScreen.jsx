@@ -91,7 +91,7 @@ export default function OTPLoginScreen({ navigation }) {
   };
 
   return (
-    <LinearGradient colors={[colors.secondary, colors.background]} style={[styles.container, { paddingTop: insets.top }]}>
+    <LinearGradient colors={[colors.secondary, colors.heroTo]} style={[styles.container, { paddingTop: insets.top }]}>
       <ThemeToggle style={{ top: insets.top + 12 }} />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.inner}>
         {/* Logo */}
@@ -178,10 +178,6 @@ export default function OTPLoginScreen({ navigation }) {
           )}
         </View>
 
-        {/* Testing Helper - Dev Only */}
-        <View style={styles.devNote}>
-          <Text style={styles.devText}>Tip: Check backend console for OTP code during development</Text>
-        </View>
       </KeyboardAvoidingView>
     </LinearGradient>
   );
@@ -191,10 +187,10 @@ const makeStyles = (colors, isDark) => StyleSheet.create({
   container:    { flex: 1 },
   inner:        { flex: 1, padding: 24, justifyContent: 'center' },
   logoWrap:     { alignItems: 'center', marginBottom: 40 },
-  logoBox:      { width: 90, height: 90, borderRadius: 24, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', marginBottom: 16, shadowColor: colors.primary, shadowOffset:{width:0,height:12}, shadowOpacity:0.4, shadowRadius:20, elevation:12 },
+  logoBox:      { width: 90, height: 90, borderRadius: 24, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', marginBottom: 16, padding: 6, overflow: 'hidden', shadowColor: '#000', shadowOffset:{width:0,height:12}, shadowOpacity:0.25, shadowRadius:20, elevation:12 },
   logoImage:    { width: '100%', height: '100%' },
-  appName:      { fontSize: SIZES.xxxl, fontWeight: '800', color: colors.text },
-  tagline:      { fontSize: SIZES.sm, color: colors.textMid, marginTop: 4 },
+  appName:      { fontSize: SIZES.xxxl, fontWeight: '800', color: colors.white },
+  tagline:      { fontSize: SIZES.sm, color: 'rgba(255,255,255,0.8)', marginTop: 4 },
   card:         { backgroundColor: colors.surface, borderRadius: RADIUS.xxl, padding: 28, ...SHADOWS.md },
   formTitle:    { fontSize: SIZES.xl, fontWeight: '800', color: colors.text, marginBottom: 20 },
   errorBox:     { backgroundColor: colors.errorSoft, borderRadius: RADIUS.md, padding: 12, marginBottom: 16 },
@@ -210,7 +206,5 @@ const makeStyles = (colors, isDark) => StyleSheet.create({
   resendTextDisabled: { color: colors.textLight, fontWeight: '400' },
   changeNumber: { color: colors.primary, fontWeight: '600', fontSize: SIZES.sm, textAlign: 'center', marginTop: 16 },
   note:         { textAlign: 'center', fontSize: SIZES.xs, color: colors.textLight, marginTop: 16 },
-  devNote:      { marginTop: 20, padding: 12, backgroundColor: colors.infoSoft, borderRadius: RADIUS.lg, borderLeftWidth: 3, borderLeftColor: colors.primary },
-  devText:      { fontSize: SIZES.xs, color: colors.primary, fontWeight: '600' },
 });
 

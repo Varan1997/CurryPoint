@@ -30,7 +30,7 @@ export default function AvailabilityScreen({ navigation, route }) {
   };
 
   return (
-    <LinearGradient colors={[colors.secondary, colors.background]} style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom + 24 }]}>
+    <LinearGradient colors={isDark ? [colors.secondary, colors.background] : [colors.primarySoft, colors.background]} style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom + 24 }]}>
       <View style={styles.content}>
         <Text style={styles.time}>⏰</Text>
         <Text style={styles.title}>Availability Confirmation</Text>

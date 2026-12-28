@@ -76,7 +76,7 @@ export default function GroupDetailsScreen({ route, navigation }) {
           <View style={styles.divider} />
           <View style={styles.summaryRow}>
             <Text style={styles.label}>Total Value</Text>
-            <Text style={styles.valueLarge}>â‚¹{calculateTotalAmount()}</Text>
+            <Text style={styles.valueLarge}>₹{calculateTotalAmount()}</Text>
           </View>
           <View style={styles.divider} />
           <View style={styles.summaryRow}>
@@ -96,7 +96,7 @@ export default function GroupDetailsScreen({ route, navigation }) {
               <View key={order._id || index} style={styles.orderCard}>
                 <View style={styles.orderHeader}>
                   <Text style={styles.orderNumber}>Order #{index + 1}</Text>
-                  <Text style={styles.orderAmount}>â‚¹{order.totalAmount}</Text>
+                  <Text style={styles.orderAmount}>₹{order.totalAmount}</Text>
                 </View>
                 
                 <View style={styles.orderDetails}>
@@ -234,6 +234,7 @@ const makeStyles = (colors, isDark) => StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: RADIUS.lg,
+    backgroundColor: `${colors.primary}20`,
   },
   status_available: {
     backgroundColor: `${colors.success}20`,
@@ -241,12 +242,19 @@ const makeStyles = (colors, isDark) => StyleSheet.create({
   status_claimed: {
     backgroundColor: `${colors.primary}20`,
   },
+  status_in_progress: {
+    backgroundColor: `${colors.primary}20`,
+  },
   status_completed: {
     backgroundColor: `${colors.success}20`,
+  },
+  status_returned_available: {
+    backgroundColor: `${colors.warning}20`,
   },
   statusBadgeText: {
     fontWeight: '700',
     fontSize: SIZES.xs,
+    color: colors.primary,
   },
   ordersSection: {
     marginBottom: 20,

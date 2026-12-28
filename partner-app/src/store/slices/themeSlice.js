@@ -4,11 +4,11 @@ import { STORAGE_KEYS } from '../../constants';
 
 export const loadThemeMode = createAsyncThunk('theme/load', async () => {
   const mode = await getItem(STORAGE_KEYS.THEME_MODE);
-  return mode === 'light' ? 'light' : 'dark';
+  return mode === 'dark' ? 'dark' : 'light';
 });
 
 const initialState = {
-  mode: 'dark', // 'dark' | 'light'
+  mode: 'light', // 'dark' | 'light'
   hydrated: false,
 };
 

@@ -80,7 +80,7 @@ const makeStyles = (colors, isDark) => StyleSheet.create({
   title:         { fontSize: SIZES.xl, fontWeight: '800', color: colors.text },
   balanceCard:   { margin: 20, marginTop: 0, backgroundColor: colors.primary, borderRadius: RADIUS.xxl, padding: 28, alignItems: 'center' },
   balanceLabel:  { fontSize: SIZES.sm, color: colors.heroMid, marginBottom: 8 },
-  balanceAmount: { fontSize: 48, fontWeight: '800', color: colors.text, marginBottom: 8 },
+  balanceAmount: { fontSize: 48, fontWeight: '800', color: colors.white, marginBottom: 8 },
   balanceNote:   { fontSize: SIZES.xs, color: colors.heroMid, textAlign: 'center' },
   earnInfo:      { flexDirection: 'row', backgroundColor: colors.surface, marginHorizontal: 20, borderRadius: RADIUS.xl, padding: 16, marginBottom: 24, borderWidth: 1, borderColor: colors.border },
   earnItem:      { flex: 1, alignItems: 'center' },

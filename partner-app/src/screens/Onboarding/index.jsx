@@ -23,21 +23,21 @@ const SLIDES = [
     emoji: '📦',
     title: 'Claim Groups,\nStart Delivering',
     subtitle: 'Claim a delivery group, follow the route on the map, and deliver all orders in one trip.',
-    bg: ['#1D4ED8', '#1E3A8A'],
+    bg: ['#1F2937', '#111827'],
   },
   {
     id: '3',
     emoji: '💰',
     title: 'Earn ₹7\nPer Delivery',
     subtitle: 'Every order you deliver adds to your wallet. Earnings credited daily by 7 AM.',
-    bg: ['#059669', '#065F46'],
+    bg: ['#B91C1C', '#991B1B'],
   },
   {
     id: '4',
     emoji: '📍',
     title: 'Smart Route\nNavigation',
     subtitle: 'Get optimised routes with live map so you can reach every customer quickly and easily.',
-    bg: ['#7C3AED', '#4C1D95'],
+    bg: ['#374151', '#1F2937'],
   },
 ];
 
@@ -75,7 +75,7 @@ export default function OnboardingScreen({ navigation }) {
   };
 
   return (
-    <View style={[styles.container, { paddingBottom: insets.bottom + 20 }]}>
+    <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom + 20 }]}>
       <FlatList
         ref={flatRef}
         data={SLIDES}
