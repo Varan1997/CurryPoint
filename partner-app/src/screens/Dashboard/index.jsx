@@ -370,7 +370,7 @@ export default function DashboardScreen({ navigation }) {
               <Image source={logo} style={styles.guideLogo} resizeMode="contain" />
             </View>
             <Text style={styles.guideStep}>2. Call & ride</Text>
-            <Text style={styles.guideText}>In-app call, number hidden</Text>
+            <Text style={styles.guideText}>Direct phone call to customer</Text>
           </View>
           <View style={styles.guideCard}>
             <Image source={deliveryBg} style={styles.guideImage} resizeMode="cover" />

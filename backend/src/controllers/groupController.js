@@ -67,7 +67,7 @@ exports.claimGroup = async (req, res) => {
 
     // Partner can hold only one active group
     if (partner.activeGroupId) {
-      return error(res, 'You already have an active group. Complete it first.', 409);
+      return error(res, 'Not possible: you already have an active group. Complete and deliver it first.', 409);
     }
 
     const groupId = req.params.id;
