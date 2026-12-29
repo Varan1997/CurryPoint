@@ -78,11 +78,11 @@
     },
     "androidStatusBar": {
       "translucent": true,
-      "backgroundColor": "#00000000",
-      "barStyle": "light-content"
+      "backgroundColor": "#FFFFFF",
+      "barStyle": "dark-content"
     },
     "androidNavigationBar": {
-      "backgroundColor": "#1F1712"
+      "backgroundColor": "#4B2990"
     },
     "owner": "currypoint"
   }

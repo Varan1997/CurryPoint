@@ -56,7 +56,7 @@ const makeStyles = (colors, isDark) => StyleSheet.create({
 
   primary:     { backgroundColor: colors.primary },
   secondary:   { backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: colors.border },
-  danger:      { backgroundColor: '#B43A2E' },
+  danger:      { backgroundColor: '#AC3234' },
   ghost:       { backgroundColor: 'transparent' },
   outline:     { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: colors.primary },
 

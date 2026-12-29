@@ -10,18 +10,18 @@ import { SIZES, SHADOWS } from '../../constants/theme';
 import { format } from 'date-fns';
 
 const TYPE_CONFIG = {
-  ORDER_PLACED:          { icon: 'bag-check-outline', color: '#4BC8C8' },
-  ORDER_CONFIRMED:       { icon: 'checkmark-circle-outline', color: '#4ADE80' },
-  ORDER_OUT_FOR_DELIVERY:{ icon: 'bicycle-outline', color: '#D6B091' },
-  ORDER_DELIVERED:       { icon: 'home-outline', color: '#4ADE80' },
-  ORDER_RETURNED:        { icon: 'return-down-back-outline', color: '#FBBF24' },
-  PAYMENT_SUCCESS:       { icon: 'card-outline', color: '#4ADE80' },
-  PAYMENT_FAILED:        { icon: 'alert-circle-outline', color: '#FCA5A5' },
-  INCOMING_CALL:         { icon: 'call-outline', color: '#4BC8C8' },
-  BOOKING_OPEN:          { icon: 'restaurant-outline', color: '#4BC8C8' },
-  GROUP_AVAILABLE:       { icon: 'people-outline', color: '#D6B091' },
-  ADMIN_BROADCAST:       { icon: 'megaphone-outline', color: '#4BC8C8' },
-  DEFAULT:               { icon: 'notifications-outline', color: '#A69380' },
+  ORDER_PLACED:          { icon: 'bag-check-outline', color: '#5F3CAD' },
+  ORDER_CONFIRMED:       { icon: 'checkmark-circle-outline', color: '#3FA046' },
+  ORDER_OUT_FOR_DELIVERY:{ icon: 'bicycle-outline', color: '#4B2990' },
+  ORDER_DELIVERED:       { icon: 'home-outline', color: '#3FA046' },
+  ORDER_RETURNED:        { icon: 'return-down-back-outline', color: '#B08300' },
+  PAYMENT_SUCCESS:       { icon: 'card-outline', color: '#3FA046' },
+  PAYMENT_FAILED:        { icon: 'alert-circle-outline', color: '#AC3234' },
+  INCOMING_CALL:         { icon: 'call-outline', color: '#5F3CAD' },
+  BOOKING_OPEN:          { icon: 'restaurant-outline', color: '#5F3CAD' },
+  GROUP_AVAILABLE:       { icon: 'people-outline', color: '#4B2990' },
+  ADMIN_BROADCAST:       { icon: 'megaphone-outline', color: '#5F3CAD' },
+  DEFAULT:               { icon: 'notifications-outline', color: '#6E6C72' },
 };
 
 // Swiggy-style clean notification list: flat hairline rows, unread dot, permanent swipe-delete.
@@ -129,7 +129,7 @@ const makeStyles = (colors, isDark) => StyleSheet.create({
   nbody:        { fontSize: SIZES.sm, color: colors.textMid, lineHeight: 19 },
   ntime:        { fontSize: 10, color: colors.textLight, marginTop: 2, fontWeight: '600' },
   dot:          { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.primary },
-  deleteAction: { width: 84, marginVertical: 10, marginLeft: 10, borderRadius: 12, backgroundColor: '#C83E2B', alignItems: 'center', justifyContent: 'center', gap: 4 },
+  deleteAction: { width: 84, marginVertical: 10, marginLeft: 10, borderRadius: 12, backgroundColor: '#AC3234', alignItems: 'center', justifyContent: 'center', gap: 4 },
   deleteActionText: { color: '#FFFFFF', fontSize: SIZES.xs, fontWeight: '800' },
   empty:        { paddingTop: 54, alignItems: 'center' },
   emptyIcon:    { width: 66, height: 66, borderRadius: 18, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center', marginBottom: 16 },

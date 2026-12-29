@@ -21,8 +21,8 @@ const buildHTML = (lat, lng, bg = '#f0f0f0') => `
     body { margin: 0; padding: 0; overflow: hidden; background: ${bg}; }
     #map { width: 100%; height: 100vh; }
     .leaflet-control-zoom { border: none !important; border-radius: 12px !important; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.18) !important; margin: 12px 12px !important; }
-    .leaflet-control-zoom a { width: 34px !important; height: 34px !important; line-height: 34px !important; color: #1DAAAA !important; background: #FFFFFF !important; border-bottom-color: #E7F7F7 !important; font-size: 18px !important; }
-    .leaflet-control-zoom a:hover { background: #E7F7F7 !important; }
+    .leaflet-control-zoom a { width: 34px !important; height: 34px !important; line-height: 34px !important; color: #5F3CAD !important; background: #FFFFFF !important; border-bottom-color: #EFEAF9 !important; font-size: 18px !important; }
+    .leaflet-control-zoom a:hover { background: #EFEAF9 !important; }
   </style>
 </head>
 <body>
@@ -36,7 +36,7 @@ const buildHTML = (lat, lng, bg = '#f0f0f0') => `
     var pinIcon = L.divIcon({
       className: '',
       html: '<div style="position:relative;width:44px;height:54px;">'
-        + '<div style="position:absolute;left:2px;top:0;width:40px;height:40px;border-radius:20px 20px 20px 6px;transform:rotate(-45deg);background:#1DAAAA;border:3px solid #fff;box-shadow:0 8px 16px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;"><svg width="18" height="18" viewBox="0 0 24 24" style="transform:rotate(45deg);"><circle cx="12" cy="12" r="5" fill="#FFFFFF"/></svg></div>'
+        + '<div style="position:absolute;left:2px;top:0;width:40px;height:40px;border-radius:20px 20px 20px 6px;transform:rotate(-45deg);background:#5F3CAD;border:3px solid #fff;box-shadow:0 8px 16px rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;"><svg width="18" height="18" viewBox="0 0 24 24" style="transform:rotate(45deg);"><circle cx="12" cy="12" r="5" fill="#FFFFFF"/></svg></div>'
         + '</div>',
       iconSize:[44,54], iconAnchor:[10,44]
     });

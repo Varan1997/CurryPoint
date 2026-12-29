@@ -37,7 +37,7 @@ export const ONBOARDING_SLIDES = [
     subtitle: 'Homestyle curries cooked fresh every evening and delivered hot to your door.',
     emoji: '🍛',
     tag: 'Fresh & Hot',
-    bg: ['#1DAAAA', '#14878A'],
+    bg: ['#5F3CAD', '#4B2990'],
   },
   {
     id: '2',
@@ -45,7 +45,7 @@ export const ONBOARDING_SLIDES = [
     subtitle: 'Pick your favourites, pay securely, and relax — we handle the rest.',
     emoji: '✨',
     tag: 'Simple Ordering',
-    bg: ['#57371E', '#2E2219'],
+    bg: ['#4B2990', '#3A1F75'],
   },
   {
     id: '3',
@@ -53,6 +53,6 @@ export const ONBOARDING_SLIDES = [
     subtitle: 'See your delivery partner on the map and know exactly when dinner arrives.',
     emoji: '🛵',
     tag: 'Live Tracking',
-    bg: ['#1DAAAA', '#57371E'],
+    bg: ['#5F3CAD', '#7A5CC0'],
   },
 ];
