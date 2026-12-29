@@ -230,12 +230,13 @@ export default function OrderTracking({ navigation, route }) {
 }
 
 const makeStyles = (colors) => StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.surface },
+  container: { flex: 1, backgroundColor: colors.background },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
   loadingIcon: { width: 64, height: 64, borderRadius: 18, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
   loadingText: { color: colors.textMid, fontSize: SIZES.base, fontWeight: '700' },
-  content: { paddingHorizontal: 20, paddingTop: 16 },
-  statusCard: { backgroundColor: colors.surfaceAlt, borderRadius: 14, padding: 16, borderWidth: 1, borderColor: colors.border, marginBottom: 14 },
+  content: { paddingHorizontal: 0, paddingTop: 4 },
+  liveBanner: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.primarySoft, paddingHorizontal: 16, paddingVertical: 12, marginHorizontal: 16, marginTop: 12, borderRadius: 12, borderWidth: 1, borderColor: colors.primary + '30' },
+  statusCard: { backgroundColor: colors.surface, padding: 18, borderRadius: 14, borderWidth: 1, borderColor: colors.border, marginBottom: 14, marginHorizontal: 16, marginTop: 12, ...SHADOWS.sm },
   statusTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   eyebrow: { fontSize: 10, fontWeight: '900', color: colors.primary, letterSpacing: 1, marginBottom: 6 },
   heroTitle: { fontSize: 24, fontWeight: '900', color: colors.text, letterSpacing: -0.4, marginBottom: 4 },
@@ -248,8 +249,8 @@ const makeStyles = (colors) => StyleSheet.create({
   liveDot: { width: 7, height: 7, borderRadius: 4 },
   liveText: { flex: 1, fontSize: SIZES.xs, color: colors.text, fontWeight: '700' },
   liveHint: { fontSize: 10, color: colors.textLight, fontWeight: '600' },
-  mapWrap: { marginBottom: 14, borderRadius: 14, overflow: 'hidden', borderWidth: 1, borderColor: colors.border },
-  card: { backgroundColor: colors.surface, borderTopWidth: 1, borderBottomWidth: 1, borderColor: colors.border, paddingHorizontal: 16, paddingVertical: 16, marginBottom: 14 },
+  mapWrap: { marginBottom: 14, marginHorizontal: 16, borderRadius: 14, overflow: 'hidden', borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
+  card: { backgroundColor: colors.surface, borderRadius: 14, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 16, paddingVertical: 16, marginBottom: 14, marginHorizontal: 16, ...SHADOWS.sm },
   sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   sectionTitle: { fontSize: SIZES.base, fontWeight: '900', color: colors.text, marginBottom: 14 },
   countText: { fontSize: SIZES.xs, color: colors.textLight, fontWeight: '700', marginBottom: 14 },
@@ -273,7 +274,7 @@ const makeStyles = (colors) => StyleSheet.create({
   totalRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 14, borderTopWidth: 1, borderStyle: 'dashed', borderTopColor: colors.border },
   totalLabel: { fontSize: SIZES.base, fontWeight: '800', color: colors.text },
   totalValue: { fontSize: SIZES.lg, fontWeight: '900', color: colors.primary },
-  deliveredCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.successSoft, padding: 14, borderRadius: 10, borderWidth: 1, borderColor: colors.success + '35' },
+  deliveredCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.successSoft, padding: 14, borderRadius: 12, borderWidth: 1, borderColor: colors.success + '35', marginHorizontal: 16, marginBottom: 12, ...SHADOWS.sm },
   deliveredTitle: { fontSize: SIZES.base, fontWeight: '900', color: colors.text, marginBottom: 3 },
   deliveredSub: { fontSize: SIZES.xs, color: colors.textMid },
 });

@@ -94,7 +94,7 @@ export default function RegisterScreen({ navigation }) {
 }
 
 const makeStyles = (colors) => StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.surface },
+  container: { flex: 1, backgroundColor: colors.background },
   scroll: { flexGrow: 1 },
   topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.border },
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
@@ -103,13 +103,13 @@ const makeStyles = (colors) => StyleSheet.create({
   brandTag: { backgroundColor: colors.primarySoft, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8 },
   brandTagText: { fontSize: 10, fontWeight: '900', color: colors.primary, textTransform: 'uppercase', letterSpacing: 0.6 },
   body: { padding: 20, paddingBottom: 32 },
-  foodBanner: { height: 168, borderRadius: 20, overflow: 'hidden', marginBottom: 20, justifyContent: 'flex-end' },
+  foodBanner: { height: 168, borderRadius: 20, overflow: 'hidden', marginBottom: 20, justifyContent: 'flex-end', ...SHADOWS.md },
   foodBannerImg: { borderRadius: 20 },
   foodShade: { backgroundColor: 'rgba(46,34,25,0.68)', padding: 18 },
   foodKicker: { fontSize: 10, fontWeight: '900', color: '#B8ECEC', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 5 },
   foodTitle: { fontSize: 26, fontWeight: '900', color: colors.white, letterSpacing: -0.4, marginBottom: 4 },
   foodSub: { fontSize: SIZES.sm, color: 'rgba(255,255,255,0.84)' },
-  card: { backgroundColor: colors.surface, borderRadius: 18, padding: 20, borderWidth: 1, borderColor: colors.border },
+  card: { backgroundColor: colors.surface, borderRadius: 18, padding: 20, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
   cardTitle: { fontSize: SIZES.xl, fontWeight: '900', color: colors.text, marginBottom: 6, letterSpacing: -0.3 },
   cardSub: { fontSize: SIZES.sm, color: colors.textMid, lineHeight: 20, marginBottom: 22 },
   label: { fontSize: 11, fontWeight: '800', color: colors.textMid, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.8 },

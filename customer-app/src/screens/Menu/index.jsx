@@ -6,7 +6,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { addToCart, removeFromCart, selectCartCount } from '../../store/slices/cartSlice';
 import { menuAPI, scheduleAPI } from '../../services/api';
 import MenuItemCard from '../../components/menu/MenuItemCard';
-import { SIZES } from '../../constants/theme';
+import { SIZES, SHADOWS } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -226,7 +226,7 @@ export default function MenuScreen({ navigation }) {
         <FlatList
           data={items}
           keyExtractor={(i) => i._id}
-          contentContainerStyle={{ paddingBottom: (cartCount > 0 && isBookingOpen ? 130 : 30) + insets.bottom }}
+          contentContainerStyle={{ paddingTop: 8, paddingBottom: (cartCount > 0 && isBookingOpen ? 130 : 30) + insets.bottom }}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
           showsVerticalScrollIndicator={false}
           ListHeaderComponent={() => (
@@ -274,13 +274,13 @@ export default function MenuScreen({ navigation }) {
 }
 
 const makeStyles = (colors) => StyleSheet.create({
-  container:       { flex: 1, backgroundColor: colors.surface },
-  center:          { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, backgroundColor: colors.surface },
+  container:       { flex: 1, backgroundColor: colors.background },
+  center:          { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, backgroundColor: colors.background },
   loadingTitle:    { marginTop: 16, fontSize: SIZES.lg, fontWeight: '900', color: colors.text },
   loadingText:     { marginTop: 6, fontSize: SIZES.sm, color: colors.textLight, textAlign: 'center' },
   centerContent:   { alignItems: 'center', justifyContent: 'center', padding: 36, marginTop: 40 },
   emptyWrap:       { flexGrow: 1, justifyContent: 'center' },
-  header:          { backgroundColor: colors.surface, paddingHorizontal: 20, paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: colors.border },
+  header:          { backgroundColor: colors.surface, paddingHorizontal: 20, paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: colors.border, ...SHADOWS.sm },
   headerTop:       { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16 },
   eyebrow:         { fontSize: 10, fontWeight: '900', color: colors.primary, letterSpacing: 1, marginBottom: 5 },
   headerTitle:     { fontSize: 28, fontWeight: '900', color: colors.text, letterSpacing: -0.6 },
@@ -294,14 +294,14 @@ const makeStyles = (colors) => StyleSheet.create({
   statusChip:      { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 8, paddingVertical: 5, borderRadius: 7 },
   statusDot:       { width: 6, height: 6, borderRadius: 3 },
   statusChipText:  { fontSize: 9, fontWeight: '900', letterSpacing: 0.5 },
-  filterBar:       { flexDirection: 'row', gap: 8, paddingHorizontal: 20, paddingVertical: 12, backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.border },
+  filterBar:       { flexDirection: 'row', gap: 8, paddingHorizontal: 20, paddingVertical: 12, backgroundColor: colors.background },
   filterBtn:       { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 9, borderRadius: 9, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
   filterBtnActive: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
   filterText:      { fontSize: SIZES.sm, fontWeight: '700', color: colors.textMid },
   filterTextActive:{ color: colors.primary, fontWeight: '900' },
   scheduleStrip:   { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 20, paddingVertical: 10, backgroundColor: colors.surfaceAlt, borderBottomWidth: 1, borderBottomColor: colors.border },
   scheduleText:    { flex: 1, fontSize: SIZES.xs, fontWeight: '700', color: colors.textMid },
-  sectionHead:     { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 16, paddingTop: 16, paddingBottom: 6 },
+  sectionHead:     { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingTop: 18, paddingBottom: 10 },
   sectionTitle:    { fontSize: SIZES.md, fontWeight: '900', color: colors.text, letterSpacing: -0.2 },
   countPill:       { fontSize: 11, fontWeight: '800', color: colors.textMid, backgroundColor: colors.surfaceAlt, paddingHorizontal: 9, paddingVertical: 5, borderRadius: 7 },
   emptyIcon:       { width: 72, height: 72, borderRadius: 20, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center', marginBottom: 16 },

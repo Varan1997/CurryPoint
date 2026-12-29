@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Linking } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../utils/theme';
-import { SIZES } from '../../constants/theme';
+import { SIZES, SHADOWS } from '../../constants/theme';
 import { SUPPORT } from '../../constants';
 import Header from '../../components/common/Header';
 
@@ -94,15 +94,15 @@ const rowStyles = StyleSheet.create({
 });
 
 const makeStyles = (colors) => StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.surface },
+  container: { flex: 1, backgroundColor: colors.background },
   content: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 40 },
-  hero: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.surfaceAlt, borderRadius: 14, padding: 16, marginBottom: 22, borderWidth: 1, borderColor: colors.border },
+  hero: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.surface, borderRadius: 14, padding: 16, marginBottom: 22, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
   heroIcon: { width: 46, height: 46, borderRadius: 12, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
   heroTitle: { fontSize: SIZES.lg, fontWeight: '900', color: colors.text, marginBottom: 4 },
   heroSub: { fontSize: SIZES.xs, color: colors.textMid, lineHeight: 17 },
   hours: { fontSize: 10, fontWeight: '900', color: colors.primary, marginTop: 7, letterSpacing: 0.4 },
   sectionLabel: { fontSize: 10, fontWeight: '900', color: colors.textLight, letterSpacing: 1, marginBottom: 8 },
-  card: { backgroundColor: colors.surface, borderTopWidth: 1, borderBottomWidth: 1, borderColor: colors.border, paddingHorizontal: 12, marginBottom: 20 },
+  card: { backgroundColor: colors.surface, borderRadius: 14, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 14, marginBottom: 20, ...SHADOWS.sm },
   topicRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.border },
   topicIcon: { width: 34, height: 34, borderRadius: 9, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
   topicTitle: { fontSize: SIZES.sm, fontWeight: '900', color: colors.text },

@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSelector, useDispatch } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
 import { addToCart, removeFromCart, deleteFromCart, selectCartTotal } from '../../store/slices/cartSlice';
-import { SIZES } from '../../constants/theme';
+import { SIZES, SHADOWS } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
 import VegBadge from '../../components/common/VegBadge';
 import Button from '../../components/common/Button';
@@ -113,11 +113,12 @@ export default function CartScreen({ navigation }) {
 }
 
 const makeStyles = (colors) => StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.surface },
-  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingTop: 16, paddingBottom: 8 },
+  container: { flex: 1, backgroundColor: colors.background },
+  content: { paddingBottom: 10 },
+  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingTop: 16, paddingBottom: 4 },
   sectionLabel: { fontSize: 10, fontWeight: '900', color: colors.textLight, letterSpacing: 1 },
   sectionCount: { fontSize: 11, fontWeight: '800', color: colors.textMid },
-  itemRow: { backgroundColor: colors.surface, paddingHorizontal: 20, paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: colors.border },
+  itemRow: { backgroundColor: colors.surface, paddingHorizontal: 16, paddingVertical: 16, marginHorizontal: 16, marginTop: 10, borderRadius: 14, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
   itemTop: { flexDirection: 'row', alignItems: 'flex-start' },
   itemName: { fontSize: SIZES.base, fontWeight: '900', color: colors.text, marginBottom: 4 },
   itemPrice: { fontSize: SIZES.sm, color: colors.textLight },
@@ -127,7 +128,7 @@ const makeStyles = (colors) => StyleSheet.create({
   qtyControl: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.primarySoft, borderRadius: 9, paddingHorizontal: 6, paddingVertical: 4, borderWidth: 1, borderColor: colors.primary + '45' },
   qtyBtn: { width: 28, height: 28, borderRadius: 7, alignItems: 'center', justifyContent: 'center' },
   qty: { fontSize: SIZES.base, fontWeight: '900', color: colors.primary, minWidth: 18, textAlign: 'center' },
-  summary: { backgroundColor: colors.surface, paddingHorizontal: 20, paddingVertical: 4, borderTopWidth: 1, borderBottomWidth: 1, borderColor: colors.border },
+  summary: { backgroundColor: colors.surface, paddingHorizontal: 16, paddingVertical: 4, marginHorizontal: 16, marginTop: 14, borderRadius: 14, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
   summaryRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 11 },
   summaryLabel: { fontSize: SIZES.sm, color: colors.textMid },
   summaryValue: { fontSize: SIZES.sm, fontWeight: '800', color: colors.text },

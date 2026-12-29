@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { SIZES } from '../../constants/theme';
+import { SIZES, SHADOWS } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
 
 // Swiggy-style flat white app bar: left-aligned back + title, hairline divider.
@@ -35,7 +35,7 @@ export default function Header({ title, subtitle, onBack, right, transparent = f
 }
 
 const makeStyles = (colors, isDark) => StyleSheet.create({
-  container: { backgroundColor: colors.surface, paddingHorizontal: 20, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.border },
+  container: { backgroundColor: colors.surface, paddingHorizontal: 20, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.border, ...SHADOWS.sm },
   transparent: { backgroundColor: 'transparent', borderBottomWidth: 0, position: 'absolute', top: 0, left: 0, right: 0, zIndex: 10 },
   row: { flexDirection: 'row', alignItems: 'center', height: 48, gap: 12 },
   backBtn: { width: 32, height: 40, alignItems: 'center', justifyContent: 'center', marginLeft: -6 },

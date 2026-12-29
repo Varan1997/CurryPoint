@@ -9,7 +9,7 @@ import { customerAPI } from '../../services/api';
 import { setItem } from '../../utils/storage';
 import { STORAGE_KEYS } from '../../constants';
 import { useTheme } from '../../utils/theme';
-import { SIZES } from '../../constants/theme';
+import { SIZES, SHADOWS } from '../../constants/theme';
 import Header from '../../components/common/Header';
 import ConfirmModal from '../../components/common/ConfirmModal';
 
@@ -192,9 +192,9 @@ function Row({ icon, label, value, colors, multiline, isLast }) {
 }
 
 const makeStyles = (colors) => StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.surface },
-  content: { paddingHorizontal: 20, paddingTop: 16 },
-  accountCard: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.surfaceAlt, borderRadius: 14, padding: 16, borderWidth: 1, borderColor: colors.border },
+  container: { flex: 1, backgroundColor: colors.background },
+  content: { paddingHorizontal: 16, paddingTop: 16 },
+  accountCard: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.surface, borderRadius: 14, padding: 16, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
   avatar: { width: 60, height: 60, borderRadius: 14, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   avatarText: { color: colors.white, fontSize: 28, fontWeight: '900' },
   name: { fontSize: SIZES.lg, fontWeight: '900', color: colors.text, marginBottom: 2 },
@@ -204,16 +204,16 @@ const makeStyles = (colors) => StyleSheet.create({
   badgeText: { fontSize: 10, fontWeight: '800' },
   sectionLabelWrap: { paddingTop: 20, paddingBottom: 8 },
   sectionLabel: { fontSize: 10, fontWeight: '900', color: colors.textLight, letterSpacing: 1 },
-  card: { backgroundColor: colors.surface, borderTopWidth: 1, borderBottomWidth: 1, borderColor: colors.border },
+  card: { backgroundColor: colors.surface, borderRadius: 12, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 14, ...SHADOWS.sm },
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 22, marginBottom: 12 },
   sectionSub: { fontSize: SIZES.xs, color: colors.textLight, marginTop: 2 },
   sectionTitle: { fontSize: SIZES.lg, fontWeight: '900', color: colors.text },
   addBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.primary, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8 },
   addBtnText: { color: colors.white, fontWeight: '900', fontSize: SIZES.xs },
-  emptyCard: { backgroundColor: colors.surfaceAlt, borderRadius: 12, padding: 24, borderWidth: 1, borderColor: colors.border, alignItems: 'center' },
+  emptyCard: { backgroundColor: colors.surface, borderRadius: 12, padding: 24, borderWidth: 1, borderColor: colors.border, alignItems: 'center', ...SHADOWS.sm },
   emptyTitle: { fontSize: SIZES.base, fontWeight: '900', color: colors.text, marginTop: 10, marginBottom: 6 },
   emptyText: { color: colors.textMid, fontSize: SIZES.sm, lineHeight: 19, textAlign: 'center' },
-  addrCard: { backgroundColor: colors.surface, borderRadius: 12, padding: 14, borderWidth: 1, borderColor: colors.border, marginBottom: 10 },
+  addrCard: { backgroundColor: colors.surface, borderRadius: 12, padding: 14, borderWidth: 1, borderColor: colors.border, marginBottom: 10, ...SHADOWS.sm },
   addrTop: { flexDirection: 'row', gap: 12 },
   addrIcon: { width: 36, height: 36, borderRadius: 9, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
   addrLabel: { fontSize: SIZES.base, fontWeight: '900', color: colors.text },

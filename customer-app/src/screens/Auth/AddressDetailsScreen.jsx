@@ -244,7 +244,7 @@ function Field({ label, colors, multiline, style, ...props }) {
 }
 
 const makeStyles = (colors) => StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.surface },
+  container: { flex: 1, backgroundColor: colors.background },
   scroll: { flexGrow: 1 },
   topBar: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 20, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.border },
   backBtn: { width: 30, height: 36, alignItems: 'center', justifyContent: 'center', marginLeft: -6 },
@@ -256,7 +256,7 @@ const makeStyles = (colors) => StyleSheet.create({
   locationLabel: { fontSize: 10, fontWeight: '800', color: colors.textMid, textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 3 },
   locationText: { fontSize: SIZES.sm, color: colors.text, lineHeight: 18, fontWeight: '700' },
   changeText: { fontSize: SIZES.xs, fontWeight: '800', color: colors.primary, paddingTop: 3 },
-  card: { backgroundColor: colors.surface, borderRadius: 18, padding: 18, borderWidth: 1, borderColor: colors.border },
+  card: { backgroundColor: colors.surface, borderRadius: 18, padding: 18, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
   errorBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.errorSoft, padding: 11, borderRadius: 10, marginBottom: 12 },
   errorText: { flex: 1, fontSize: SIZES.sm, color: colors.error },
   note: { fontSize: SIZES.xs, color: colors.textLight, textAlign: 'center', marginTop: 16, lineHeight: 18 },

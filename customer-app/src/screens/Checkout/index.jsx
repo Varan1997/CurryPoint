@@ -186,14 +186,16 @@ export default function CheckoutScreen({ navigation }) {
 }
 
 const makeStyles = (colors) => StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.surface },
-  content: { paddingHorizontal: 20 },
+  container: { flex: 1, backgroundColor: colors.background },
+  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingTop: 18, paddingBottom: 8 },
+  sectionLabel: { fontSize: 10, fontWeight: '900', color: colors.textLight, letterSpacing: 1 },
+  content: { paddingHorizontal: 0, paddingTop: 4 },
   section: { marginBottom: 20 },
   sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
   sectionLabel: { fontSize: 10, fontWeight: '900', color: colors.textLight, letterSpacing: 1, marginBottom: 8 },
   sectionTitle: { fontSize: SIZES.md, fontWeight: '900', color: colors.text, letterSpacing: -0.2 },
   addLink: { fontSize: SIZES.xs, fontWeight: '900', color: colors.primary },
-  card: { backgroundColor: colors.surface, borderTopWidth: 1, borderBottomWidth: 1, borderColor: colors.border },
+  card: { backgroundColor: colors.surface, borderRadius: 14, borderWidth: 1, borderColor: colors.border, marginHorizontal: 16, ...SHADOWS.sm },
   addrRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingVertical: 14 },
   addrRowBorder: { borderBottomWidth: 1, borderBottomColor: colors.border },
   currentRow: { borderTopWidth: 1, borderTopColor: colors.border },

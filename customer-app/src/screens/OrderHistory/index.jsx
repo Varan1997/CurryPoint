@@ -6,7 +6,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
 import { fetchMyOrders } from '../../store/slices/orderSlice';
 import OrderStatusBadge from '../../components/order/OrderStatusBadge';
-import { SIZES } from '../../constants/theme';
+import { SIZES, SHADOWS } from '../../constants/theme';
 import { format } from 'date-fns';
 import VegBadge from '../../components/common/VegBadge';
 import Header from '../../components/common/Header';
@@ -92,11 +92,11 @@ export default function OrderHistoryScreen({ navigation }) {
 }
 
 const makeStyles = (colors) => StyleSheet.create({
-  container:  { flex: 1, backgroundColor: colors.surface },
-  list:       { paddingHorizontal: 20 },
-  summaryBar: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.surfaceAlt, padding: 12, borderRadius: 10, marginTop: 14, marginBottom: 8, borderWidth: 1, borderColor: colors.border },
+  container:  { flex: 1, backgroundColor: colors.background },
+  list:       { paddingHorizontal: 16 },
+  summaryBar: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.primarySoft, padding: 12, borderRadius: 10, marginTop: 14, marginBottom: 12, borderWidth: 1, borderColor: colors.primary + '30' },
   summaryText:{ flex: 1, fontSize: SIZES.xs, color: colors.textMid, fontWeight: '600' },
-  card:       { backgroundColor: colors.surface, paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: colors.border },
+  card:       { backgroundColor: colors.surface, padding: 16, borderRadius: 14, borderWidth: 1, borderColor: colors.border, marginBottom: 12, ...SHADOWS.sm },
   cardTop:    { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 },
   orderKicker:{ fontSize: 9, fontWeight: '900', color: colors.textLight, letterSpacing: 0.8, marginBottom: 2 },
   orderId:    { fontSize: SIZES.base, fontWeight: '900', color: colors.text, letterSpacing: 0.2 },
@@ -113,6 +113,6 @@ const makeStyles = (colors) => StyleSheet.create({
   emptyIcon:  { width: 68, height: 68, borderRadius: 18, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
   emptyText:  { fontSize: SIZES.lg, fontWeight: '900', color: colors.text, marginBottom: 8, textAlign: 'center' },
   emptySub:   { fontSize: SIZES.sm, color: colors.textMid, textAlign: 'center', lineHeight: 20 },
-  exploreBtn: { marginTop: 18, backgroundColor: colors.primary, paddingHorizontal: 22, paddingVertical: 12, borderRadius: 10 },
+  exploreBtn: { marginTop: 18, backgroundColor: colors.primary, paddingHorizontal: 22, paddingVertical: 12, borderRadius: 10, ...SHADOWS.sm },
   exploreText:{ color: colors.white, fontWeight: '900', fontSize: SIZES.sm },
 });

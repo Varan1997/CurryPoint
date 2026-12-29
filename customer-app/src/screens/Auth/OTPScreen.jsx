@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
 import { sendOTP, clearError, verifyOTPAndRegister } from '../../store/slices/authSlice';
-import { SIZES } from '../../constants/theme';
+import { SIZES, SHADOWS } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
 import Button from '../../components/common/Button';
 
@@ -198,7 +198,7 @@ export default function OTPScreen({ navigation, route }) {
 }
 
 const makeStyles = (colors) => StyleSheet.create({
-  container:    { flex: 1, backgroundColor: colors.surface },
+  container:    { flex: 1, backgroundColor: colors.background },
   scroll:       { flexGrow: 1 },
   topBar:       { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.border },
   backBtn:      { width: 32, height: 36, alignItems: 'center', justifyContent: 'center', marginLeft: -6 },
@@ -209,7 +209,7 @@ const makeStyles = (colors) => StyleSheet.create({
   title:        { fontSize: 32, fontWeight: '900', color: colors.text, marginBottom: 6, letterSpacing: -0.6 },
   subtitle:     { fontSize: SIZES.sm, color: colors.textMid, lineHeight: 20 },
   mobile:       { color: colors.text, fontWeight: '800' },
-  card:         { backgroundColor: colors.surface, borderRadius: 18, padding: 20, borderWidth: 1, borderColor: colors.border },
+  card:         { backgroundColor: colors.surface, borderRadius: 18, padding: 20, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
   fieldWrap:    { marginBottom: 20 },
   welcomeBox:   { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.successSoft, borderRadius: 10, padding: 12, marginBottom: 18 },
   welcomeText:  { flex: 1, color: colors.text, fontSize: SIZES.sm, fontWeight: '700' },

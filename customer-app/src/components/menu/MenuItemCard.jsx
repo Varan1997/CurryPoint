@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { SIZES } from '../../constants/theme';
+import { SIZES, SHADOWS } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
 import VegBadge from '../common/VegBadge';
 
@@ -63,7 +63,7 @@ export default function MenuItemCard({ item, quantity, onAdd, onRemove, disabled
 }
 
 const makeStyles = (colors, isDark) => StyleSheet.create({
-  row:         { flexDirection: 'row', backgroundColor: colors.surface, paddingVertical: 18, paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: colors.border },
+  row:         { flexDirection: 'row', backgroundColor: colors.surface, marginHorizontal: 16, marginBottom: 11, paddingVertical: 16, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
   rowDisabled: { opacity: 0.68 },
   info:        { flex: 1, paddingRight: 12, justifyContent: 'flex-start' },
   badgeRow:    { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },

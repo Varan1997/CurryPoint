@@ -6,7 +6,7 @@ import { useTheme } from '../../utils/theme';
 import { useDispatch } from 'react-redux';
 import { paymentAPI } from '../../services/api';
 import { clearCart } from '../../store/slices/cartSlice';
-import { SIZES } from '../../constants/theme';
+import { SIZES, SHADOWS } from '../../constants/theme';
 import Header from '../../components/common/Header';
 import Button from '../../components/common/Button';
 import RazorpayCheckout from '../../components/common/RazorpayCheckout';
@@ -209,15 +209,15 @@ export default function PaymentScreen({ navigation, route }) {
 }
 
 const makeStyles = (colors) => StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.surface },
-  content: { paddingHorizontal: 20 },
-  amountHeader: { alignItems: 'center', paddingVertical: 30, borderBottomWidth: 1, borderBottomColor: colors.border, marginBottom: 16 },
+  container: { flex: 1, backgroundColor: colors.background },
+  content: { paddingHorizontal: 0, paddingTop: 4 },
+  amountHeader: { alignItems: 'center', paddingVertical: 30, marginHorizontal: 16, marginTop: 16, marginBottom: 16, backgroundColor: colors.surface, borderRadius: 16, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
   heroKicker: { color: colors.primary, fontSize: 10, fontWeight: '900', letterSpacing: 1.2, marginBottom: 8 },
   amount: { fontSize: 46, fontWeight: '900', color: colors.text, letterSpacing: -1 },
   orderId: { fontSize: SIZES.sm, color: colors.textMid, marginTop: 6, fontWeight: '700' },
   sectionLabelWrap: { paddingBottom: 8 },
   sectionLabel: { fontSize: 10, fontWeight: '900', color: colors.textLight, letterSpacing: 1 },
-  card: { backgroundColor: colors.surface, borderTopWidth: 1, borderBottomWidth: 1, borderColor: colors.border },
+  card: { backgroundColor: colors.surface, borderRadius: 14, borderWidth: 1, borderColor: colors.border, marginHorizontal: 16, ...SHADOWS.sm },
   divider: { height: 1, backgroundColor: colors.border, marginVertical: 12 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   label: { fontSize: SIZES.sm, color: colors.textMid },

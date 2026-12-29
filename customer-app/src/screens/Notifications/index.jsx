@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../utils/theme';
 import { notificationAPI } from '../../services/api';
 import Header from '../../components/common/Header';
-import { SIZES } from '../../constants/theme';
+import { SIZES, SHADOWS } from '../../constants/theme';
 import { format } from 'date-fns';
 
 const TYPE_CONFIG = {
@@ -117,10 +117,10 @@ export default function NotificationsScreen({ navigation }) {
 }
 
 const makeStyles = (colors, isDark) => StyleSheet.create({
-  container:    { flex: 1, backgroundColor: colors.surface },
-  list:         { paddingHorizontal: 20, paddingTop: 8 },
-  card:         { flexDirection: 'row', backgroundColor: colors.surface, paddingVertical: 15, paddingHorizontal: 12, marginHorizontal: -12, alignItems: 'flex-start', gap: 12, borderBottomWidth: 1, borderBottomColor: colors.border },
-  cardUnread:   { backgroundColor: colors.primarySoft },
+  container:    { flex: 1, backgroundColor: colors.background },
+  list:         { paddingHorizontal: 16, paddingTop: 12 },
+  card:         { flexDirection: 'row', backgroundColor: colors.surface, paddingVertical: 14, paddingHorizontal: 12, marginBottom: 10, borderRadius: 12, alignItems: 'flex-start', gap: 12, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
+  cardUnread:   { backgroundColor: colors.primarySoft, borderColor: colors.primary + '40' },
   iconBox:      { width: 40, height: 40, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   text:         { flex: 1, gap: 4 },
   titleRow:     { flexDirection: 'row', alignItems: 'center', gap: 8 },
@@ -129,7 +129,7 @@ const makeStyles = (colors, isDark) => StyleSheet.create({
   nbody:        { fontSize: SIZES.sm, color: colors.textMid, lineHeight: 19 },
   ntime:        { fontSize: 10, color: colors.textLight, marginTop: 2, fontWeight: '600' },
   dot:          { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.primary },
-  deleteAction: { width: 84, marginVertical: 8, marginLeft: 8, borderRadius: 10, backgroundColor: '#C83E2B', alignItems: 'center', justifyContent: 'center', gap: 4 },
+  deleteAction: { width: 84, marginVertical: 10, marginLeft: 10, borderRadius: 12, backgroundColor: '#C83E2B', alignItems: 'center', justifyContent: 'center', gap: 4 },
   deleteActionText: { color: '#FFFFFF', fontSize: SIZES.xs, fontWeight: '800' },
   empty:        { paddingTop: 54, alignItems: 'center' },
   emptyIcon:    { width: 66, height: 66, borderRadius: 18, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center', marginBottom: 16 },

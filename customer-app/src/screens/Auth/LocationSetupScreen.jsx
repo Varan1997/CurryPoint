@@ -107,7 +107,7 @@ export default function LocationSetupScreen({ navigation, route }) {
 }
 
 const makeStyles = (colors) => StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.surface },
+  container: { flex: 1, backgroundColor: colors.background },
   header: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 20, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.border },
   backBtn: { width: 30, height: 36, alignItems: 'center', justifyContent: 'center', marginLeft: -6 },
   eyebrow: { fontSize: 10, fontWeight: '900', color: colors.primary, letterSpacing: 1, marginBottom: 2 },
@@ -115,7 +115,7 @@ const makeStyles = (colors) => StyleSheet.create({
   mapContainer: { flex: 1 },
   bottom: { paddingHorizontal: 16, paddingTop: 12, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border },
   hint: { fontSize: SIZES.xs, color: colors.textLight, marginBottom: 10, fontWeight: '600' },
-  addressCard: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, backgroundColor: colors.surfaceAlt, borderRadius: 12, padding: 12, marginBottom: 12, borderWidth: 1, borderColor: colors.border },
+  addressCard: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, backgroundColor: colors.surface, borderRadius: 12, padding: 12, marginBottom: 12, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
   addressIcon: { width: 34, height: 34, borderRadius: 10, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
   addressLabel: { fontSize: 10, fontWeight: '800', color: colors.textLight, textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 3 },
   addressValue: { fontSize: SIZES.sm, color: colors.text, lineHeight: 19, fontWeight: '700' },

@@ -67,7 +67,7 @@ export default function SplashScreen({ navigation }) {
 }
 
 const makeStyles = (colors) => StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  container: { flex: 1, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center' },
   topAccent: { position: 'absolute', top: 0, left: 0, right: 0, height: 6, backgroundColor: colors.primary },
   logoContainer: { marginBottom: 24 },
   logoBox: { width: 116, height: 116, borderRadius: 28, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', padding: 12, borderWidth: 1.5, borderColor: colors.primary + '30', shadowColor: colors.primary, shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.12, shadowRadius: 22, elevation: 6 },

@@ -5,7 +5,7 @@ import { useTheme } from '../../utils/theme';
 import { Ionicons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
 import { serviceAreaAPI } from '../../services/api';
-import { SIZES } from '../../constants/theme';
+import { SIZES, SHADOWS } from '../../constants/theme';
 import Button from '../../components/common/Button';
 
 export default function LocationVerification({ navigation, route }) {
@@ -126,7 +126,7 @@ export default function LocationVerification({ navigation, route }) {
 }
 
 const makeStyles = (colors) => StyleSheet.create({
-  container:    { flex: 1, backgroundColor: colors.surface },
+  container:    { flex: 1, backgroundColor: colors.background },
   scroll:       { flexGrow: 1 },
   topBar:       { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.border },
   backBtn:      { width: 30, height: 36, alignItems: 'center', justifyContent: 'center', marginLeft: -6 },
@@ -136,7 +136,7 @@ const makeStyles = (colors) => StyleSheet.create({
   eyebrow:      { fontSize: 10, fontWeight: '900', color: colors.primary, letterSpacing: 1.1, marginBottom: 8 },
   title:        { fontSize: 30, fontWeight: '900', color: colors.text, letterSpacing: -0.6, marginBottom: 8 },
   sub:          { fontSize: SIZES.sm, color: colors.textMid, lineHeight: 20 },
-  resultCard:   { backgroundColor: colors.surface, borderRadius: 16, padding: 20, alignItems: 'center', borderWidth: 1, marginTop: 22 },
+  resultCard:   { backgroundColor: colors.surface, borderRadius: 16, padding: 20, alignItems: 'center', borderWidth: 1, marginTop: 22, ...SHADOWS.sm },
   resultTitle:  { fontSize: SIZES.lg, fontWeight: '900', marginTop: 10, marginBottom: 6 },
   resultSub:    { fontSize: SIZES.sm, color: colors.textMid, textAlign: 'center', lineHeight: 20 },
   errorCard:    { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.errorSoft, borderRadius: 12, padding: 13, marginTop: 16 },

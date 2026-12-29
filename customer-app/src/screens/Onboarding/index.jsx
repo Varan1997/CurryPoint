@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, Dimensions, Image } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { SIZES, RADIUS } from '../../constants/theme';
+import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
 import { ONBOARDING_SLIDES } from '../../constants';
 
@@ -109,7 +109,7 @@ const makeStyles = (colors) => StyleSheet.create({
   skipBtn:     { paddingHorizontal: 8, paddingVertical: 6 },
   skipText:    { fontSize: SIZES.sm, color: colors.primary, fontWeight: '800' },
   slide:       { width, flex: 1, paddingHorizontal: 20, paddingTop: 8 },
-  photoCard:   { width: '100%', height: '52%', borderRadius: 22, overflow: 'hidden', backgroundColor: colors.surfaceAlt },
+  photoCard:   { width: '100%', height: '52%', borderRadius: 22, overflow: 'hidden', backgroundColor: colors.surfaceAlt, ...SHADOWS.md },
   slideImage:  { width: '100%', height: '100%' },
   tagPill:     { position: 'absolute', top: 14, left: 14, backgroundColor: colors.surface, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 8 },
   tagPillText: { color: colors.primary, fontSize: 10, fontWeight: '900', textTransform: 'uppercase', letterSpacing: 0.7 },

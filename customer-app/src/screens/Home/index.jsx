@@ -7,7 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { orderAPI, notificationAPI } from '../../services/api';
 import { logoutCustomer } from '../../store/slices/authSlice';
 import { toggleTheme } from '../../store/slices/themeSlice';
-import { SIZES, RADIUS } from '../../constants/theme';
+import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
 import OrderStatusBadge from '../../components/order/OrderStatusBadge';
 import ConfirmModal from '../../components/common/ConfirmModal';
@@ -295,8 +295,8 @@ function QuickTile({ icon, title, sub, onPress, colors }) {
   );
 }
 const stylesTile = {
-  box: { flex: 1, alignItems: 'center', paddingVertical: 14, paddingHorizontal: 6, borderRadius: 14, borderWidth: 1, marginRight: 10 },
-  icon: { width: 42, height: 42, borderRadius: 12, backgroundColor: '#E7F7F7', alignItems: 'center', justifyContent: 'center', marginBottom: 9 },
+  box: { flex: 1, alignItems: 'center', paddingVertical: 15, paddingHorizontal: 6, borderRadius: 14, borderWidth: 1, marginRight: 10, ...SHADOWS.sm },
+  icon: { width: 44, height: 44, borderRadius: 12, backgroundColor: '#E7F7F7', alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
   title: { fontSize: 11, fontWeight: '900', marginBottom: 3 },
   sub: { fontSize: 10, fontWeight: '600' },
 };
@@ -304,12 +304,12 @@ const stylesTile = {
 const makeStyles = (colors, isDark, cardW) => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   content: { paddingHorizontal: 20 },
-  topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.border },
+  topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 14, paddingTop: 4, backgroundColor: colors.background },
   addressBlock: { flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1, paddingRight: 12 },
   deliverLabel: { fontSize: 9, fontWeight: '900', color: colors.primary, letterSpacing: 0.9, marginBottom: 2 },
   deliverText: { fontSize: SIZES.sm, fontWeight: '800', color: colors.text },
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  iconBtn: { width: 38, height: 38, borderRadius: 10, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border },
+  iconBtn: { width: 38, height: 38, borderRadius: 10, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
   iconBtnActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   notifBadge: { position: 'absolute', top: -5, right: -5, minWidth: 17, height: 17, borderRadius: 9, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, borderWidth: 1.5, borderColor: colors.surface },
   notifBadgeText: { color: '#FFFFFF', fontSize: 9, fontWeight: '900', lineHeight: 11 },
@@ -318,11 +318,11 @@ const makeStyles = (colors, isDark, cardW) => StyleSheet.create({
   greeting: { fontSize: SIZES.sm, color: colors.textMid, fontWeight: '600', marginBottom: 2 },
   name: { fontSize: 26, fontWeight: '900', color: colors.text, letterSpacing: -0.5 },
   sub: { fontSize: SIZES.xs, color: colors.textLight, marginTop: 4, fontWeight: '600' },
-  brandMini: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 10 },
+  brandMini: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 10, ...SHADOWS.sm },
   brandLogo: { width: 22, height: 22 },
   brandText: { fontSize: 11, fontWeight: '900', color: colors.text },
-  sliderWrap: { marginBottom: 18 },
-  heroBanner: { borderRadius: 18, overflow: 'hidden', height: 192, width: cardW, backgroundColor: colors.surfaceAlt },
+  sliderWrap: { marginBottom: 22 },
+  heroBanner: { borderRadius: 18, overflow: 'hidden', height: 192, width: cardW, backgroundColor: colors.surfaceAlt, ...SHADOWS.md },
   heroImageStyle: { borderRadius: 18 },
   heroShade: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(17,24,39,0.45)' },
   heroCopy: { padding: 18, flex: 1, justifyContent: 'flex-end', maxWidth: '82%' },
@@ -339,13 +339,13 @@ const makeStyles = (colors, isDark, cardW) => StyleSheet.create({
   sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
   sectionTitle: { fontSize: SIZES.lg, fontWeight: '900', color: colors.text, letterSpacing: -0.3 },
   sectionLink: { fontSize: SIZES.sm, fontWeight: '800', color: colors.primary },
-  emptyCard: { backgroundColor: colors.surface, borderRadius: 16, padding: 24, alignItems: 'center', borderWidth: 1, borderColor: colors.border },
+  emptyCard: { backgroundColor: colors.surface, borderRadius: 16, padding: 24, alignItems: 'center', borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
   emptyIcon: { width: 54, height: 54, borderRadius: 16, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
   emptyTitle: { fontSize: SIZES.base, fontWeight: '900', color: colors.text, marginBottom: 6 },
   emptyText: { fontSize: SIZES.sm, color: colors.textLight, textAlign: 'center', lineHeight: 19 },
   orderNowBtn: { marginTop: 14, backgroundColor: colors.primary, paddingHorizontal: 18, paddingVertical: 10, borderRadius: 10 },
   orderNowText: { color: colors.white, fontWeight: '900', fontSize: SIZES.sm },
-  orderCard: { backgroundColor: colors.surface, borderRadius: 16, padding: 15, marginBottom: 10, borderWidth: 1, borderColor: colors.border },
+  orderCard: { backgroundColor: colors.surface, borderRadius: 16, padding: 15, marginBottom: 10, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
   orderTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10, gap: 12 },
   orderId: { fontSize: SIZES.sm, fontWeight: '900', color: colors.text, marginBottom: 2 },
   orderDate: { fontSize: SIZES.xs, color: colors.textLight },
