@@ -2,7 +2,7 @@
 import { View, Text, FlatList, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { groupAPI } from '../../services/api';
-import { SIZES, RADIUS } from '../../constants/theme';
+import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -163,7 +163,7 @@ export default function GroupDetailsScreen({ route, navigation }) {
 const makeStyles = (colors, isDark) => StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.background,
+    backgroundColor: '#EAEFF7',
   },
   centerContent: {
     justifyContent: 'center',
@@ -175,12 +175,14 @@ const makeStyles = (colors, isDark) => StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 12,
+    backgroundColor: colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    borderBottomColor: '#CFC6E6',
+    ...SHADOWS.sm,
   },
   headerTitle: {
     fontSize: SIZES.lg,
-    fontWeight: '700',
+    fontWeight: '900',
     color: colors.text,
   },
   backBtn: {
@@ -190,6 +192,9 @@ const makeStyles = (colors, isDark) => StyleSheet.create({
     backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 1.5,
+    borderColor: '#CFC6E6',
+    ...SHADOWS.sm,
   },
   content: {
     flex: 1,
@@ -201,8 +206,9 @@ const makeStyles = (colors, isDark) => StyleSheet.create({
     borderRadius: RADIUS.xl,
     padding: 16,
     marginBottom: 20,
-    borderWidth: 1,
-    borderColor: colors.border,
+    borderWidth: 1.5,
+    borderColor: '#CFC6E6',
+    ...SHADOWS.md,
   },
   summaryRow: {
     flexDirection: 'row',
@@ -269,9 +275,10 @@ const makeStyles = (colors, isDark) => StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: RADIUS.lg,
     padding: 14,
-    marginBottom: 10,
-    borderWidth: 1,
-    borderColor: colors.border,
+    marginBottom: 12,
+    borderWidth: 1.5,
+    borderColor: '#CFC6E6',
+    ...SHADOWS.md,
   },
   orderHeader: {
     flexDirection: 'row',
@@ -331,14 +338,16 @@ const makeStyles = (colors, isDark) => StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 12,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
-    backgroundColor: colors.background,
+    borderTopColor: '#CFC6E6',
+    backgroundColor: colors.surface,
+    ...SHADOWS.sm,
   },
   primaryBtn: {
     backgroundColor: colors.primary,
     borderRadius: RADIUS.xl,
     paddingVertical: 14,
     alignItems: 'center',
+    ...SHADOWS.md,
   },
   primaryBtnText: {
     color: colors.white,
