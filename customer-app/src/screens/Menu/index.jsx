@@ -10,7 +10,7 @@ import { SIZES, SHADOWS } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
 import { Ionicons } from '@expo/vector-icons';
 
-// Warm canvas + elevated white store card, filter chips and dish tiles.
+// Light-gray canvas + elevated white store card, filter chips and dish tiles.
 export default function MenuScreen({ navigation }) {
   const { colors, isDark } = useTheme();
   const styles = makeStyles(colors);
@@ -155,39 +155,41 @@ export default function MenuScreen({ navigation }) {
         </TouchableOpacity>
       </View>
 
-      <View style={styles.storeCard}>
-        <View style={styles.storeMain}>
-          <View style={styles.storeThumb}>
-            <Image source={require('../../../assets/images/mixed_curry.jpg')} style={styles.storeThumbImg} resizeMode="cover" />
-          </View>
-          <View style={{ flex: 1 }}>
-            <View style={styles.storeTitleRow}>
-              <Text style={styles.storeName} numberOfLines={1}>Curry4U Kitchen</Text>
-              <View style={[styles.statusChip, { backgroundColor: isBookingOpen ? colors.successSoft : colors.errorSoft }]}>
-                <View style={[styles.statusDot, { backgroundColor: isBookingOpen ? colors.success : colors.error }]} />
-                <Text style={[styles.statusChipText, { color: isBookingOpen ? colors.success : colors.error }]}>
-                  {isBookingOpen ? 'OPEN' : 'CLOSED'}
-                </Text>
-              </View>
+      <View style={styles.storeCardWrap}>
+        <View style={styles.storeCard}>
+          <View style={styles.storeMain}>
+            <View style={styles.storeThumb}>
+              <Image source={require('../../../assets/images/mixed_curry.jpg')} style={styles.storeThumbImg} resizeMode="cover" />
             </View>
-            <Text style={styles.storeMeta} numberOfLines={1}>
-              {startTime && closeTime ? `${startTime} – ${closeTime}` : 'Dinner service'} • Homestyle curries
-            </Text>
-            <Text style={styles.storeSub} numberOfLines={1}>
-              {menu?.name || 'Fresh homestyle curries, made for your dinner.'}
-            </Text>
+            <View style={{ flex: 1 }}>
+              <View style={styles.storeTitleRow}>
+                <Text style={styles.storeName} numberOfLines={1}>Curry4U Kitchen</Text>
+                <View style={[styles.statusChip, { backgroundColor: isBookingOpen ? colors.successSoft : colors.errorSoft }]}>
+                  <View style={[styles.statusDot, { backgroundColor: isBookingOpen ? colors.success : colors.error }]} />
+                  <Text style={[styles.statusChipText, { color: isBookingOpen ? colors.success : colors.error }]}>
+                    {isBookingOpen ? 'OPEN' : 'CLOSED'}
+                  </Text>
+                </View>
+              </View>
+              <Text style={styles.storeMeta} numberOfLines={1}>
+                {startTime && closeTime ? `${startTime} – ${closeTime}` : 'Dinner service'} • Homestyle curries
+              </Text>
+              <Text style={styles.storeSub} numberOfLines={1}>
+                {menu?.name || 'Fresh homestyle curries, made for your dinner.'}
+              </Text>
+            </View>
           </View>
+          {schedule && (
+            <View style={styles.scheduleRow}>
+              <Ionicons name={isBookingOpen ? 'time-outline' : 'lock-closed-outline'} size={14} color={isBookingOpen ? colors.success : colors.error} />
+              <Text style={styles.scheduleText} numberOfLines={1}>
+                {isBookingOpen
+                  ? `Accepting orders until ${closeTime || 'closing time'}`
+                  : `Orders closed • Opens in ${timeUntilOpen || startTime || 'soon'}`}
+              </Text>
+            </View>
+          )}
         </View>
-        {schedule && (
-          <View style={styles.scheduleRow}>
-            <Ionicons name={isBookingOpen ? 'time-outline' : 'lock-closed-outline'} size={14} color={isBookingOpen ? colors.success : colors.error} />
-            <Text style={styles.scheduleText} numberOfLines={1}>
-              {isBookingOpen
-                ? `Accepting orders until ${closeTime || 'closing time'}`
-                : `Orders closed • Opens in ${timeUntilOpen || startTime || 'soon'}`}
-            </Text>
-          </View>
-        )}
       </View>
 
       <View style={styles.filterBar}>
@@ -276,18 +278,23 @@ export default function MenuScreen({ navigation }) {
   );
 }
 
+// Slightly deeper light-gray canvas on Menu so white dish tiles pop clearly.
+const MENU_CANVAS = '#EAEFF7';
+const CARD_EDGE = '#CFC6E6';
+
 const makeStyles = (colors) => StyleSheet.create({
-  container:       { flex: 1, backgroundColor: colors.background },
-  center:          { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, backgroundColor: colors.background },
+  container:       { flex: 1, backgroundColor: MENU_CANVAS },
+  center:          { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, backgroundColor: MENU_CANVAS },
   loadingTitle:    { marginTop: 16, fontSize: SIZES.lg, fontWeight: '900', color: colors.text },
   loadingText:     { marginTop: 6, fontSize: SIZES.sm, color: colors.textLight, textAlign: 'center' },
   centerContent:   { alignItems: 'center', justifyContent: 'center', padding: 36, marginTop: 40 },
   emptyWrap:       { flexGrow: 1, justifyContent: 'center' },
-  topBar:          { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', paddingHorizontal: 20, paddingBottom: 12, backgroundColor: colors.background },
+  topBar:          { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', paddingHorizontal: 20, paddingBottom: 12, backgroundColor: MENU_CANVAS },
   eyebrow:         { fontSize: 10, fontWeight: '900', color: colors.primary, letterSpacing: 1, marginBottom: 4 },
   headerTitle:     { fontSize: 28, fontWeight: '900', color: colors.text, letterSpacing: -0.6 },
   refreshBtn:      { width: 38, height: 38, borderRadius: 10, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', ...SHADOWS.sm },
-  storeCard:       { backgroundColor: colors.surface, marginHorizontal: 16, borderRadius: 16, borderWidth: 1, borderColor: colors.border, overflow: 'hidden', ...SHADOWS.sm },
+  storeCardWrap:   { marginHorizontal: 16, borderRadius: 16, ...SHADOWS.md },
+  storeCard:       { backgroundColor: colors.surface, borderRadius: 16, borderWidth: 1.5, borderColor: CARD_EDGE, overflow: 'hidden' },
   storeMain:       { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 },
   storeThumb:      { width: 52, height: 52, borderRadius: 11, overflow: 'hidden', backgroundColor: colors.surfaceAlt },
   storeThumbImg:   { width: '100%', height: '100%' },
@@ -301,7 +308,7 @@ const makeStyles = (colors) => StyleSheet.create({
   scheduleRow:     { flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 12, paddingVertical: 9, backgroundColor: colors.surfaceAlt, borderTopWidth: 1, borderTopColor: colors.border },
   scheduleText:    { flex: 1, fontSize: SIZES.xs, fontWeight: '700', color: colors.textMid },
   filterBar:       { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingVertical: 14 },
-  filterBtn:       { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 9, borderRadius: 10, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, ...SHADOWS.sm },
+  filterBtn:       { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 9, borderRadius: 10, borderWidth: 1.5, borderColor: CARD_EDGE, backgroundColor: colors.surface, ...SHADOWS.sm },
   filterBtnActive: { borderColor: colors.primary, backgroundColor: colors.primary },
   filterText:      { fontSize: SIZES.sm, fontWeight: '800', color: colors.textMid },
   filterTextActive:{ color: colors.white, fontWeight: '900' },

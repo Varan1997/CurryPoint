@@ -63,7 +63,7 @@ export default function MenuItemCard({ item, quantity, onAdd, onRemove, disabled
 }
 
 const makeStyles = (colors, isDark) => StyleSheet.create({
-  row:         { flexDirection: 'row', backgroundColor: colors.surface, marginHorizontal: 16, marginBottom: 12, paddingVertical: 14, paddingHorizontal: 14, borderRadius: 16, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
+  row:         { flexDirection: 'row', backgroundColor: colors.surface, marginHorizontal: 16, marginBottom: 12, paddingVertical: 14, paddingHorizontal: 14, borderRadius: 16, borderWidth: 1.5, borderColor: '#CFC6E6', ...SHADOWS.md },
   rowDisabled: { opacity: 0.68 },
   info:        { flex: 1, paddingRight: 10, justifyContent: 'flex-start' },
   badgeRow:    { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 8 },

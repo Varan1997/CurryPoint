@@ -22,7 +22,7 @@ export const lightColors = {
   surface:       '#FFFFFF',
   surfaceAlt:    '#F7F6FB',
   surfaceLight:  '#ECEAF4',
-  border:        '#E4E7EE',
+  border:        '#D6DCE7',
   text:          '#25252A',
   textMid:       '#6E6C72',
   textLight:     '#8E8C94',
@@ -119,17 +119,17 @@ export const SIZES = {
 export const SHADOWS = {
   sm: {
     shadowColor: PURPLE_DARK,
-    shadowOffset: { width: 0, height: 3 },
-    shadowOpacity: 0.10,
-    shadowRadius: 8,
-    elevation: 3,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.16,
+    shadowRadius: 10,
+    elevation: 5,
   },
   md: {
     shadowColor: PURPLE_DARK,
     shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.15,
+    shadowOpacity: 0.22,
     shadowRadius: 16,
-    elevation: 6,
+    elevation: 8,
   },
   lg: {
     shadowColor: PURPLE,
