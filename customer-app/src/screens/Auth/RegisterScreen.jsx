@@ -15,11 +15,11 @@ const curryPic = require('../../../assets/images/curry1.jpg');
 const BRONZE_DEEP = '#2E2219';
 const TEAL = '#1DAAAA';
 const TEAL_LIGHT = '#8BE3E3';
-const PAGE_BG = '#BCD4E6';
-const SOFT = '#EAF2F8';
+const PAGE_BG = '#F4F2EE';
+const SOFT = '#F8F7F4';
 const INK = '#2E2219';
 const MUTED = '#6B5B4E';
-const LINE = '#E5D9CA';
+const LINE = '#E2DDD5';
 
 const FEATURES = [
   { icon: 'restaurant-outline', title: 'Fresh homestyle curries', sub: 'Cooked fresh for every dinner service, packed hot.' },
