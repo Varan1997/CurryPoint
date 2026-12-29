@@ -10,6 +10,7 @@ import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
 import { formatDistance } from '../../utils/route';
 import { openOrderInGoogleMaps } from '../../utils/googleMaps';
+import { usePartnerLocationPublisher } from '../../services/usePartnerLocationPublisher';
 import { Ionicons } from '@expo/vector-icons';
 
 

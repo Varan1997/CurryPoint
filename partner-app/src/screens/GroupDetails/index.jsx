@@ -1,22 +1,41 @@
 ﻿import React, { useEffect, useState } from 'react';
-import { View, Text, FlatList, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Ionicons } from '@expo/vector-icons';
 import { groupAPI } from '../../services/api';
 import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
-import { Ionicons } from '@expo/vector-icons';
+
+const ORDER_META = {
+  pending_payment:  { label: 'Pending payment', color: 'warning' },
+  confirmed:        { label: 'Confirmed',        color: 'info' },
+  grouped:          { label: 'Preparing',        color: 'primary' },
+  out_for_delivery: { label: 'Out for delivery', color: 'primary' },
+  delivered:        { label: 'Delivered',        color: 'success' },
+  returned:         { label: 'Returned',         color: 'error' },
+  cancelled:        { label: 'Cancelled',        color: 'error' },
+};
+
+const GROUP_LABELS = {
+  available: 'Available',
+  claimed: 'Claimed',
+  in_progress: 'In progress',
+  completed: 'Completed',
+  returned_available: 'Returned group',
+  returned_claimed: 'Returned group',
+  returned_completed: 'Returned completed',
+};
 
 export default function GroupDetailsScreen({ route, navigation }) {
-  const { colors, isDark } = useTheme();
-  const styles = makeStyles(colors, isDark);
+  const { colors } = useTheme();
+  const styles = makeStyles(colors);
   const { groupId } = route.params;
   const [group, setGroup] = useState(null);
   const [loading, setLoading] = useState(true);
   const insets = useSafeAreaInsets();
 
-  useEffect(() => {
-    loadGroupDetails();
-  }, [groupId]);
+  useEffect(() => { loadGroupDetails(); }, [groupId]);
 
   const loadGroupDetails = async () => {
     setLoading(true);
@@ -46,102 +65,119 @@ export default function GroupDetailsScreen({ route, navigation }) {
     );
   }
 
-  const calculateTotalAmount = () => {
-    return group.orderIds?.reduce((sum, order) => sum + (order.totalAmount || 0), 0) || 0;
-  };
+  const orderList = group.orderIds || [];
+  const totalValue = orderList.reduce((sum, order) => sum + (order.totalAmount || 0), 0);
+  const deliveredCount = orderList.filter((o) => o.status === 'delivered').length;
+  const statusLabel = GROUP_LABELS[group.status] || String(group.status || '').replace(/_/g, ' ');
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <Ionicons name="chevron-back" size={24} color={colors.text} />
+    <View style={styles.container}>
+      {/* App bar */}
+      <View style={[styles.header, { paddingTop: insets.top }]}>
+        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+          <Ionicons name="arrow-back" size={22} color={colors.text} />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Group Details</Text>
-        <View style={{ width: 40 }} />
+        <View style={styles.headerText}>
+          <Text style={styles.headerTitle}>Group Details</Text>
+          <Text style={styles.headerSub}>Group #{String(groupId).slice(-6).toUpperCase()} · {statusLabel}</Text>
+        </View>
+        <View style={styles.headerIcon}>
+          <Ionicons name="layers-outline" size={20} color={colors.primary} />
+        </View>
       </View>
 
-      <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
-        {/* Group Summary Card */}
-        <View style={styles.summaryCard}>
-          <View style={styles.summaryRow}>
-            <Text style={styles.label}>Group ID</Text>
-            <Text style={styles.value}>{groupId.slice(-6).toUpperCase()}</Text>
-          </View>
-          <View style={styles.divider} />
-          <View style={styles.summaryRow}>
-            <Text style={styles.label}>Orders</Text>
-            <Text style={styles.valueLarge}>{group.orderCount}</Text>
-          </View>
-          <View style={styles.divider} />
-          <View style={styles.summaryRow}>
-            <Text style={styles.label}>Total Value</Text>
-            <Text style={styles.valueLarge}>₹{calculateTotalAmount()}</Text>
-          </View>
-          <View style={styles.divider} />
-          <View style={styles.summaryRow}>
-            <Text style={styles.label}>Status</Text>
-            <View style={[styles.statusBadge, styles[`status_${group.status}`]]}>
-              <Text style={styles.statusBadgeText}>{group.status.toUpperCase()}</Text>
+      <ScrollView style={styles.content} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
+        {/* Purple summary hero */}
+        <LinearGradient colors={[colors.primary, colors.primaryDark]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
+          <View style={styles.heroTop}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.heroKicker}>DELIVERY GROUP</Text>
+              <Text style={styles.heroTitle}>#{String(groupId).slice(-6).toUpperCase()}</Text>
+              <Text style={styles.heroSub}>{group.businessUnit?.name || 'Curry4U'}</Text>
+            </View>
+            <View style={styles.heroIconWrap}>
+              <Ionicons name="bicycle-outline" size={24} color="#FFFFFF" />
             </View>
           </View>
+          <View style={styles.heroStats}>
+            <View style={styles.heroStat}>
+              <Text style={styles.heroStatVal}>{orderList.length}</Text>
+              <Text style={styles.heroStatLbl}>ORDERS</Text>
+            </View>
+            <View style={styles.heroDivider} />
+            <View style={styles.heroStat}>
+              <Text style={styles.heroStatVal}>₹{totalValue}</Text>
+              <Text style={styles.heroStatLbl}>TOTAL VALUE</Text>
+            </View>
+            <View style={styles.heroDivider} />
+            <View style={styles.heroStat}>
+              <Text style={styles.heroStatVal}>{deliveredCount}/{orderList.length}</Text>
+              <Text style={styles.heroStatLbl}>DELIVERED</Text>
+            </View>
+          </View>
+        </LinearGradient>
+
+        {/* Orders section */}
+        <View style={styles.sectionHead}>
+          <Text style={styles.sectionTitle}>ORDERS IN GROUP</Text>
+          <View style={styles.sectionCount}>
+            <Text style={styles.sectionCountText}>{orderList.length} order{orderList.length === 1 ? '' : 's'}</Text>
+          </View>
         </View>
 
-        {/* Orders List */}
-        <View style={styles.ordersSection}>
-          <Text style={styles.sectionTitle}>Orders in Group</Text>
-          
-          {group.orderIds && group.orderIds.length > 0 ? (
-            group.orderIds.map((order, index) => (
-              <View key={order._id || index} style={styles.orderCard}>
-                <View style={styles.orderHeader}>
-                  <Text style={styles.orderNumber}>Order #{index + 1}</Text>
-                  <Text style={styles.orderAmount}>₹{order.totalAmount}</Text>
+        {orderList.length > 0 ? orderList.map((order, index) => {
+          const meta = ORDER_META[order.status] || { label: order.status || 'pending', color: 'textMid' };
+          const badgeColor = colors[meta.color] || colors.textMid;
+          return (
+            <View key={order._id || index} style={styles.orderCard}>
+              <View style={styles.orderTop}>
+                <View>
+                  <Text style={styles.orderKicker}>STOP {index + 1}</Text>
+                  <Text style={styles.orderNumber}>Order #{String(order._id || '').slice(-6).toUpperCase()}</Text>
                 </View>
-                
-                <View style={styles.orderDetails}>
-                  <View style={styles.detailRow}>
-                    <Ionicons name="person-outline" size={14} color={colors.textMid} />
-                    <Text style={styles.detailText}>{order.customerId?.name || 'Unknown'}</Text>
-                  </View>
-                  
-                  <View style={styles.detailRow}>
-                    <Ionicons name="list-outline" size={14} color={colors.textMid} />
-                    <Text style={styles.detailText}>{order.items?.length || 0} items</Text>
-                  </View>
-
-                  <View style={styles.detailRow}>
-                    <Ionicons name="location-outline" size={14} color={colors.textMid} />
-                    <Text style={styles.detailText} numberOfLines={1}>
-                      {order.deliveryLocation?.addressLabel || 'Delivery Location'}
-                    </Text>
-                  </View>
-                </View>
-
-                <View style={styles.itemsList}>
-                  {order.items?.map((item, idx) => (
-                    <Text key={idx} style={styles.itemText}>
-                      • {item.name} x{item.quantity}
-                    </Text>
-                  ))}
-                </View>
-
-                <View style={styles.orderStatus}>
-                  <Text style={[styles.statusText, { color: colors.textMid }]}>
-                    Status: <Text style={{ color: colors.primary, fontWeight: '700' }}>{order.status || 'pending'}</Text>
-                  </Text>
+                <View style={[styles.statusBadge, { backgroundColor: badgeColor + '1F' }]}>
+                  <View style={[styles.statusDot, { backgroundColor: badgeColor }]} />
+                  <Text style={[styles.statusBadgeText, { color: badgeColor }]}>{meta.label}</Text>
                 </View>
               </View>
-            ))
-          ) : (
-            <Text style={styles.noOrdersText}>No orders in this group</Text>
-          )}
-        </View>
 
-        <View style={{ height: insets.bottom + 20 }} />
+              {/* Highlighted items */}
+              <View style={styles.itemsBox}>
+                <Text style={styles.itemsBoxLabel}>ITEMS</Text>
+                {(order.items || []).map((item, idx) => (
+                  <View key={idx} style={[styles.itemChip, idx === (order.items?.length || 0) - 1 && { marginBottom: 0 }]}>
+                    <View style={styles.itemQty}><Text style={styles.itemQtyText}>×{item.quantity || 1}</Text></View>
+                    <Text style={styles.itemName} numberOfLines={2}>{item.name || 'Item'}</Text>
+                    <Text style={styles.itemPrice}>₹{Number(item.price || 0) * Number(item.quantity || 1)}</Text>
+                  </View>
+                ))}
+              </View>
+
+              <View style={styles.infoRow}>
+                <Ionicons name="person-outline" size={14} color={colors.primary} />
+                <Text style={styles.infoText} numberOfLines={1}>{order.customerId?.name || 'Unknown customer'}</Text>
+              </View>
+              <View style={styles.infoRow}>
+                <Ionicons name="location-outline" size={14} color={colors.primary} />
+                <Text style={styles.infoText} numberOfLines={2}>{order.deliveryLocation?.addressLabel || 'Delivery location'}</Text>
+              </View>
+
+              <View style={styles.orderBottom}>
+                <Text style={styles.orderTotalLabel}>Order amount</Text>
+                <Text style={styles.orderTotal}>₹{order.totalAmount || 0}</Text>
+              </View>
+            </View>
+          );
+        }) : (
+          <View style={styles.emptyCard}>
+            <Ionicons name="receipt-outline" size={30} color={colors.primary} />
+            <Text style={styles.emptyText}>No orders in this group</Text>
+          </View>
+        )}
+
+        <View style={{ height: 8 }} />
       </ScrollView>
 
-      {/* Action Button */}
       {['available', 'claimed', 'in_progress', 'returned_available'].includes(group.status) && (
         <View style={[styles.actionBar, { paddingBottom: insets.bottom + 12 }]}>
           <TouchableOpacity
@@ -160,203 +196,63 @@ export default function GroupDetailsScreen({ route, navigation }) {
   );
 }
 
-const makeStyles = (colors, isDark) => StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#EAEFF7',
-  },
-  centerContent: {
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    backgroundColor: colors.surface,
-    borderBottomWidth: 1,
-    borderBottomColor: '#CFC6E6',
-    ...SHADOWS.sm,
-  },
-  headerTitle: {
-    fontSize: SIZES.lg,
-    fontWeight: '900',
-    color: colors.text,
-  },
-  backBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: RADIUS.full,
-    backgroundColor: colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1.5,
-    borderColor: '#CFC6E6',
-    ...SHADOWS.sm,
-  },
-  content: {
-    flex: 1,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-  },
-  summaryCard: {
-    backgroundColor: colors.surface,
-    borderRadius: RADIUS.xl,
-    padding: 16,
-    marginBottom: 20,
-    borderWidth: 1.5,
-    borderColor: '#CFC6E6',
-    ...SHADOWS.md,
-  },
-  summaryRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: 8,
-  },
-  divider: {
-    height: 1,
-    backgroundColor: colors.border,
-    marginVertical: 4,
-  },
-  label: {
-    fontSize: SIZES.sm,
-    color: colors.textMid,
-    fontWeight: '500',
-  },
-  value: {
-    fontSize: SIZES.base,
-    fontWeight: '700',
-    color: colors.text,
-  },
-  valueLarge: {
-    fontSize: SIZES.lg,
-    fontWeight: '800',
-    color: colors.primary,
-  },
-  statusBadge: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: RADIUS.lg,
-    backgroundColor: `${colors.primary}20`,
-  },
-  status_available: {
-    backgroundColor: `${colors.success}20`,
-  },
-  status_claimed: {
-    backgroundColor: `${colors.primary}20`,
-  },
-  status_in_progress: {
-    backgroundColor: `${colors.primary}20`,
-  },
-  status_completed: {
-    backgroundColor: `${colors.success}20`,
-  },
-  status_returned_available: {
-    backgroundColor: `${colors.warning}20`,
-  },
-  statusBadgeText: {
-    fontWeight: '700',
-    fontSize: SIZES.xs,
-    color: colors.primary,
-  },
-  ordersSection: {
-    marginBottom: 20,
-  },
-  sectionTitle: {
-    fontSize: SIZES.lg,
-    fontWeight: '800',
-    color: colors.text,
-    marginBottom: 12,
-  },
-  orderCard: {
-    backgroundColor: colors.surface,
-    borderRadius: RADIUS.lg,
-    padding: 14,
-    marginBottom: 12,
-    borderWidth: 1.5,
-    borderColor: '#CFC6E6',
-    ...SHADOWS.md,
-  },
-  orderHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 10,
-  },
-  orderNumber: {
-    fontSize: SIZES.sm,
-    fontWeight: '700',
-    color: colors.text,
-  },
-  orderAmount: {
-    fontSize: SIZES.base,
-    fontWeight: '800',
-    color: colors.primary,
-  },
-  orderDetails: {
-    marginBottom: 10,
-  },
-  detailRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    marginBottom: 6,
-  },
-  detailText: {
-    fontSize: SIZES.sm,
-    color: colors.textMid,
-    flex: 1,
-  },
-  itemsList: {
-    backgroundColor: `${colors.primary}10`,
-    borderRadius: RADIUS.md,
-    padding: 10,
-    marginBottom: 10,
-  },
-  itemText: {
-    fontSize: SIZES.xs,
-    color: colors.text,
-    marginBottom: 4,
-  },
-  orderStatus: {
-    paddingTop: 8,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-  },
-  statusText: {
-    fontSize: SIZES.xs,
-  },
-  noOrdersText: {
-    textAlign: 'center',
-    color: colors.textMid,
-    paddingVertical: 20,
-  },
-  actionBar: {
-    paddingHorizontal: 16,
-    paddingTop: 12,
-    borderTopWidth: 1,
-    borderTopColor: '#CFC6E6',
-    backgroundColor: colors.surface,
-    ...SHADOWS.sm,
-  },
-  primaryBtn: {
-    backgroundColor: colors.primary,
-    borderRadius: RADIUS.xl,
-    paddingVertical: 14,
-    alignItems: 'center',
-    ...SHADOWS.md,
-  },
-  primaryBtnText: {
-    color: colors.white,
-    fontWeight: '800',
-    fontSize: SIZES.base,
-  },
-  errorText: {
-    fontSize: SIZES.lg,
-    color: colors.textMid,
-  },
-});
+const makeStyles = (colors) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: '#EAEFF7' },
+  centerContent: { justifyContent: 'center', alignItems: 'center' },
+  errorText: { fontSize: SIZES.lg, color: colors.textMid, fontWeight: '700' },
 
+  header: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, paddingHorizontal: 20, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: '#CFC6E6', ...SHADOWS.sm },
+  backBtn: { width: 36, height: 40, alignItems: 'center', justifyContent: 'center', marginLeft: -6 },
+  headerText: { flex: 1 },
+  headerTitle: { fontSize: SIZES.lg, fontWeight: '900', color: colors.text, letterSpacing: -0.3 },
+  headerSub: { fontSize: SIZES.xs, color: colors.textLight, fontWeight: '700', marginTop: 2 },
+  headerIcon: { width: 36, height: 36, borderRadius: 10, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+
+  content: { flex: 1, paddingHorizontal: 16, paddingTop: 14 },
+
+  hero: { borderRadius: 20, padding: 18, marginBottom: 18, ...SHADOWS.lg },
+  heroTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, marginBottom: 18 },
+  heroKicker: { fontSize: 9, fontWeight: '900', color: 'rgba(255,255,255,0.75)', letterSpacing: 1.2, marginBottom: 6 },
+  heroTitle: { fontSize: 28, fontWeight: '900', color: '#FFFFFF', letterSpacing: -0.6, marginBottom: 4 },
+  heroSub: { fontSize: SIZES.sm, color: 'rgba(255,255,255,0.85)', fontWeight: '600' },
+  heroIconWrap: { width: 44, height: 44, borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)' },
+  heroStats: { flexDirection: 'row', alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.14)', borderRadius: 14, paddingVertical: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' },
+  heroStat: { flex: 1, alignItems: 'center' },
+  heroStatVal: { fontSize: SIZES.xl, fontWeight: '900', color: '#FFFFFF' },
+  heroStatLbl: { fontSize: 9, fontWeight: '800', color: 'rgba(255,255,255,0.78)', letterSpacing: 0.8, marginTop: 3 },
+  heroDivider: { width: 1, height: 32, backgroundColor: 'rgba(255,255,255,0.28)' },
+
+  sectionHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginHorizontal: 2, marginBottom: 12 },
+  sectionTitle: { fontSize: 11, fontWeight: '900', color: colors.primary, letterSpacing: 1 },
+  sectionCount: { backgroundColor: colors.surface, borderRadius: 8, paddingHorizontal: 9, paddingVertical: 4, borderWidth: 1, borderColor: '#CFC6E6' },
+  sectionCountText: { fontSize: 10, fontWeight: '800', color: colors.primary },
+
+  orderCard: { backgroundColor: colors.surface, borderRadius: 18, padding: 16, marginBottom: 14, borderWidth: 1.5, borderColor: '#CFC6E6', ...SHADOWS.md },
+  orderTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8, marginBottom: 12 },
+  orderKicker: { fontSize: 9, fontWeight: '900', color: colors.textLight, letterSpacing: 1, marginBottom: 3 },
+  orderNumber: { fontSize: SIZES.base, fontWeight: '900', color: colors.text },
+  statusBadge: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 9, paddingVertical: 5, borderRadius: 8 },
+  statusDot: { width: 6, height: 6, borderRadius: 3 },
+  statusBadgeText: { fontSize: 10, fontWeight: '800' },
+
+  itemsBox: { backgroundColor: '#F4F0FB', borderRadius: 12, padding: 10, borderWidth: 1, borderColor: '#DCD5EE', marginBottom: 12 },
+  itemsBoxLabel: { fontSize: 9, fontWeight: '900', color: colors.primary, letterSpacing: 0.9, marginBottom: 8 },
+  itemChip: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.surface, borderRadius: 9, paddingHorizontal: 9, paddingVertical: 8, marginBottom: 6, borderWidth: 1, borderColor: '#E3DCF2' },
+  itemQty: { backgroundColor: colors.primary, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
+  itemQtyText: { fontSize: 10, fontWeight: '900', color: colors.white },
+  itemName: { flex: 1, fontSize: SIZES.sm, fontWeight: '800', color: colors.text },
+  itemPrice: { fontSize: SIZES.sm, fontWeight: '900', color: colors.success },
+
+  infoRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 7 },
+  infoText: { flex: 1, fontSize: SIZES.sm, color: colors.textMid, fontWeight: '600' },
+  orderBottom: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 11, marginTop: 4, borderTopWidth: 1, borderTopColor: colors.border },
+  orderTotalLabel: { fontSize: 10, fontWeight: '800', color: colors.textLight, textTransform: 'uppercase', letterSpacing: 0.5 },
+  orderTotal: { fontSize: SIZES.lg, fontWeight: '900', color: colors.primary },
+
+  emptyCard: { backgroundColor: colors.surface, borderRadius: 18, padding: 30, alignItems: 'center', gap: 10, borderWidth: 1.5, borderColor: '#CFC6E6', ...SHADOWS.md },
+  emptyText: { fontSize: SIZES.base, fontWeight: '800', color: colors.textMid },
+
+  actionBar: { paddingHorizontal: 16, paddingTop: 12, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: '#CFC6E6', ...SHADOWS.sm },
+  primaryBtn: { backgroundColor: colors.primary, borderRadius: 14, paddingVertical: 15, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', ...SHADOWS.md },
+  primaryBtnText: { color: colors.white, fontWeight: '900', fontSize: SIZES.base },
+});
