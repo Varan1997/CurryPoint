@@ -114,12 +114,12 @@ export default function GroupsScreen({ navigation }) {
 }
 
 const makeStyles = (colors, isDark) => StyleSheet.create({
-  container:       { flex: 1, backgroundColor: colors.background },
-  header:          { paddingHorizontal: 20, paddingVertical: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  title:           { fontSize: SIZES.xl, fontWeight: '800', color: colors.text },
-  refreshBtn:      { width: 40, height: 40, borderRadius: RADIUS.full, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  container:       { flex: 1, backgroundColor: '#EAEFF7' },
+  header:          { paddingHorizontal: 20, paddingVertical: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: '#EAEFF7' },
+  title:           { fontSize: SIZES.xl, fontWeight: '900', color: colors.text },
+  refreshBtn:      { width: 40, height: 40, borderRadius: RADIUS.full, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: '#CFC6E6', ...SHADOWS.sm },
   list:            { padding: 16 },
-  card:            { backgroundColor: colors.surface, borderRadius: RADIUS.xl, padding: 20, marginBottom: 12, borderWidth: 1, borderColor: colors.border },
+  card:            { backgroundColor: colors.surface, borderRadius: RADIUS.xl, padding: 20, marginBottom: 14, borderWidth: 1.5, borderColor: '#CFC6E6', ...SHADOWS.md },
   cardTop:         { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 },
   groupId:         { fontSize: SIZES.base, fontWeight: '700', color: colors.text },
   returnBadge:     { backgroundColor: `${colors.warning}20`, borderRadius: RADIUS.sm, paddingHorizontal: 8, paddingVertical: 3, marginTop: 4 },

@@ -488,7 +488,7 @@ const makeStyles = (colors) => StyleSheet.create({
   continueBtnText: { color: colors.white, fontWeight: '800', fontSize: SIZES.xs },
 
   // Claim card
-  claimCard:       { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.surface, borderRadius: 20, padding: 16, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
+  claimCard:       { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.surface, borderRadius: 20, padding: 16, borderWidth: 1.5, borderColor: '#CFC6E6', ...SHADOWS.md },
   claimIconWrap:   { width: 50, height: 50, borderRadius: 16, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
   claimTitle:      { fontSize: SIZES.base, fontWeight: '800', color: colors.text, marginBottom: 3 },
   claimSub:        { fontSize: SIZES.xs, color: colors.textMid, lineHeight: 18 },
@@ -496,13 +496,13 @@ const makeStyles = (colors) => StyleSheet.create({
   // Available groups
   countPill:       { minWidth: 28, paddingHorizontal: 10, height: 28, borderRadius: 14, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
   countPillText:   { color: colors.primary, fontWeight: '900', fontSize: SIZES.xs },
-  groupCard:       { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 18, padding: 16, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm, marginBottom: 10 },
+  groupCard:       { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 18, padding: 16, borderWidth: 1.5, borderColor: '#CFC6E6', ...SHADOWS.md, marginBottom: 12 },
   groupIconWrap:   { width: 44, height: 44, borderRadius: 14, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
   groupName:       { fontSize: SIZES.base, fontWeight: '800', color: colors.text, marginBottom: 3 },
   groupSub:        { fontSize: SIZES.xs, color: colors.textMid },
   claimBadge:      { backgroundColor: colors.primary, paddingHorizontal: 14, paddingVertical: 8, borderRadius: RADIUS.full },
   claimBadgeText:  { color: colors.white, fontWeight: '800', fontSize: SIZES.xs },
-  emptyCard:       { backgroundColor: colors.surface, borderRadius: 18, padding: 28, alignItems: 'center', gap: 10, borderWidth: 1, borderColor: colors.border, marginBottom: 16 },
+  emptyCard:       { backgroundColor: colors.surface, borderRadius: 18, padding: 28, alignItems: 'center', gap: 10, borderWidth: 1.5, borderColor: '#CFC6E6', ...SHADOWS.md, marginBottom: 16 },
   emptyTitle:      { fontSize: SIZES.base, fontWeight: '800', color: colors.text },
   emptySub:        { fontSize: SIZES.sm, color: colors.textLight, textAlign: 'center', lineHeight: 20 },
 
