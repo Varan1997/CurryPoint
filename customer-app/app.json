@@ -5,9 +5,9 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "newArchEnabled": true,
-    "icon": "./assets/images/curry4u_logo_square.png",
+    "icon": "./assets/images/curry4u_icon_safe.png",
     "splash": {
-      "image": "./assets/images/curry4u_logo_square.png",
+      "image": "./assets/images/curry4u_icon_safe.png",
       "resizeMode": "contain",
       "backgroundColor": "#FFFFFF"
     },
@@ -24,7 +24,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/curry4u_logo_square.png",
+        "foregroundImage": "./assets/images/curry4u_adaptive_foreground.png",
         "backgroundColor": "#FFFFFF"
       },
       "package": "com.dinnerdelivery.customer",
@@ -51,7 +51,7 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/curry4u_logo_square.png",
+          "image": "./assets/images/curry4u_icon_safe.png",
           "resizeMode": "contain",
           "backgroundColor": "#FFFFFF"
         }
