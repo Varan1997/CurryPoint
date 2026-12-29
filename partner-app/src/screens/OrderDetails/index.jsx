@@ -1,12 +1,13 @@
 ﻿import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Alert, ScrollView, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator, Linking } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
-import { deliveryAPI, callAPI, groupAPI } from '../../services/api';
+import { deliveryAPI, groupAPI } from '../../services/api';
 import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
 import { openOrderInGoogleMaps } from '../../utils/googleMaps';
+import { showPopup } from '../../components/common/Popup';
 import { Ionicons } from '@expo/vector-icons';
 
 export default function OrderDetailsScreen({ navigation, route }) {
@@ -15,7 +16,6 @@ export default function OrderDetailsScreen({ navigation, route }) {
   const { order, group } = route.params || {};
   const insets = useSafeAreaInsets();
   const [delivering, setDelivering] = useState(false);
-  const [calling, setCalling] = useState(false);
   const [currentOrder, setCurrentOrder] = useState(order);
 
   useEffect(() => {
@@ -29,32 +29,40 @@ export default function OrderDetailsScreen({ navigation, route }) {
   }, [navigation, currentOrder?._id]);
 
   const handleCall = async () => {
-    setCalling(true);
+    const raw = currentOrder?.customerId?.mobile
+      || currentOrder?.customerId?.phone
+      || currentOrder?.customerPhone;
+    if (!raw) {
+      showPopup('Number unavailable', 'Customer phone number is not available for this order.', null, { tone: 'warning' });
+      return;
+    }
+    const digits = String(raw).replace(/[^\d]/g, '');
+    const phone = digits.startsWith('91') && digits.length === 12
+      ? `+${digits}`
+      : `+91${digits.replace(/^0/, '')}`;
+    const telUrl = `tel:${phone}`;
     try {
-      const r = await callAPI.initiate(currentOrder._id);
-      const callSessionId = r.data?.data?.callSessionId;
-      if (!callSessionId) throw new Error('Call session not created');
-      navigation.navigate('Calling', {
-        callSessionId,
-        orderId: currentOrder._id,
-        customerName: currentOrder?.customerId?.name || 'Customer',
-      });
+      const supported = await Linking.canOpenURL(telUrl);
+      if (!supported) {
+        showPopup('Cannot open dialer', 'This device does not support phone calls.', null, { tone: 'warning' });
+        return;
+      }
+      await Linking.openURL(telUrl);
     } catch (err) {
-      console.warn('Call initiation failed:', err?.message || err);
-    } finally {
-      setCalling(false);
+      console.warn('Dialer open failed:', err?.message || err);
+      showPopup('Cannot open dialer', 'Please try again.', null, { tone: 'warning' });
     }
   };
 
   const handleUploadProof = async () => {
     const { status } = await ImagePicker.requestCameraPermissionsAsync();
-    if (status !== 'granted') { Alert.alert('Permission needed', 'Camera permission is required for delivery photo proof.'); return; }
+    if (status !== 'granted') { showPopup('Permission needed', 'Camera permission is required for delivery photo proof.', null, { tone: 'warning' }); return; }
 
     const result = await ImagePicker.launchCameraAsync({ quality: 0.7, allowsEditing: false });
     if (result.canceled) return;
 
     const { status: locStatus } = await Location.requestForegroundPermissionsAsync();
-    if (locStatus !== 'granted') { Alert.alert('Permission needed', 'Location permission is required for delivery proof.'); return; }
+    if (locStatus !== 'granted') { showPopup('Permission needed', 'Location permission is required for delivery proof.', null, { tone: 'warning' }); return; }
     const loc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
 
     setDelivering(true);
@@ -66,7 +74,7 @@ export default function OrderDetailsScreen({ navigation, route }) {
 
       const r = await deliveryAPI.markDelivered(currentOrder._id, formData);
       const msg = r.data?.message || 'Proof saved. Waiting for customer to confirm receipt.';
-      Alert.alert('Proof saved', msg, [
+      showPopup('Proof saved', msg, [
         {
           text: 'OK',
           onPress: async () => {
@@ -120,7 +128,11 @@ export default function OrderDetailsScreen({ navigation, route }) {
             <Text style={styles.cardTitle}>Customer</Text>
           </View>
           <Text style={styles.customerName}>{customerName}</Text>
-          <Text style={styles.muted}>Call via in-app button to contact customer</Text>
+          <Text style={styles.muted}>
+            {currentOrder?.customerId?.mobile
+              ? `+91 ${String(currentOrder.customerId.mobile).replace(/^(\+91|91|0)/, '')} · Tap to call directly`
+              : 'Tap Call customer to open your phone dialer'}
+          </Text>
         </View>
 
         <View style={styles.card}>
@@ -176,12 +188,12 @@ export default function OrderDetailsScreen({ navigation, route }) {
 
         {!isDelivered && (
           <View style={styles.actions}>
-            <TouchableOpacity style={styles.callBtn} onPress={handleCall} disabled={calling || delivering}>
-              {calling ? <ActivityIndicator color={colors.white} /> : <Ionicons name="call" size={18} color={colors.white} />}
-              <Text style={styles.callBtnText}>{calling ? 'Calling...' : 'Call customer'}</Text>
+            <TouchableOpacity style={styles.callBtn} onPress={handleCall} disabled={delivering}>
+              <Ionicons name="call" size={18} color={colors.white} />
+              <Text style={styles.callBtnText}>Call customer</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.deliverBtn} onPress={handleUploadProof} disabled={delivering || calling}>
+            <TouchableOpacity style={styles.deliverBtn} onPress={handleUploadProof} disabled={delivering}>
               {delivering ? <ActivityIndicator color={colors.white} /> : <Ionicons name="camera" size={20} color={colors.white} />}
               <Text style={styles.deliverBtnText}>{delivering ? 'Submitting proof...' : 'Take photo proof'}</Text>
             </TouchableOpacity>

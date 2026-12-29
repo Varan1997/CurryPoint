@@ -45,7 +45,7 @@ exports.getActiveGroup = async (req, res) => {
         path: 'orderIds',
         populate: [
           { path: 'items.menuItem' },
-          { path: 'customerId', select: 'name deliveryLocation' },
+          { path: 'customerId', select: 'name mobile deliveryLocation' },
         ],
       });
 
@@ -142,8 +142,8 @@ exports.getGroup = async (req, res) => {
         path: 'orderIds',
         populate: [
           { path: 'items.menuItem' },
-          // Do NOT expose customer phone number; only location and ID
-          { path: 'customerId', select: 'name deliveryLocation' },
+          // Partner needs the customer's mobile to call via the phone dialer
+          { path: 'customerId', select: 'name mobile deliveryLocation' },
         ],
       });
 
