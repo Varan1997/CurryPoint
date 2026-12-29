@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { View, Text, TextInput, StyleSheet, KeyboardAvoidingView, Platform, ScrollView, Image, ImageBackground } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
@@ -11,12 +11,27 @@ import Button from '../../components/common/Button';
 const logo = require('../../../assets/images/curry4u_logo_no_yellow.png');
 const curryPic = require('../../../assets/images/curry1.jpg');
 
+// Deliberate standalone auth palette — deep bronze hero, white sheet, EatClub teal CTA.
+const BRONZE_DEEP = '#2E2219';
+const TEAL = '#1DAAAA';
+const TEAL_LIGHT = '#8BE3E3';
+const CREAM = '#F3ECE3';
+const INK = '#2E2219';
+const MUTED = '#6B5B4E';
+const LINE = '#E5D9CA';
+
+const FEATURES = [
+  { icon: 'restaurant-outline', title: 'Fresh homestyle curries', sub: 'Cooked fresh for every dinner service, packed hot.' },
+  { icon: 'navigate-outline', title: 'Live delivery tracking', sub: 'See your partner and ETA on the map in real time.' },
+  { icon: 'shield-checkmark-outline', title: 'Private in-app calling', sub: 'Talk to your delivery partner without sharing your number.' },
+];
+
 export default function RegisterScreen({ navigation }) {
   const { colors } = useTheme();
   const styles = makeStyles(colors);
   const dispatch = useDispatch();
   const { loading, error } = useSelector((s) => s.auth);
-  const [mobile, setMobile] = useState('');
+  const [mobile, setMobile] = React.useState('');
   const insets = useSafeAreaInsets();
 
   const handleSendOTP = async () => {
@@ -30,100 +45,139 @@ export default function RegisterScreen({ navigation }) {
 
   return (
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" bounces={false}>
-        <View style={[styles.topBar, { paddingTop: insets.top + 12 }]}>
-          <View style={styles.brandRow}>
-            <Image source={logo} style={styles.brandLogo} resizeMode="contain" />
-            <Text style={styles.brandText}>Curry4U</Text>
-          </View>
-          <View style={styles.brandTag}><Text style={styles.brandTagText}>Fresh & Hot</Text></View>
-        </View>
+      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" bounces={false} showsVerticalScrollIndicator={false}>
+        <ImageBackground source={curryPic} style={styles.hero} imageStyle={styles.heroImg}>
+          <View style={styles.heroShade} />
 
-        <View style={styles.body}>
-          <ImageBackground source={curryPic} style={styles.foodBanner} imageStyle={styles.foodBannerImg}>
-            <View style={styles.foodShade}>
-              <Text style={styles.foodKicker}>Ghar jaisa garma garam</Text>
-              <Text style={styles.foodTitle}>Dinner, sorted.</Text>
-              <Text style={styles.foodSub}>Fresh homestyle curries delivered to your door.</Text>
-            </View>
-          </ImageBackground>
-
-          <View style={styles.card}>
-            <Text style={styles.cardTitle}>Sign in to Curry4U</Text>
-            <Text style={styles.cardSub}>Enter your mobile number to get a one-time code.</Text>
-
-            <Text style={styles.label}>Mobile number</Text>
-            <View style={styles.inputRow}>
-              <View style={styles.prefix}>
-                <Text style={styles.flag}>🇮🇳</Text>
-                <Text style={styles.prefixText}>+91</Text>
+          <View style={[styles.topBar, { paddingTop: insets.top + 12 }]}>
+            <View style={styles.brandRow}>
+              <View style={styles.logoBadge}>
+                <Image source={logo} style={styles.brandLogo} resizeMode="contain" />
               </View>
-              <TextInput
-                style={styles.input}
-                placeholder="10-digit mobile number"
-                keyboardType="number-pad"
-                maxLength={10}
-                value={mobile}
-                onChangeText={(v) => setMobile(v.replace(/\D/g, ''))}
-                placeholderTextColor={colors.textLight}
-              />
-            </View>
-
-            {error ? (
-              <View style={styles.errorBox}>
-                <Ionicons name="information-circle-outline" size={16} color={colors.error} />
-                <Text style={styles.error}>{error}</Text>
+              <View>
+                <Text style={styles.brandName}>Curry4U</Text>
+                <Text style={styles.brandTag}>DINNER DELIVERY</Text>
               </View>
-            ) : null}
-
-            <Button title="Continue" onPress={handleSendOTP} loading={loading} disabled={mobile.length < 10} size="full" style={styles.btn} />
-
-            <View style={styles.trustRow}>
-              <View style={styles.trustItem}><Ionicons name="shield-checkmark-outline" size={14} color={colors.success} /><Text style={styles.trustText}>Secure OTP</Text></View>
-              <View style={styles.trustItem}><Ionicons name="flash-outline" size={14} color={colors.primary} /><Text style={styles.trustText}>Quick login</Text></View>
+            </View>
+            <View style={styles.serviceChip}>
+              <View style={styles.serviceDot} />
+              <Text style={styles.serviceText}>Homestyle</Text>
             </View>
           </View>
 
-          <Text style={styles.terms}>
-            By continuing, you agree to our <Text style={styles.link}>Terms</Text> and <Text style={styles.link}>Privacy Policy</Text>.
+          <Text style={styles.heroKicker}>GHAR JAISA GARMA GARAM</Text>
+          <Text style={styles.heroTitle}>Homestyle dinners,{'\n'}delivered hot.</Text>
+          <Text style={styles.heroDesc}>
+            Fresh curries from the Curry4U kitchen, packed with care and brought right to your doorstep.
           </Text>
+
+          <View style={styles.featureList}>
+            {FEATURES.map((f) => (
+              <View key={f.title} style={styles.featureRow}>
+                <View style={styles.featureIcon}>
+                  <Ionicons name={f.icon} size={17} color={TEAL_LIGHT} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.featureTitle}>{f.title}</Text>
+                  <Text style={styles.featureSub}>{f.sub}</Text>
+                </View>
+              </View>
+            ))}
+          </View>
+        </ImageBackground>
+
+        <View style={styles.sheet}>
+          <View style={styles.sheetHandle} />
+          <Text style={styles.sheetTitle}>Sign in to Curry4U</Text>
+          <Text style={styles.sheetSub}>Enter your mobile number to get a one-time code.</Text>
+
+          <Text style={styles.label}>Mobile number</Text>
+          <View style={styles.inputRow}>
+            <View style={styles.prefix}>
+              <Text style={styles.flag}>🇮🇳</Text>
+              <Text style={styles.prefixText}>+91</Text>
+            </View>
+            <TextInput
+              style={styles.input}
+              placeholder="10-digit mobile number"
+              keyboardType="number-pad"
+              maxLength={10}
+              value={mobile}
+              onChangeText={(v) => setMobile(v.replace(/\D/g, ''))}
+              placeholderTextColor="#9A8C80"
+            />
+          </View>
+
+          {error ? (
+            <View style={styles.errorBox}>
+              <Ionicons name="information-circle-outline" size={16} color={colors.error} />
+              <Text style={styles.error}>{error}</Text>
+            </View>
+          ) : null}
+
+          <Button
+            title="Continue"
+            onPress={handleSendOTP}
+            loading={loading}
+            disabled={mobile.length < 10}
+            size="full"
+            style={styles.btn}
+          />
+
+          <View style={styles.trustRow}>
+            <View style={styles.trustItem}><Ionicons name="shield-checkmark-outline" size={14} color="#16A34A" /><Text style={styles.trustText}>Secure OTP</Text></View>
+            <View style={styles.trustItem}><Ionicons name="flash-outline" size={14} color={TEAL} /><Text style={styles.trustText}>Quick sign in</Text></View>
+          </View>
         </View>
+
+        <Text style={styles.terms}>
+          By continuing, you agree to our <Text style={styles.link}>Terms</Text> and <Text style={styles.link}>Privacy Policy</Text>.
+          {'\n'}Need help? support@curry4u.in
+        </Text>
       </ScrollView>
     </KeyboardAvoidingView>
   );
 }
 
 const makeStyles = (colors) => StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
+  container: { flex: 1, backgroundColor: CREAM },
   scroll: { flexGrow: 1 },
-  topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.border },
-  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  brandLogo: { width: 32, height: 32 },
-  brandText: { fontSize: SIZES.md, fontWeight: '900', color: colors.text, letterSpacing: -0.3 },
-  brandTag: { backgroundColor: colors.primarySoft, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8 },
-  brandTagText: { fontSize: 10, fontWeight: '900', color: colors.primary, textTransform: 'uppercase', letterSpacing: 0.6 },
-  body: { padding: 20, paddingBottom: 32 },
-  foodBanner: { height: 168, borderRadius: 20, overflow: 'hidden', marginBottom: 20, justifyContent: 'flex-end', ...SHADOWS.md },
-  foodBannerImg: { borderRadius: 20 },
-  foodShade: { backgroundColor: 'rgba(46,34,25,0.68)', padding: 18 },
-  foodKicker: { fontSize: 10, fontWeight: '900', color: '#B8ECEC', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 5 },
-  foodTitle: { fontSize: 26, fontWeight: '900', color: colors.white, letterSpacing: -0.4, marginBottom: 4 },
-  foodSub: { fontSize: SIZES.sm, color: 'rgba(255,255,255,0.84)' },
-  card: { backgroundColor: colors.surface, borderRadius: 18, padding: 20, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
-  cardTitle: { fontSize: SIZES.xl, fontWeight: '900', color: colors.text, marginBottom: 6, letterSpacing: -0.3 },
-  cardSub: { fontSize: SIZES.sm, color: colors.textMid, lineHeight: 20, marginBottom: 22 },
-  label: { fontSize: 11, fontWeight: '800', color: colors.textMid, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.8 },
-  inputRow: { flexDirection: 'row', borderWidth: 1.5, borderColor: colors.border, borderRadius: 12, overflow: 'hidden', backgroundColor: colors.inputBg },
-  prefix: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.surfaceAlt, paddingHorizontal: 12, borderRightWidth: 1, borderRightColor: colors.border },
+  hero: { paddingHorizontal: 20, paddingBottom: 44, backgroundColor: BRONZE_DEEP },
+  heroImg: { resizeMode: 'cover' },
+  heroShade: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(46,34,25,0.88)' },
+  topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 30 },
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  logoBadge: { width: 42, height: 42, borderRadius: 12, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', padding: 4 },
+  brandLogo: { width: 34, height: 34 },
+  brandName: { fontSize: SIZES.lg, fontWeight: '900', color: '#FFFFFF', letterSpacing: -0.3 },
+  brandTag: { fontSize: 9, fontWeight: '900', color: TEAL_LIGHT, letterSpacing: 1.2, marginTop: 2 },
+  serviceChip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.16)' },
+  serviceDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#4ADE80' },
+  serviceText: { fontSize: 10, fontWeight: '800', color: '#FFFFFF' },
+  heroKicker: { fontSize: 10, fontWeight: '900', color: TEAL_LIGHT, letterSpacing: 1.4, marginBottom: 8 },
+  heroTitle: { fontSize: 30, fontWeight: '900', color: '#FFFFFF', lineHeight: 36, letterSpacing: -0.6, marginBottom: 10 },
+  heroDesc: { fontSize: SIZES.sm, color: 'rgba(255,255,255,0.78)', lineHeight: 19, marginBottom: 24 },
+  featureList: { gap: 13 },
+  featureRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  featureIcon: { width: 36, height: 36, borderRadius: 10, backgroundColor: 'rgba(29,170,170,0.18)', borderWidth: 1, borderColor: 'rgba(139,227,227,0.25)', alignItems: 'center', justifyContent: 'center' },
+  featureTitle: { fontSize: SIZES.base, fontWeight: '800', color: '#FFFFFF', marginBottom: 2 },
+  featureSub: { fontSize: 11, color: 'rgba(255,255,255,0.68)', lineHeight: 15 },
+  sheet: { backgroundColor: '#FFFFFF', marginHorizontal: 16, marginTop: -26, borderRadius: 22, paddingHorizontal: 20, paddingTop: 18, paddingBottom: 24, borderWidth: 1, borderColor: LINE, ...SHADOWS.md },
+  sheetHandle: { width: 40, height: 4, borderRadius: 2, backgroundColor: LINE, alignSelf: 'center', marginBottom: 16 },
+  sheetTitle: { fontSize: SIZES.xl, fontWeight: '900', color: INK, marginBottom: 5, letterSpacing: -0.3 },
+  sheetSub: { fontSize: SIZES.sm, color: MUTED, lineHeight: 20, marginBottom: 22 },
+  label: { fontSize: 11, fontWeight: '800', color: MUTED, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.8 },
+  inputRow: { flexDirection: 'row', borderWidth: 1.5, borderColor: LINE, borderRadius: 12, overflow: 'hidden', backgroundColor: '#FFFEFC' },
+  prefix: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: CREAM, paddingHorizontal: 12, borderRightWidth: 1, borderRightColor: LINE },
   flag: { fontSize: 15 },
-  prefixText: { fontSize: SIZES.base, fontWeight: '800', color: colors.text },
-  input: { flex: 1, paddingHorizontal: 12, paddingVertical: 14, fontSize: SIZES.md, color: colors.text, fontWeight: '600' },
+  prefixText: { fontSize: SIZES.base, fontWeight: '800', color: INK },
+  input: { flex: 1, paddingHorizontal: 12, paddingVertical: 14, fontSize: SIZES.md, color: INK, fontWeight: '600' },
   errorBox: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12, backgroundColor: colors.errorSoft, padding: 11, borderRadius: 10 },
   error: { flex: 1, fontSize: SIZES.sm, color: colors.error },
-  btn: { marginTop: 22 },
+  btn: { marginTop: 22, backgroundColor: TEAL, borderRadius: 12, ...SHADOWS.sm },
   trustRow: { flexDirection: 'row', justifyContent: 'center', gap: 20, marginTop: 18 },
   trustItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  trustText: { fontSize: SIZES.xs, color: colors.textMid, fontWeight: '700' },
-  terms: { textAlign: 'center', fontSize: SIZES.xs, color: colors.textLight, marginTop: 22, lineHeight: 18, paddingHorizontal: 16 },
-  link: { color: colors.primary, fontWeight: '800' },
+  trustText: { fontSize: SIZES.xs, color: MUTED, fontWeight: '700' },
+  terms: { textAlign: 'center', fontSize: SIZES.xs, color: MUTED, marginTop: 20, marginBottom: 28, lineHeight: 18, paddingHorizontal: 20 },
+  link: { color: TEAL, fontWeight: '800' },
 });
