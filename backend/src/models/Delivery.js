@@ -27,6 +27,10 @@ const deliverySchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    confirmedByCustomer: {
+      type: Boolean,
+      default: false,
+    },
     proofPhotoUrl: {
       type: String,
       default: null,

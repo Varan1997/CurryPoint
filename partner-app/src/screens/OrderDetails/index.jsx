@@ -46,7 +46,7 @@ export default function OrderDetailsScreen({ navigation, route }) {
     }
   };
 
-  const handleMarkDelivered = async () => {
+  const handleUploadProof = async () => {
     const { status } = await ImagePicker.requestCameraPermissionsAsync();
     if (status !== 'granted') { Alert.alert('Permission needed', 'Camera permission is required for delivery photo proof.'); return; }
 
@@ -64,14 +64,15 @@ export default function OrderDetailsScreen({ navigation, route }) {
       formData.append('gpsLat', String(loc.coords.latitude));
       formData.append('gpsLng', String(loc.coords.longitude));
 
-      await deliveryAPI.markDelivered(currentOrder._id, formData);
-      Alert.alert('Delivered ✅', 'Order marked as delivered.', [
+      const r = await deliveryAPI.markDelivered(currentOrder._id, formData);
+      const msg = r.data?.message || 'Proof saved. Waiting for customer to confirm receipt.';
+      Alert.alert('Proof saved', msg, [
         {
           text: 'OK',
           onPress: async () => {
             try {
-              const r = await groupAPI.get(group?._id);
-              navigation.navigate('MainTabs', { screen: 'Map', params: { group: r.data.data } });
+              const gr = await groupAPI.get(group?._id);
+              navigation.navigate('MainTabs', { screen: 'Map', params: { group: gr.data.data } });
             } catch {
               navigation.goBack();
             }
@@ -176,12 +177,12 @@ export default function OrderDetailsScreen({ navigation, route }) {
               <Text style={styles.callBtnText}>{calling ? 'Calling...' : 'Call customer'}</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.deliverBtn} onPress={handleMarkDelivered} disabled={delivering || calling}>
-              {delivering ? <ActivityIndicator color={colors.white} /> : <Ionicons name="checkmark-circle" size={20} color={colors.white} />}
-              <Text style={styles.deliverBtnText}>{delivering ? 'Submitting proof...' : 'Take photo & mark delivered'}</Text>
+            <TouchableOpacity style={styles.deliverBtn} onPress={handleUploadProof} disabled={delivering || calling}>
+              {delivering ? <ActivityIndicator color={colors.white} /> : <Ionicons name="camera" size={20} color={colors.white} />}
+              <Text style={styles.deliverBtnText}>{delivering ? 'Submitting proof...' : 'Take photo proof'}</Text>
             </TouchableOpacity>
 
-            <Text style={styles.proofNote}>Tap "Mark Delivered" to capture a photo and GPS proof. Order status will update to Delivered.</Text>
+            <Text style={styles.proofNote}>Hand over the order, then take photo/GPS proof. The order becomes Delivered only after the customer taps "Taken" in their app.</Text>
           </View>
         )}
 
@@ -190,7 +191,7 @@ export default function OrderDetailsScreen({ navigation, route }) {
             <Ionicons name="checkmark-circle" size={28} color={colors.success} />
             <View style={{ flex: 1 }}>
               <Text style={styles.deliveredTitle}>Order delivered</Text>
-              <Text style={styles.deliveredSub}>This stop is completed. Go back to see the next active order.</Text>
+              <Text style={styles.deliveredSub}>Customer confirmed "Taken". This stop is completed.</Text>
             </View>
           </View>
         )}

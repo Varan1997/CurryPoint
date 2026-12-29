@@ -108,7 +108,7 @@ exports.report = async (req, res) => {
   }
 };
 
-// ─── Partner: Mark order delivered ────────────────────────────────────────────
+// ─── Partner: Upload delivery proof (customer confirms receipt to complete) ───
 exports.markDelivered = async (req, res) => {
   try {
     const { orderId } = req.params;
@@ -123,7 +123,7 @@ exports.markDelivered = async (req, res) => {
 
     const order = await Order.findById(orderId);
     if (!order) return error(res, 'Order not found', 404);
-    if (order.status !== ORDER_STATUS.OUT_FOR_DELIVERY) {
+    if (![ORDER_STATUS.OUT_FOR_DELIVERY, ORDER_STATUS.DELIVERED].includes(order.status)) {
       return error(res, 'Order is not out for delivery', 400);
     }
 
@@ -133,21 +133,16 @@ exports.markDelivered = async (req, res) => {
       return error(res, 'You do not own this order', 403);
     }
 
-    // Idempotency: check no existing delivery record
+    // Attach proof to the existing delivery record, or create a pending one.
+    // Order status becomes DELIVERED only when the customer taps "Taken".
     const existingDelivery = await Delivery.findOne({ orderId });
-    if (existingDelivery && existingDelivery.status === 'delivered') {
-      return error(res, 'Order already marked delivered', 409);
-    }
-
-    // Create or update delivery proof record
     const delivery = await Delivery.findOneAndUpdate(
       { orderId },
       {
         orderId,
         partnerId: partner._id,
         groupId: group._id,
-        status: 'delivered',
-        deliveredAt: new Date(),
+        ...(existingDelivery ? {} : { status: 'pending', deliveredAt: null }),
         proofPhotoUrl: photoUrl,
         gpsLat: parseFloat(gpsLat),
         gpsLng: parseFloat(gpsLng),
@@ -155,39 +150,21 @@ exports.markDelivered = async (req, res) => {
       { upsert: true, new: true }
     );
 
-    // Update order status
-    await Order.findByIdAndUpdate(orderId, { status: ORDER_STATUS.DELIVERED });
-
-    // Notify customer
-    const customer = await Customer.findById(order.customerId);
-    if (customer) {
-      await notificationService.sendToCustomer(customer, 'ORDER_DELIVERED', {
-        title: 'Order Delivered!',
-        body: 'Your order has been delivered. Enjoy your meal!',
-        data: { orderId: orderId.toString() },
+    if (order.status === ORDER_STATUS.OUT_FOR_DELIVERY) {
+      await notificationService.sendToPartner(partner, 'DELIVERY_PROOF_UPLOADED', {
+        title: 'Delivery proof saved',
+        body: 'Waiting for the customer to tap "Taken" to complete this delivery.',
+        data: { orderId: orderId.toString(), groupId: group._id.toString() },
       });
     }
 
-    await notificationService.sendToPartner(partner, 'ORDER_DELIVERED', {
-      title: 'Delivery completed',
-      body: `Order delivered successfully. Proof and location saved.`,
-      data: { orderId: orderId.toString(), groupId: group._id.toString() },
-    });
-
-    // Check if all orders in the group are done
-    const pendingOrders = await Order.countDocuments({
-      groupId: group._id,
-      status: ORDER_STATUS.OUT_FOR_DELIVERY,
-    });
-    if (pendingOrders === 0) {
-      await DeliveryGroup.findByIdAndUpdate(group._id, {
-        status: GROUP_STATUS.COMPLETED,
-        completedAt: new Date(),
-      });
-      await DeliveryPartner.findByIdAndUpdate(partner._id, { activeGroupId: null });
-    }
-
-    return success(res, delivery, 'Order marked as delivered');
+    return success(
+      res,
+      delivery,
+      order.status === ORDER_STATUS.DELIVERED
+        ? 'Delivery proof added'
+        : 'Proof saved. Waiting for customer to confirm receipt.'
+    );
   } catch (err) {
     return error(res, err.message, 500);
   }

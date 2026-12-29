@@ -1,9 +1,12 @@
 const Order = require('../models/Order');
 const Payment = require('../models/Payment');
+const Delivery = require('../models/Delivery');
+const DeliveryGroup = require('../models/DeliveryGroup');
+const DeliveryPartner = require('../models/DeliveryPartner');
 const Customer = require('../models/Customer');
 const BookingSchedule = require('../models/BookingSchedule');
 const MenuItem = require('../models/MenuItem');
-const { SCHEDULE_STATUS, ORDER_STATUS, DELIVERY_CHARGE, PAYMENT_STATUS } = require('../config/constants');
+const { SCHEDULE_STATUS, ORDER_STATUS, GROUP_STATUS, DELIVERY_CHARGE, PAYMENT_STATUS } = require('../config/constants');
 const { isPointInRadius, isPointInPolygon } = require('../utils/geoUtils');
 const ServiceArea = require('../models/ServiceArea');
 const { success, error } = require('../utils/apiResponse');
@@ -233,6 +236,81 @@ exports.cancelOrder = async (req, res) => {
     });
 
     return success(res, order, 'Order cancelled');
+  } catch (err) {
+    return error(res, err.message, 500);
+  }
+};
+
+// ─── Customer: Confirm receipt ("Taken") — the ONLY way to mark delivered ─────
+exports.confirmOrderReceived = async (req, res) => {
+  try {
+    const { customer, order, err } = await findOwnedOrder(req, res);
+    if (err) return err;
+
+    if (order.status === ORDER_STATUS.DELIVERED) {
+      return success(res, order, 'Order already marked delivered');
+    }
+    if (order.status !== ORDER_STATUS.OUT_FOR_DELIVERY) {
+      return error(res, 'Order is not out for delivery yet', 400);
+    }
+
+    const group = order.groupId ? await DeliveryGroup.findById(order.groupId) : null;
+    const partnerId = group?.claimedBy || null;
+
+    // Delivery record drives partner wallet credit; create/update without duplicating.
+    if (partnerId) {
+      await Delivery.findOneAndUpdate(
+        { orderId: order._id },
+        {
+          orderId: order._id,
+          partnerId,
+          groupId: group._id,
+          status: 'delivered',
+          deliveredAt: new Date(),
+          confirmedByCustomer: true,
+        },
+        { upsert: true, new: true }
+      );
+    }
+
+    order.status = ORDER_STATUS.DELIVERED;
+    await order.save();
+
+    await notificationService.sendToCustomer(customer, 'ORDER_DELIVERED', {
+      title: 'Order delivered!',
+      body: 'Thanks for confirming receipt. Enjoy your meal!',
+      data: { orderId: order._id.toString() },
+    });
+
+    if (partnerId) {
+      const partner = await DeliveryPartner.findById(partnerId);
+      if (partner) {
+        await notificationService.sendToPartner(partner, 'ORDER_DELIVERED', {
+          title: 'Customer confirmed receipt',
+          body: `Order #${String(order._id).slice(-8).toUpperCase()} marked delivered by the customer.`,
+          data: { orderId: order._id.toString(), groupId: group._id.toString() },
+        });
+      }
+    }
+
+    // Complete the group only when all its orders are confirmed by customers.
+    if (group) {
+      const remaining = await Order.countDocuments({
+        groupId: group._id,
+        status: ORDER_STATUS.OUT_FOR_DELIVERY,
+      });
+      if (remaining === 0) {
+        await DeliveryGroup.findByIdAndUpdate(group._id, {
+          status: GROUP_STATUS.COMPLETED,
+          completedAt: new Date(),
+        });
+        if (partnerId) {
+          await DeliveryPartner.findByIdAndUpdate(partnerId, { activeGroupId: null });
+        }
+      }
+    }
+
+    return success(res, order, 'Order marked as delivered');
   } catch (err) {
     return error(res, err.message, 500);
   }

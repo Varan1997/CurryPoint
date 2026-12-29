@@ -2,7 +2,9 @@ import React, { useEffect, useState, useRef } from 'react';
 import { View, Text, StyleSheet, ScrollView, RefreshControl, Animated, Platform, Alert, TouchableOpacity } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { useDispatch } from 'react-redux';
 import { orderAPI } from '../../services/api';
+import { fetchMyOrders } from '../../store/slices/orderSlice';
 import { getSocket } from '../../services/socket';
 import { SIZES, SHADOWS } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
@@ -32,6 +34,8 @@ export default function OrderTracking({ navigation, route }) {
   const [refreshing, setRefreshing] = useState(false);
   const [partnerLocation, setPartnerLocation] = useState(null);
   const [cancelBusy, setCancelBusy] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const dispatch = useDispatch();
   const insets = useSafeAreaInsets();
   const pulseAnim = useRef(new Animated.Value(1)).current;
 
@@ -108,6 +112,7 @@ export default function OrderTracking({ navigation, route }) {
   const showTracking = ['confirmed', 'grouped', 'out_for_delivery'].includes(order?.status);
   const canEdit   = order?.status === 'pending_payment';
   const canCancel = order?.status === 'pending_payment' || order?.status === 'confirmed';
+  const canTake   = order?.status === 'out_for_delivery';
 
   const confirmCancel = () => {
     const paid = order.status === 'confirmed';
@@ -130,6 +135,32 @@ export default function OrderTracking({ navigation, route }) {
               Alert.alert('Could not cancel', err?.response?.data?.message || 'Please try again.');
             } finally {
               setCancelBusy(false);
+            }
+          },
+        },
+      ]
+    );
+  };
+
+  const confirmTaken = () => {
+    Alert.alert(
+      'Taken — received your order?',
+      'Tap Taken only after you have your food. This marks the delivery complete.',
+      [
+        { text: 'Not yet', style: 'cancel' },
+        {
+          text: 'Taken',
+          style: 'default',
+          onPress: async () => {
+            setConfirming(true);
+            try {
+              await orderAPI.confirmReceived(order._id);
+              await Promise.allSettled([load(), dispatch(fetchMyOrders())]);
+              Alert.alert('Order delivered', 'Thanks for confirming! Enjoy your meal.');
+            } catch (err) {
+              Alert.alert('Could not confirm', err?.response?.data?.message || 'Please try again.');
+            } finally {
+              setConfirming(false);
             }
           },
         },
@@ -223,6 +254,19 @@ export default function OrderTracking({ navigation, route }) {
         {showTracking && (
           <View style={styles.mapWrap}>
             <DeliveryMap order={order} partnerLocation={partnerLocation} />
+          </View>
+        )}
+
+        {canTake && (
+          <View style={styles.takeCard}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.takeTitle}>Received your order?</Text>
+              <Text style={styles.takeSub}>Tap Taken only after you have the food in hand.</Text>
+            </View>
+            <TouchableOpacity style={[styles.takeBtn, confirming && { opacity: 0.7 }]} onPress={confirmTaken} disabled={confirming}>
+              <Ionicons name="checkmark-done" size={18} color={colors.white} />
+              <Text style={styles.takeBtnText}>{confirming ? 'Confirming...' : 'Taken'}</Text>
+            </TouchableOpacity>
           </View>
         )}
 
@@ -321,6 +365,11 @@ const makeStyles = (colors) => StyleSheet.create({
   actionSecondaryText: { color: colors.primary, fontSize: SIZES.xs, fontWeight: '800' },
   actionDanger: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: colors.errorSoft, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 9 },
   actionDangerText: { color: colors.error, fontSize: SIZES.xs, fontWeight: '800' },
+  takeCard: { flexDirection: 'row', alignItems: 'center', gap: 14, marginHorizontal: 16, marginBottom: 14, backgroundColor: colors.successSoft, padding: 14, borderRadius: 14, borderWidth: 1, borderColor: colors.success + '40', ...SHADOWS.sm },
+  takeTitle: { fontSize: SIZES.base, fontWeight: '900', color: colors.text, marginBottom: 3 },
+  takeSub: { fontSize: SIZES.xs, color: colors.textMid, lineHeight: 17 },
+  takeBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.success, paddingHorizontal: 16, paddingVertical: 12, borderRadius: 10, ...SHADOWS.sm },
+  takeBtnText: { color: colors.white, fontSize: SIZES.sm, fontWeight: '900' },
   mapWrap: { marginBottom: 14, marginHorizontal: 16, borderRadius: 14, overflow: 'hidden', borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
   card: { backgroundColor: colors.surface, borderRadius: 14, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 16, paddingVertical: 16, marginBottom: 14, marginHorizontal: 16, ...SHADOWS.sm },
   sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
