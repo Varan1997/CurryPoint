@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSelector, useDispatch } from 'react-redux';
 import * as Location from 'expo-location';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { selectCartTotal } from '../../store/slices/cartSlice';
 import { placeOrder } from '../../store/slices/orderSlice';
 import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
@@ -13,8 +14,8 @@ import Button from '../../components/common/Button';
 import VegBadge from '../../components/common/VegBadge';
 
 export default function CheckoutScreen({ navigation }) {
-  const { colors } = useTheme();
-  const styles = makeStyles(colors);
+  const { colors, isDark } = useTheme();
+  const styles = makeStyles(colors, isDark);
   const dispatch = useDispatch();
   const insets = useSafeAreaInsets();
   const { customer } = useSelector((s) => s.auth);
@@ -79,8 +80,17 @@ export default function CheckoutScreen({ navigation }) {
 
   return (
     <View style={styles.container}>
-      <Header title="Checkout" subtitle="Confirm details before payment" onBack={() => navigation.goBack()} />
-      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 110 }]}>
+      <Header title="Checkout" subtitle="Almost there — confirm your order" onBack={() => navigation.goBack()} />
+      <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 120 }]} showsVerticalScrollIndicator={false}>
+        <LinearGradient colors={isDark ? [colors.surface, colors.surfaceAlt] : ['#1F2937', '#374151']} style={styles.heroCard}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.heroKicker}>Secure checkout</Text>
+            <Text style={styles.heroTitle}>Your hot meal is one step away.</Text>
+            <Text style={styles.heroSub}>Confirm delivery details and pay safely.</Text>
+          </View>
+          <View style={styles.heroIcon}><Ionicons name="shield-checkmark" size={24} color="#FECACA" /></View>
+        </LinearGradient>
+
         <View style={styles.section}>
           <View style={styles.sectionRow}>
             <Text style={styles.sectionTitle}>Delivery location</Text>
@@ -123,12 +133,13 @@ export default function CheckoutScreen({ navigation }) {
               </View>
             )}
 
-            <TouchableOpacity style={[styles.addrRow, { paddingTop: 12 }]} onPress={() => setUseCurrentLocation((v) => !v)} activeOpacity={0.8}>
+            <TouchableOpacity style={[styles.addrRow, styles.currentRow]} onPress={() => setUseCurrentLocation((v) => !v)} activeOpacity={0.8}>
               <View style={[styles.radio, useCurrentLocation && styles.radioActive]}>{useCurrentLocation ? <View style={styles.radioDot} /> : null}</View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.locationLabel}>Use current GPS location</Text>
-                <Text style={styles.locationDetail}>We’ll capture your current GPS location for this order.</Text>
+                <Text style={styles.locationDetail}>We’ll capture your current location for this order.</Text>
               </View>
+              <Ionicons name="navigate-outline" size={18} color={colors.primary} />
             </TouchableOpacity>
           </View>
         </View>
@@ -153,6 +164,10 @@ export default function CheckoutScreen({ navigation }) {
             <Text style={styles.billLabel}>Item total</Text>
             <Text style={styles.billValue}>₹{subtotal}</Text>
           </View>
+          <View style={styles.billRow}>
+            <Text style={styles.billLabel}>Delivery</Text>
+            <Text style={[styles.billValue, { color: colors.success }]}>As applicable</Text>
+          </View>
           <View style={[styles.billRow, styles.billTotal]}>
             <Text style={styles.billTotalLabel}>Total payable</Text>
             <Text style={styles.billTotalValue}>₹{subtotal}</Text>
@@ -161,7 +176,7 @@ export default function CheckoutScreen({ navigation }) {
 
         <View style={styles.noteRow}>
           <Ionicons name="shield-checkmark-outline" size={16} color={colors.success} />
-          <Text style={styles.note}>Secure online payment via Razorpay.</Text>
+          <Text style={styles.note}>Payments are secure and powered by Razorpay.</Text>
         </View>
       </ScrollView>
 
@@ -179,35 +194,40 @@ export default function CheckoutScreen({ navigation }) {
   );
 }
 
-const makeStyles = (colors) => StyleSheet.create({
+const makeStyles = (colors, isDark) => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   content: { padding: 20 },
+  heroCard: { borderRadius: 24, padding: 18, flexDirection: 'row', alignItems: 'center', gap: 14, marginBottom: 20, ...SHADOWS.md },
+  heroKicker: { color: '#FCA5A5', fontSize: 11, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: 6 },
+  heroTitle: { color: colors.white, fontSize: 22, fontWeight: '900', lineHeight: 28, marginBottom: 6 },
+  heroSub: { color: 'rgba(255,255,255,0.76)', fontSize: SIZES.sm, lineHeight: 20 },
+  heroIcon: { width: 52, height: 52, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center' },
   section: { marginBottom: 20 },
   sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
-  sectionTitle: { fontSize: SIZES.sm, fontWeight: '800', color: colors.text, letterSpacing: 0.2 },
-  addLink: { fontSize: SIZES.xs, fontWeight: '700', color: colors.primary },
+  sectionTitle: { fontSize: SIZES.md, fontWeight: '900', color: colors.text, letterSpacing: -0.2 },
+  addLink: { fontSize: SIZES.xs, fontWeight: '800', color: colors.primary },
   card: { backgroundColor: colors.surface, borderRadius: 22, padding: 18, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
   addrRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingVertical: 4 },
   addrRowBorder: { borderBottomWidth: 1, borderBottomColor: colors.border, paddingBottom: 12, marginBottom: 12 },
+  currentRow: { paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border, marginTop: 8 },
   radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', marginTop: 2 },
   radioActive: { borderColor: colors.primary },
   radioDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary },
-  locationIcon: { width: 38, height: 38, borderRadius: 12, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  locationLabel: { fontSize: SIZES.base, fontWeight: '700', color: colors.text, marginBottom: 4 },
+  locationLabel: { fontSize: SIZES.base, fontWeight: '800', color: colors.text, marginBottom: 4 },
   locationDetail: { fontSize: SIZES.sm, color: colors.textMid, lineHeight: 20, paddingRight: 8 },
-  defaultTag: { fontSize: 10, fontWeight: '700', color: colors.primary },
+  defaultTag: { fontSize: 10, fontWeight: '800', color: colors.primary, backgroundColor: colors.primarySoft, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999 },
   itemRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, marginBottom: 2, gap: 8, borderBottomWidth: 1, borderBottomColor: colors.border },
-  itemName: { flex: 1, fontSize: SIZES.base, color: colors.text, fontWeight: '600' },
+  itemName: { flex: 1, fontSize: SIZES.base, color: colors.text, fontWeight: '700' },
   itemQty: { fontSize: SIZES.sm, color: colors.textLight, minWidth: 28, textAlign: 'center' },
-  itemTotal: { fontSize: SIZES.base, fontWeight: '700', color: colors.text, minWidth: 64, textAlign: 'right' },
+  itemTotal: { fontSize: SIZES.base, fontWeight: '800', color: colors.text, minWidth: 64, textAlign: 'right' },
   bill: { backgroundColor: colors.surface, borderRadius: 22, padding: 20, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm, marginBottom: 14 },
-  billTitle: { fontSize: SIZES.base, fontWeight: '800', color: colors.text, marginBottom: 12 },
+  billTitle: { fontSize: SIZES.base, fontWeight: '900', color: colors.text, marginBottom: 12 },
   billRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 6 },
   billLabel: { fontSize: SIZES.sm, color: colors.textMid },
   billValue: { fontSize: SIZES.sm, fontWeight: '700', color: colors.text },
   billTotal: { borderTopWidth: 1, borderTopColor: colors.border, marginTop: 10, paddingTop: 14 },
-  billTotalLabel: { fontSize: SIZES.md, fontWeight: '800', color: colors.text },
-  billTotalValue: { fontSize: SIZES.lg, fontWeight: '800', color: colors.primary },
+  billTotalLabel: { fontSize: SIZES.md, fontWeight: '900', color: colors.text },
+  billTotalValue: { fontSize: SIZES.lg, fontWeight: '900', color: colors.primary },
   noteRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginTop: 4 },
   note: { fontSize: SIZES.sm, color: colors.textLight },
   footerWrap: { backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border },
@@ -215,5 +235,5 @@ const makeStyles = (colors) => StyleSheet.create({
   footer: { paddingHorizontal: 20, paddingTop: 14, flexDirection: 'row', alignItems: 'center', gap: 16 },
   footerMeta: { minWidth: 72 },
   footerTotalLabel: { fontSize: SIZES.xs, color: colors.textLight, fontWeight: '600', marginBottom: 2 },
-  footerTotal: { fontSize: SIZES.xl, fontWeight: '800', color: colors.text },
+  footerTotal: { fontSize: SIZES.xl, fontWeight: '900', color: colors.text },
 });

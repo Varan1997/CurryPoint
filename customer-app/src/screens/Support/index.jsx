@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Linking } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme } from '../../utils/theme';
 import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
 import { SUPPORT } from '../../constants';
@@ -15,8 +16,8 @@ const HELP_TOPICS = [
 ];
 
 export default function SupportScreen({ navigation }) {
-  const { colors } = useTheme();
-  const styles = makeStyles(colors);
+  const { colors, isDark } = useTheme();
+  const styles = makeStyles(colors, isDark);
   const insets = useSafeAreaInsets();
 
   const openTel = () => Linking.openURL(`tel:${SUPPORT.phone}`).catch(() => {});
@@ -30,16 +31,17 @@ export default function SupportScreen({ navigation }) {
 
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
-      <Header title="Help & Support" onBack={() => navigation.goBack()} />
+      <Header title="Help & Support" subtitle="We’re here to help" onBack={() => navigation.goBack()} />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <View style={styles.hero}>
+        <LinearGradient colors={isDark ? [colors.surface, colors.surfaceAlt] : ['#1F2937', '#374151']} style={styles.hero}>
           <View style={styles.heroIcon}>
-            <Ionicons name="headset" size={30} color={colors.primary} />
+            <Ionicons name="headset" size={30} color="#FECACA" />
           </View>
-          <Text style={styles.heroTitle}>How can we help?</Text>
-          <Text style={styles.heroSub}>Our team is here to help with orders, payments, delivery and account issues.</Text>
-          <Text style={styles.hours}>{SUPPORT.hours}</Text>
-        </View>
+          <Text style={styles.heroKicker}>Curry4U support</Text>
+          <Text style={styles.heroTitle}>Need a hand?</Text>
+          <Text style={styles.heroSub}>From order issues to payment help, our team is just a message away.</Text>
+          <View style={styles.hoursPill}><Text style={styles.hours}>{SUPPORT.hours}</Text></View>
+        </LinearGradient>
 
         <Text style={styles.sectionTitle}>Contact us</Text>
         <View style={styles.card}>
@@ -64,7 +66,7 @@ export default function SupportScreen({ navigation }) {
         <View style={styles.note}>
           <Ionicons name="information-circle-outline" size={18} color={colors.primary} />
           <Text style={styles.noteText}>
-            For fastest help, share your registered mobile number and order ID when contacting support.
+            For faster help, share your registered mobile number and order ID when contacting support.
           </Text>
         </View>
       </ScrollView>
@@ -89,25 +91,27 @@ function ContactRow({ icon, color, title, value, onPress, colors, isLast }) {
 
 const rowStyles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14, gap: 12 },
-  iconWrap: { width: 42, height: 42, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  title: { fontSize: SIZES.base, fontWeight: '700' },
+  iconWrap: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  title: { fontSize: SIZES.base, fontWeight: '800' },
   value: { fontSize: SIZES.sm, marginTop: 2 },
 });
 
-const makeStyles = (colors) => StyleSheet.create({
+const makeStyles = (colors, isDark) => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   content: { padding: 20, paddingBottom: 40 },
-  hero: { backgroundColor: colors.surface, borderRadius: 24, padding: 22, alignItems: 'center', borderWidth: 1, borderColor: colors.border, marginBottom: 18, ...SHADOWS.sm },
-  heroIcon: { width: 64, height: 64, borderRadius: 20, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
-  heroTitle: { fontSize: SIZES.xl, fontWeight: '900', color: colors.text },
-  heroSub: { fontSize: SIZES.sm, color: colors.textMid, textAlign: 'center', lineHeight: 20, marginTop: 6 },
-  hours: { marginTop: 10, fontSize: SIZES.xs, fontWeight: '700', color: colors.primary, backgroundColor: colors.primarySoft, paddingHorizontal: 12, paddingVertical: 6, borderRadius: RADIUS.full },
-  sectionTitle: { fontSize: SIZES.md, fontWeight: '800', color: colors.text, marginBottom: 10 },
-  card: { backgroundColor: colors.surface, borderRadius: 18, paddingHorizontal: 14, borderWidth: 1, borderColor: colors.border, marginBottom: 18, ...SHADOWS.sm },
+  hero: { borderRadius: 28, padding: 24, alignItems: 'center', marginBottom: 20, ...SHADOWS.md },
+  heroIcon: { width: 68, height: 68, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
+  heroKicker: { color: '#FCA5A5', fontSize: 11, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.9, marginBottom: 6 },
+  heroTitle: { fontSize: 28, fontWeight: '900', color: colors.white },
+  heroSub: { fontSize: SIZES.sm, color: 'rgba(255,255,255,0.78)', textAlign: 'center', lineHeight: 20, marginTop: 8, maxWidth: 280 },
+  hoursPill: { marginTop: 14, backgroundColor: 'rgba(255,255,255,0.1)', paddingHorizontal: 12, paddingVertical: 7, borderRadius: RADIUS.full, borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)' },
+  hours: { fontSize: SIZES.xs, fontWeight: '700', color: 'rgba(255,255,255,0.9)' },
+  sectionTitle: { fontSize: SIZES.md, fontWeight: '900', color: colors.text, marginBottom: 10 },
+  card: { backgroundColor: colors.surface, borderRadius: 20, paddingHorizontal: 14, borderWidth: 1, borderColor: colors.border, marginBottom: 18, ...SHADOWS.sm },
   topicRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.border },
-  topicIcon: { width: 36, height: 36, borderRadius: 10, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  topicTitle: { fontSize: SIZES.sm, fontWeight: '700', color: colors.text },
+  topicIcon: { width: 38, height: 38, borderRadius: 12, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+  topicTitle: { fontSize: SIZES.sm, fontWeight: '800', color: colors.text },
   topicSub: { fontSize: SIZES.xs, color: colors.textMid, marginTop: 3, lineHeight: 18 },
-  note: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: colors.primarySoft, borderRadius: 14, padding: 14 },
+  note: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: colors.primarySoft, borderRadius: 16, padding: 14 },
   noteText: { flex: 1, fontSize: SIZES.xs, color: colors.textMid, lineHeight: 18 },
 });

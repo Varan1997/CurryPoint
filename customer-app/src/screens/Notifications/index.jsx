@@ -3,6 +3,7 @@ import { View, Text, FlatList, StyleSheet, TouchableOpacity, RefreshControl } fr
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Swipeable } from 'react-native-gesture-handler';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme } from '../../utils/theme';
 import { notificationAPI } from '../../services/api';
 import Header from '../../components/common/Header';
@@ -10,18 +11,18 @@ import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
 import { format } from 'date-fns';
 
 const TYPE_CONFIG = {
-  ORDER_PLACED:          { emoji: '🍲', bg: 'primary' },
-  ORDER_CONFIRMED:       { emoji: '✅', bg: 'success' },
-  ORDER_OUT_FOR_DELIVERY:{ emoji: '🛵', bg: 'info' },
-  ORDER_DELIVERED:       { emoji: '🎉', bg: 'success' },
-  ORDER_RETURNED:        { emoji: '↩️', bg: 'warning' },
-  PAYMENT_SUCCESS:       { emoji: '💳', bg: 'info' },
-  PAYMENT_FAILED:        { emoji: '⚠️', bg: 'error' },
-  INCOMING_CALL:         { emoji: '📞', bg: 'warning' },
-  BOOKING_OPEN:          { emoji: '🔔', bg: 'primary' },
-  GROUP_AVAILABLE:       { emoji: '🛵', bg: 'primary' },
-  ADMIN_BROADCAST:       { emoji: '📢', bg: 'primary' },
-  DEFAULT:               { emoji: '🔔', bg: 'textLight' },
+  ORDER_PLACED:          { icon: 'bag-check-outline', color: '#DC2626' },
+  ORDER_CONFIRMED:       { icon: 'checkmark-circle-outline', color: '#16A34A' },
+  ORDER_OUT_FOR_DELIVERY:{ icon: 'bicycle-outline', color: '#2563EB' },
+  ORDER_DELIVERED:       { icon: 'home-outline', color: '#16A34A' },
+  ORDER_RETURNED:        { icon: 'return-down-back-outline', color: '#D97706' },
+  PAYMENT_SUCCESS:       { icon: 'card-outline', color: '#16A34A' },
+  PAYMENT_FAILED:        { icon: 'alert-circle-outline', color: '#DC2626' },
+  INCOMING_CALL:         { icon: 'call-outline', color: '#D97706' },
+  BOOKING_OPEN:          { icon: 'restaurant-outline', color: '#DC2626' },
+  GROUP_AVAILABLE:       { icon: 'people-outline', color: '#2563EB' },
+  ADMIN_BROADCAST:       { icon: 'megaphone-outline', color: '#DC2626' },
+  DEFAULT:               { icon: 'notifications-outline', color: '#6B7280' },
 };
 
 export default function NotificationsScreen({ navigation }) {
@@ -62,7 +63,8 @@ export default function NotificationsScreen({ navigation }) {
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
       <Header
-        title={unreadCount > 0 ? `Notifications (${unreadCount})` : 'Notifications'}
+        title="Notifications"
+        subtitle={unreadCount > 0 ? `${unreadCount} new update${unreadCount > 1 ? 's' : ''}` : 'You’re all caught up'}
         onBack={() => navigation.goBack()}
       />
       <FlatList
@@ -85,25 +87,30 @@ export default function NotificationsScreen({ navigation }) {
               rightThreshold={70}
               onSwipeableOpen={(direction) => { if (direction === 'right') deleteNotification(item._id); }}
             >
-              <TouchableOpacity onPress={() => markRead(item._id)} style={[styles.card, !item.isRead && styles.cardUnread]} activeOpacity={0.8}>
-                <View style={[styles.iconBox, { backgroundColor: (colors[cfg.bg] || colors.textLight) + (isDark ? '28' : '18') }]}>
-                  <Text style={styles.icon}>{cfg.emoji}</Text>
+              <TouchableOpacity onPress={() => markRead(item._id)} style={[styles.card, !item.isRead && styles.cardUnread]} activeOpacity={0.85}>
+                <View style={[styles.iconBox, { backgroundColor: cfg.color + (isDark ? '22' : '14') }]}>
+                  <Ionicons name={cfg.icon} size={22} color={cfg.color} />
                 </View>
                 <View style={styles.text}>
-                  <Text style={[styles.ntitle, !item.isRead && styles.ntitleUnread]}>{item.title}</Text>
+                  <View style={styles.titleRow}>
+                    <Text style={[styles.ntitle, !item.isRead && styles.ntitleUnread]} numberOfLines={1}>{item.title}</Text>
+                    {!item.isRead && <View style={styles.dot} />}
+                  </View>
                   <Text style={styles.nbody}>{item.body}</Text>
                   <Text style={styles.ntime}>{item.sentAt ? format(new Date(item.sentAt), 'dd MMM, hh:mm a') : ''}</Text>
                 </View>
-                {!item.isRead && <View style={styles.dot} />}
               </TouchableOpacity>
             </Swipeable>
           );
         }}
         ListEmptyComponent={() => (
           <View style={styles.empty}>
-            <Text style={styles.emptyEmoji}>🔕</Text>
-            <Text style={styles.emptyText}>No notifications yet</Text>
-            <Text style={styles.emptyHint}>Swipe left on a notification to delete it permanently</Text>
+            <LinearGradient colors={isDark ? [colors.surface, colors.surfaceAlt] : ['#FEF2F2', '#FFF7ED']} style={styles.emptyCard}>
+              <View style={styles.emptyIcon}><Ionicons name="notifications-outline" size={30} color={colors.primary} /></View>
+              <Text style={styles.emptyTitle}>No notifications yet</Text>
+              <Text style={styles.emptyText}>Order updates, offers and important alerts will show up here.</Text>
+              <Text style={styles.emptyHint}>Tip: swipe left on a notification to remove it.</Text>
+            </LinearGradient>
           </View>
         )}
       />
@@ -114,20 +121,22 @@ export default function NotificationsScreen({ navigation }) {
 const makeStyles = (colors, isDark) => StyleSheet.create({
   container:    { flex: 1, backgroundColor: colors.background },
   list:         { padding: 16 },
-  card:         { flexDirection: 'row', backgroundColor: colors.surface, borderRadius: RADIUS.xl, padding: 16, marginBottom: 10, alignItems: 'flex-start', gap: 12, ...SHADOWS.sm },
-  cardUnread:   { backgroundColor: colors.primarySoft, borderLeftWidth: 3, borderLeftColor: colors.primary },
-  iconBox:      { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  icon:         { fontSize: 22 },
-  text:         { flex: 1, gap: 3 },
-  ntitle:       { fontSize: SIZES.base, fontWeight: '500', color: colors.text },
-  ntitleUnread: { fontWeight: '700' },
-  nbody:        { fontSize: SIZES.sm, color: colors.textMid, lineHeight: 18 },
-  ntime:        { fontSize: SIZES.xs, color: colors.textLight },
-  dot:          { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.primary, marginTop: 4 },
-  deleteAction: { width: 88, marginBottom: 10, marginLeft: 8, borderRadius: RADIUS.xl, backgroundColor: '#DC2626', alignItems: 'center', justifyContent: 'center', gap: 4 },
+  card:         { flexDirection: 'row', backgroundColor: colors.surface, borderRadius: 20, padding: 16, marginBottom: 12, alignItems: 'flex-start', gap: 12, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
+  cardUnread:   { borderColor: colors.primary + '30', backgroundColor: isDark ? colors.surface : '#FFFBFB' },
+  iconBox:      { width: 46, height: 46, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  text:         { flex: 1, gap: 4 },
+  titleRow:     { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  ntitle:       { flex: 1, fontSize: SIZES.base, fontWeight: '600', color: colors.text },
+  ntitleUnread: { fontWeight: '900' },
+  nbody:        { fontSize: SIZES.sm, color: colors.textMid, lineHeight: 20 },
+  ntime:        { fontSize: 11, color: colors.textLight, marginTop: 2, fontWeight: '500' },
+  dot:          { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.primary },
+  deleteAction: { width: 88, marginBottom: 12, marginLeft: 8, borderRadius: 20, backgroundColor: '#DC2626', alignItems: 'center', justifyContent: 'center', gap: 4 },
   deleteActionText: { color: '#FFFFFF', fontSize: SIZES.xs, fontWeight: '800' },
-  empty:        { alignItems: 'center', paddingTop: 80 },
-  emptyEmoji:   { fontSize: 56, marginBottom: 16 },
-  emptyText:    { fontSize: SIZES.base, color: colors.textLight, fontWeight: '700' },
-  emptyHint:    { fontSize: SIZES.xs, color: colors.textLight, marginTop: 8, textAlign: 'center' },
+  empty:        { paddingTop: 50, paddingHorizontal: 4 },
+  emptyCard:    { borderRadius: 28, padding: 32, alignItems: 'center', borderWidth: 1, borderColor: colors.border },
+  emptyIcon:    { width: 68, height: 68, borderRadius: 22, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', marginBottom: 16, ...SHADOWS.sm },
+  emptyTitle:   { fontSize: SIZES.lg, fontWeight: '900', color: colors.text, marginBottom: 8 },
+  emptyText:    { fontSize: SIZES.sm, color: colors.textMid, fontWeight: '500', textAlign: 'center', lineHeight: 20 },
+  emptyHint:    { fontSize: SIZES.xs, color: colors.textLight, marginTop: 14, textAlign: 'center' },
 });

@@ -74,7 +74,7 @@ export const darkColors = {
   successSoft:   '#163022',
   error:         '#FCA5A5',
   errorSoft:     '#3A1A1D',
-  warning:       '#FBBF24',
+  warning:       '#F87171',
   info:          CRIMSON_LIGHT,
   infoSoft:      '#3A1A1D',
   veg:           '#4ADE80',

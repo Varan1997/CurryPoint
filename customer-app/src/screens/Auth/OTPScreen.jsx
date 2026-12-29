@@ -1,4 +1,4 @@
-﻿import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { View, Text, TextInput, StyleSheet, TouchableOpacity, KeyboardAvoidingView, Platform, Animated, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
@@ -198,7 +198,7 @@ const makeStyles = (colors) => StyleSheet.create({
   container:    { flex: 1, backgroundColor: colors.background },
   header:       { paddingHorizontal: 24, paddingBottom: 52 },
   backBtn:      { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center', marginBottom: 22 },
-  eyebrow:      { fontSize: SIZES.xs, fontWeight: '700', color: colors.primary, textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 10 },
+  eyebrow:      { fontSize: SIZES.xs, fontWeight: '800', color: '#FCA5A5', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 10 },
   title:        { fontSize: 34, fontWeight: '800', color: colors.white, marginBottom: 8, letterSpacing: -0.5 },
   subtitle:     { fontSize: SIZES.base, color: 'rgba(255,255,255,0.72)', lineHeight: 22 },
   mobile:       { color: colors.white, fontWeight: '700' },

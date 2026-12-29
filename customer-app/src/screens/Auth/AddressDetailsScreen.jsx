@@ -44,7 +44,7 @@ export default function AddressDetailsScreen({ navigation, route }) {
       await Notifications.scheduleNotificationAsync({
         content: {
           title: 'Login successful',
-          body: 'Welcome' + (customerName ? ', ' + customerName : '') + '! You are logged in to Dinner Delivery.',
+          body: 'Welcome' + (customerName ? ', ' + customerName : '') + '! You are logged in to Curry4U.',
           sound: true,
         },
         trigger: null,
@@ -246,7 +246,7 @@ const makeStyles = (colors) => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   header: { paddingHorizontal: 20, paddingBottom: 44 },
   backBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
-  eyebrow: { fontSize: SIZES.xs, fontWeight: '700', color: colors.primary, textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 8 },
+  eyebrow: { fontSize: SIZES.xs, fontWeight: '800', color: '#FCA5A5', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 8 },
   title: { fontSize: 30, fontWeight: '800', color: colors.white, marginBottom: 6 },
   subtitle: { fontSize: SIZES.sm, color: 'rgba(255,255,255,0.72)', lineHeight: 20 },
   body: { flex: 1, marginTop: -24, paddingHorizontal: 20, paddingBottom: 32 },

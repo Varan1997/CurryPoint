@@ -16,18 +16,18 @@ export default function OrderStatusBadge({ status }) {
   const { colors, isDark } = useTheme();
   const styles = makeStyles(colors, isDark);
   const cfg = STATUS_CONFIG[status] || { label: status, color: 'textLight', bg: 'surfaceAlt' };
+  const c = colors[cfg.color] || colors.textLight;
+  const b = colors[cfg.bg] || colors.surfaceAlt;
   return (
-    <View style={[styles.badge, { backgroundColor: colors[cfg.bg] + '18' }]}>
-      <View style={[styles.dot, { backgroundColor: colors[cfg.color] }]} />
-      <Text style={[styles.text, { color: colors[cfg.color] }]}>{cfg.label}</Text>
+    <View style={[styles.badge, { backgroundColor: b + '18', borderColor: b + '30' }]}>
+      <View style={[styles.dot, { backgroundColor: c }]} />
+      <Text style={[styles.text, { color: c }]}>{cfg.label}</Text>
     </View>
   );
 }
 
 const makeStyles = (colors, isDark) => StyleSheet.create({
-  badge: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, paddingVertical: 5, borderRadius: RADIUS.full, alignSelf: 'flex-start', gap: 5 },
+  badge: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 10, paddingVertical: 6, borderRadius: RADIUS.full, alignSelf: 'flex-start', gap: 6, borderWidth: 1 },
   dot:   { width: 6, height: 6, borderRadius: 3 },
-  text:  { fontSize: SIZES.xs, fontWeight: '600' },
+  text:  { fontSize: SIZES.xs, fontWeight: '800' },
 });
-
-

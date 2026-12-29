@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { View, Text, FlatList, StyleSheet, ActivityIndicator, TouchableOpacity, RefreshControl } from 'react-native';
+import { View, Text, FlatList, StyleSheet, ActivityIndicator, TouchableOpacity, RefreshControl, ImageBackground } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
 import { useFocusEffect } from '@react-navigation/native';
@@ -90,11 +90,10 @@ export default function MenuScreen({ navigation }) {
     }
 
     const tick = () => {
-      const nowMs = Date.now(); // present time
-      const startMs = new Date(schedule.startTime).getTime(); // open time
-      const closeMs = new Date(schedule.closeTime).getTime(); // close time
+      const nowMs = Date.now();
+      const startMs = new Date(schedule.startTime).getTime();
+      const closeMs = new Date(schedule.closeTime).getTime();
 
-      // present time tho open/close compare chesi variable set chestunnam
       const openNow = nowMs >= startMs && nowMs < closeMs;
       setIsBookingOpen((prev) => (prev === openNow ? prev : openNow));
 
@@ -134,42 +133,58 @@ export default function MenuScreen({ navigation }) {
     return true;
   }) || [];
 
-  if (loading) return <View style={styles.center}><ActivityIndicator size="large" color={colors.primary} /></View>;
+  if (loading) {
+    return (
+      <View style={styles.center}>
+        <View style={styles.loadingCard}>
+          <ActivityIndicator size="large" color={colors.primary} />
+          <Text style={styles.loadingTitle}>Loading today's menu</Text>
+          <Text style={styles.loadingText}>Fresh options are on the way…</Text>
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
-      <LinearGradient colors={[colors.primarySoft, colors.background]} style={[styles.header, { paddingTop: insets.top + 14 }]}>
-        <View style={styles.headerTop}>
-          <View>
-            <Text style={styles.eyebrow}>Freshly prepared</Text>
-            <Text style={styles.headerTitle}>Tonight's Menu</Text>
-            <Text style={styles.headerDate}>{menu?.name || 'Handpicked dinner options for you'}</Text>
+      <ImageBackground
+        source={require('../../../assets/images/mixed_curry.jpg')}
+        style={[styles.headerBg, { paddingTop: insets.top + 10 }]}
+        imageStyle={styles.headerBgImage}
+      >
+        <LinearGradient colors={['rgba(17,24,39,0.42)', 'rgba(17,24,39,0.88)']} style={styles.headerOverlay}>
+          <View style={styles.headerTop}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.eyebrow}>Curry4U • Today's menu</Text>
+              <Text style={styles.headerTitle}>What are you craving?</Text>
+              <Text style={styles.headerDate}>{menu?.name || 'Fresh homestyle curries, made for your dinner.'}</Text>
+            </View>
+            <TouchableOpacity style={styles.refreshBtn} onPress={onRefresh}>
+              <Ionicons name="refresh" size={18} color={colors.white} />
+            </TouchableOpacity>
           </View>
-          <TouchableOpacity style={styles.refreshBtn} onPress={() => loadMenu()}>
-            <Ionicons name="refresh" size={18} color={colors.text} />
-          </TouchableOpacity>
-        </View>
 
-        <View style={styles.filterRow}>
-          {[{ label: 'All', val: null }, { label: 'Veg', val: true }, { label: 'Non-Veg', val: false }].map((f) => {
-            const active = filterVeg === f.val;
-            return (
-              <TouchableOpacity key={String(f.val)} onPress={() => setFilterVeg(f.val)}
-                style={[styles.filterBtn, active && styles.filterBtnActive]}>
-                <Text style={[styles.filterText, active && styles.filterTextActive]}>{f.label}</Text>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-      </LinearGradient>
+          <View style={styles.filterRow}>
+            {[{ label: 'All', val: null }, { label: 'Veg', val: true }, { label: 'Non-Veg', val: false }].map((f) => {
+              const active = filterVeg === f.val;
+              return (
+                <TouchableOpacity key={String(f.val)} onPress={() => setFilterVeg(f.val)}
+                  style={[styles.filterBtn, active && styles.filterBtnActive]} activeOpacity={0.9}>
+                  <Text style={[styles.filterText, active && styles.filterTextActive]}>{f.label}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        </LinearGradient>
+      </ImageBackground>
 
       {schedule && (
         <View style={[styles.statusBanner, isBookingOpen ? styles.statusBannerOpen : styles.statusBannerClosed]}>
-          <View style={[styles.statusIconWrap, { backgroundColor: isBookingOpen ? colors.success + '18' : colors.error + '12' }]}>
+          <View style={[styles.statusIconWrap, { backgroundColor: isBookingOpen ? (isDark ? 'rgba(34,197,94,0.14)' : colors.successSoft) : colors.error + '14' }]}>
             <Ionicons name={isBookingOpen ? 'time-outline' : 'lock-closed-outline'} size={18} color={isBookingOpen ? colors.success : colors.error} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.statusBannerTitle}>{isBookingOpen ? 'Bookings are open' : 'Bookings are closed'}</Text>
+            <Text style={styles.statusBannerTitle}>{isBookingOpen ? 'Orders are open' : 'Orders are closed'}</Text>
             <Text style={styles.statusBannerTime}>
               {isBookingOpen
                 ? `Accepting orders until ${closeTime || 'closing time'}`
@@ -207,6 +222,15 @@ export default function MenuScreen({ navigation }) {
           contentContainerStyle={{ padding: 20, paddingBottom: (cartCount > 0 && isBookingOpen ? 190 : 90) + insets.bottom }}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
           showsVerticalScrollIndicator={false}
+          ListHeaderComponent={() => (
+            <View style={styles.sectionHead}>
+              <View>
+                <Text style={styles.sectionKicker}>Handpicked for you</Text>
+                <Text style={styles.sectionTitle}>Popular curries</Text>
+              </View>
+              <Text style={styles.countPill}>{items.length} items</Text>
+            </View>
+          )}
           ListFooterComponent={<View style={{ height: 12 }} />}
           renderItem={({ item }) => (
             <MenuItemCard
@@ -217,7 +241,13 @@ export default function MenuScreen({ navigation }) {
               disabled={!isBookingOpen}
             />
           )}
-          ListEmptyComponent={<Text style={styles.emptySub}>No items match your filter.</Text>}
+          ListEmptyComponent={
+            <View style={styles.centerContent}>
+              <View style={styles.emptyIcon}><Ionicons name="restaurant-outline" size={34} color={colors.primary} /></View>
+              <Text style={styles.emptyTitle}>Nothing in this filter</Text>
+              <Text style={styles.emptySub}>Try another filter to see all dishes on tonight's menu.</Text>
+            </View>
+          }
         />
       )}
 
@@ -226,7 +256,10 @@ export default function MenuScreen({ navigation }) {
           <LinearGradient colors={[colors.primary, colors.primaryDark]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.cartFab}>
             <View style={styles.cartFabLeft}>
               <View style={styles.cartCountBubble}><Text style={styles.cartCountText}>{cartCount}</Text></View>
-              <Text style={styles.cartFabText}>View cart</Text>
+              <View>
+                <Text style={styles.cartFabText}>View cart</Text>
+                <Text style={styles.cartFabMini}>Ready when you are</Text>
+              </View>
             </View>
             <View style={styles.cartFabRight}>
               <Text style={styles.cartFabSub}>Checkout</Text>
@@ -242,40 +275,48 @@ export default function MenuScreen({ navigation }) {
 const makeStyles = (colors, isDark) => StyleSheet.create({
   container:       { flex: 1, backgroundColor: colors.background },
   center:          { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, backgroundColor: colors.background },
+  loadingCard:     { backgroundColor: colors.surface, borderRadius: 28, padding: 32, alignItems: 'center', borderWidth: 1, borderColor: colors.border, ...SHADOWS.md },
+  loadingTitle:    { marginTop: 16, fontSize: SIZES.lg, fontWeight: '900', color: colors.text },
+  loadingText:     { marginTop: 6, fontSize: SIZES.sm, color: colors.textLight, textAlign: 'center' },
   centerContent:   { alignItems: 'center', justifyContent: 'center', padding: 32 },
   emptyWrap:       { flexGrow: 1, justifyContent: 'center' },
-  header:          { paddingHorizontal: 20, paddingBottom: 18 },
+  headerBg:        { borderBottomLeftRadius: 28, borderBottomRightRadius: 28, overflow: 'hidden' },
+  headerBgImage:   { borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
+  headerOverlay:   { paddingHorizontal: 20, paddingBottom: 20 },
   headerTop:       { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 18 },
-  eyebrow:         { fontSize: SIZES.xs, fontWeight: '700', color: colors.primary, textTransform: 'uppercase', letterSpacing: 1.1, marginBottom: 6 },
-  headerTitle:     { fontSize: 30, fontWeight: '800', color: colors.text, letterSpacing: -0.5 },
-  headerDate:      { fontSize: SIZES.sm, color: colors.textMid, marginTop: 4 },
-  refreshBtn:      { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', ...SHADOWS.sm },
+  eyebrow:         { fontSize: 11, fontWeight: '800', color: '#FCA5A5', textTransform: 'uppercase', letterSpacing: 1.1, marginBottom: 6 },
+  headerTitle:     { fontSize: 30, fontWeight: '900', color: colors.white, letterSpacing: -0.5 },
+  headerDate:      { fontSize: SIZES.sm, color: 'rgba(255,255,255,0.82)', marginTop: 6, lineHeight: 20, maxWidth: '92%' },
+  refreshBtn:      { width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.16)' },
   filterRow:       { flexDirection: 'row', gap: 10 },
-  filterBtn:       { paddingHorizontal: 16, paddingVertical: 10, borderRadius: RADIUS.full, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
-  filterBtnActive: { borderColor: colors.primary + '55', backgroundColor: colors.primarySoft },
-  filterText:      { fontSize: SIZES.sm, fontWeight: '600', color: colors.textMid },
-  filterTextActive:{ color: colors.primaryDark, fontWeight: '700' },
-  statusBanner:    { marginHorizontal: 20, marginTop: 6, marginBottom: 4, padding: 14, borderRadius: RADIUS.lg, borderWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface },
-  statusBannerOpen: { borderColor: colors.success + '40' },
-  statusBannerClosed: { borderColor: colors.error + '35' },
-  statusIconWrap:  { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
-  statusBannerTitle: { fontSize: SIZES.sm, fontWeight: '700', color: colors.text },
-  statusBannerTime: { fontSize: SIZES.xs, color: colors.textMid, marginTop: 2 },
+  filterBtn:       { paddingHorizontal: 16, paddingVertical: 10, borderRadius: RADIUS.full, backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)' },
+  filterBtnActive: { backgroundColor: colors.white, borderColor: colors.white },
+  filterText:      { fontSize: SIZES.sm, fontWeight: '700', color: 'rgba(255,255,255,0.9)' },
+  filterTextActive:{ color: colors.primaryDark, fontWeight: '900' },
+  statusBanner:    { marginHorizontal: 20, marginTop: 14, padding: 14, borderRadius: 20, borderWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, ...SHADOWS.sm },
+  statusBannerOpen: { borderColor: colors.success + '30' },
+  statusBannerClosed: { borderColor: colors.error + '25' },
+  statusIconWrap:  { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  statusBannerTitle: { fontSize: SIZES.sm, fontWeight: '800', color: colors.text },
+  statusBannerTime: { fontSize: SIZES.xs, color: colors.textMid, marginTop: 3, lineHeight: 18 },
   statusPill:      { paddingHorizontal: 10, paddingVertical: 6, borderRadius: RADIUS.full },
-  statusPillText:  { fontSize: 10, fontWeight: '800', letterSpacing: 0.5 },
-  emptyIcon:       { width: 76, height: 76, borderRadius: 38, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
-  emptyTitle:      { fontSize: SIZES.xl, fontWeight: '800', color: colors.text, marginBottom: 8 },
+  statusPillText:  { fontSize: 10, fontWeight: '900', letterSpacing: 0.5 },
+  sectionHead:     { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 14, marginTop: 4 },
+  sectionKicker:   { fontSize: 11, fontWeight: '800', color: colors.primary, textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: 4 },
+  sectionTitle:    { fontSize: SIZES.xl, fontWeight: '900', color: colors.text, letterSpacing: -0.3 },
+  countPill:       { fontSize: SIZES.xs, fontWeight: '800', color: colors.textMid, backgroundColor: colors.surface, paddingHorizontal: 10, paddingVertical: 6, borderRadius: RADIUS.full, borderWidth: 1, borderColor: colors.border },
+  emptyIcon:       { width: 76, height: 76, borderRadius: 24, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
+  emptyTitle:      { fontSize: SIZES.xl, fontWeight: '900', color: colors.text, marginBottom: 8 },
   emptySub:        { fontSize: SIZES.base, color: colors.textLight, textAlign: 'center', lineHeight: 22 },
-  retryBtn:        { marginTop: 18, paddingHorizontal: 20, paddingVertical: 12, borderRadius: RADIUS.full, backgroundColor: colors.secondary },
-  retryText:       { color: colors.white, fontWeight: '700' },
+  retryBtn:        { marginTop: 18, paddingHorizontal: 20, paddingVertical: 12, borderRadius: RADIUS.full, backgroundColor: colors.primary },
+  retryText:       { color: colors.white, fontWeight: '900' },
   cartFabWrap:     { position: 'absolute', left: 20, right: 20, ...SHADOWS.lg },
-  cartFab:         { borderRadius: 22, paddingVertical: 16, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  cartFab:         { borderRadius: 24, paddingVertical: 16, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   cartFabLeft:     { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  cartCountBubble: { minWidth: 28, height: 28, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
-  cartCountText:   { color: colors.white, fontWeight: '800', fontSize: SIZES.sm },
-  cartFabText:     { color: colors.white, fontWeight: '800', fontSize: SIZES.md },
-  cartFabRight:    { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  cartFabSub:      { color: 'rgba(255,255,255,0.9)', fontWeight: '600', fontSize: SIZES.sm },
+  cartCountBubble: { minWidth: 30, height: 30, borderRadius: 15, backgroundColor: 'rgba(255,255,255,0.22)', alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
+  cartCountText:   { color: colors.white, fontWeight: '900', fontSize: SIZES.sm },
+  cartFabText:     { color: colors.white, fontWeight: '900', fontSize: SIZES.md },
+  cartFabMini:     { color: 'rgba(255,255,255,0.78)', fontSize: 11, marginTop: 2, fontWeight: '600' },
+  cartFabRight:    { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(255,255,255,0.14)', paddingHorizontal: 12, paddingVertical: 8, borderRadius: RADIUS.full },
+  cartFabSub:      { color: colors.white, fontWeight: '700', fontSize: SIZES.sm },
 });
-
-

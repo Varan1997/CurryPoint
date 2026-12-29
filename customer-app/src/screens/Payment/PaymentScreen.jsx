@@ -137,7 +137,7 @@ export default function PaymentScreen() {
       order_id: paymentOrderData.gatewayOrderId,
       amount: paymentOrderData.amountPaise,
       currency: 'INR',
-      name: 'Dinner Delivery',
+      name: 'Curry4U',
       description: `Order #${orderId}`,
       customer_id: paymentOrderData.customer._id || '',
       prefill: {
@@ -193,7 +193,7 @@ export default function PaymentScreen() {
         key: paymentOrderData.razorpayKeyId,
         amount: paymentOrderData.amountPaise,
         order_id: paymentOrderData.gatewayOrderId,
-        name: 'Dinner Delivery',
+        name: 'Curry4U',
         prefill: {
           email: 'customer@example.com',
           contact: paymentOrderData.customer.mobile || '',

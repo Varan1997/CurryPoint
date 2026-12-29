@@ -157,6 +157,11 @@ export default function HomeScreen({ navigation }) {
               </TouchableOpacity>
               <TouchableOpacity onPress={() => { toggleActions(); navigation.navigate('Notifications'); }} style={styles.iconBtn}>
                 <Ionicons name="notifications-outline" size={20} color={colors.text} />
+                {unreadCount > 0 && (
+                  <View style={styles.notifBadge}>
+                    <Text style={styles.notifBadgeText}>{unreadCount > 9 ? '9+' : unreadCount}</Text>
+                  </View>
+                )}
               </TouchableOpacity>
               <TouchableOpacity onPress={() => { toggleActions(); navigation.navigate('Profile'); }} style={styles.iconBtn}>
                 <Ionicons name="person-outline" size={20} color={colors.text} />
