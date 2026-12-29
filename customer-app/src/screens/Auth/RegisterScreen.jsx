@@ -15,11 +15,12 @@ const curryPic = require('../../../assets/images/curry1.jpg');
 const BRONZE_DEEP = '#2E2219';
 const TEAL = '#1DAAAA';
 const TEAL_LIGHT = '#8BE3E3';
-const PAGE_BG = '#F4F2EE';
+const PAGE_BG = '#1F1712';
 const SOFT = '#F8F7F4';
 const INK = '#2E2219';
 const MUTED = '#6B5B4E';
 const LINE = '#E2DDD5';
+const FOOTER_TEXT = '#A69380';
 
 const FEATURES = [
   { icon: 'restaurant-outline', title: 'Fresh homestyle curries', sub: 'Cooked fresh for every dinner service, packed hot.' },
@@ -179,6 +180,6 @@ const makeStyles = (colors) => StyleSheet.create({
   trustRow: { flexDirection: 'row', justifyContent: 'center', gap: 20, marginTop: 18 },
   trustItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   trustText: { fontSize: SIZES.xs, color: MUTED, fontWeight: '700' },
-  terms: { textAlign: 'center', fontSize: SIZES.xs, color: MUTED, marginTop: 20, marginBottom: 28, lineHeight: 18, paddingHorizontal: 20 },
-  link: { color: TEAL, fontWeight: '800' },
+  terms: { textAlign: 'center', fontSize: SIZES.xs, color: FOOTER_TEXT, marginTop: 20, marginBottom: 28, lineHeight: 18, paddingHorizontal: 20 },
+  link: { color: TEAL_LIGHT, fontWeight: '800' },
 });

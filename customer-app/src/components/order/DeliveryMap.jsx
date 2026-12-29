@@ -315,7 +315,7 @@ export default function DeliveryMap({ order, partnerLocation }) {
 
       <View style={styles.legendRow}>
         <View style={styles.legendItem}><View style={[styles.legendDot, { backgroundColor: '#1DAAAA' }]} /><Text style={styles.legendText}>Pickup</Text></View>
-        <View style={styles.legendItem}><View style={[styles.legendDot, { backgroundColor: '#111827' }]} /><Text style={styles.legendText}>Partner</Text></View>
+        <View style={styles.legendItem}><View style={[styles.legendDot, { backgroundColor: colors.accent }]} /><Text style={styles.legendText}>Partner</Text></View>
         <View style={styles.legendItem}><View style={[styles.legendDot, { backgroundColor: '#16A34A' }]} /><Text style={styles.legendText}>Your home</Text></View>
       </View>
 
@@ -361,7 +361,7 @@ export default function DeliveryMap({ order, partnerLocation }) {
           <View style={[styles.modalBottom, { paddingBottom: Math.max(insets.bottom, 14) }]}>
             <View style={styles.legendRow}>
               <View style={styles.legendItem}><View style={[styles.legendDot, { backgroundColor: '#1DAAAA' }]} /><Text style={styles.legendText}>Pickup</Text></View>
-              <View style={styles.legendItem}><View style={[styles.legendDot, { backgroundColor: '#111827' }]} /><Text style={styles.legendText}>Partner</Text></View>
+              <View style={styles.legendItem}><View style={[styles.legendDot, { backgroundColor: colors.accent }]} /><Text style={styles.legendText}>Partner</Text></View>
               <View style={styles.legendItem}><View style={[styles.legendDot, { backgroundColor: '#16A34A' }]} /><Text style={styles.legendText}>Your home</Text></View>
             </View>
             <View style={styles.etaRow}>

@@ -10,18 +10,18 @@ import { SIZES, SHADOWS } from '../../constants/theme';
 import { format } from 'date-fns';
 
 const TYPE_CONFIG = {
-  ORDER_PLACED:          { icon: 'bag-check-outline', color: '#1DAAAA' },
-  ORDER_CONFIRMED:       { icon: 'checkmark-circle-outline', color: '#16A34A' },
-  ORDER_OUT_FOR_DELIVERY:{ icon: 'bicycle-outline', color: '#57371E' },
-  ORDER_DELIVERED:       { icon: 'home-outline', color: '#16A34A' },
-  ORDER_RETURNED:        { icon: 'return-down-back-outline', color: '#C77700' },
-  PAYMENT_SUCCESS:       { icon: 'card-outline', color: '#16A34A' },
-  PAYMENT_FAILED:        { icon: 'alert-circle-outline', color: '#C83E2B' },
-  INCOMING_CALL:         { icon: 'call-outline', color: '#1DAAAA' },
-  BOOKING_OPEN:          { icon: 'restaurant-outline', color: '#1DAAAA' },
-  GROUP_AVAILABLE:       { icon: 'people-outline', color: '#57371E' },
-  ADMIN_BROADCAST:       { icon: 'megaphone-outline', color: '#1DAAAA' },
-  DEFAULT:               { icon: 'notifications-outline', color: '#9A8C80' },
+  ORDER_PLACED:          { icon: 'bag-check-outline', color: '#4BC8C8' },
+  ORDER_CONFIRMED:       { icon: 'checkmark-circle-outline', color: '#4ADE80' },
+  ORDER_OUT_FOR_DELIVERY:{ icon: 'bicycle-outline', color: '#D6B091' },
+  ORDER_DELIVERED:       { icon: 'home-outline', color: '#4ADE80' },
+  ORDER_RETURNED:        { icon: 'return-down-back-outline', color: '#FBBF24' },
+  PAYMENT_SUCCESS:       { icon: 'card-outline', color: '#4ADE80' },
+  PAYMENT_FAILED:        { icon: 'alert-circle-outline', color: '#FCA5A5' },
+  INCOMING_CALL:         { icon: 'call-outline', color: '#4BC8C8' },
+  BOOKING_OPEN:          { icon: 'restaurant-outline', color: '#4BC8C8' },
+  GROUP_AVAILABLE:       { icon: 'people-outline', color: '#D6B091' },
+  ADMIN_BROADCAST:       { icon: 'megaphone-outline', color: '#4BC8C8' },
+  DEFAULT:               { icon: 'notifications-outline', color: '#A69380' },
 };
 
 // Swiggy-style clean notification list: flat hairline rows, unread dot, permanent swipe-delete.

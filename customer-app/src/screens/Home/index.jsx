@@ -272,21 +272,21 @@ export default function HomeScreen({ navigation }) {
 
 function MenuAction({ icon, label, onPress, colors, danger }) {
   return (
-    <TouchableOpacity style={stylesAction.row} onPress={onPress}>
+    <TouchableOpacity style={[stylesAction.row, { borderBottomColor: colors.border }]} onPress={onPress}>
       <Ionicons name={icon} size={17} color={danger ? colors.error : colors.text} />
-      <Text style={[stylesAction.text, danger && { color: colors.error }]}>{label}</Text>
+      <Text style={[stylesAction.text, { color: danger ? colors.error : colors.text }]}>{label}</Text>
     </TouchableOpacity>
   );
 }
 const stylesAction = {
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11, paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: '#EDE5DC' },
-  text: { fontSize: SIZES.sm, fontWeight: '700', color: '#2E2219' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11, paddingHorizontal: 14, borderBottomWidth: 1 },
+  text: { fontSize: SIZES.sm, fontWeight: '700' },
 };
 
 function QuickTile({ icon, title, sub, onPress, colors }) {
   return (
     <TouchableOpacity style={[stylesTile.box, { borderColor: colors.border, backgroundColor: colors.surface }]} onPress={onPress} activeOpacity={0.9}>
-      <View style={stylesTile.icon}><Ionicons name={icon} size={20} color={colors.primary} /></View>
+      <View style={[stylesTile.icon, { backgroundColor: colors.primarySoft }]}><Ionicons name={icon} size={20} color={colors.primary} /></View>
       <Text style={[stylesTile.title, { color: colors.text }]} numberOfLines={1}>{title}</Text>
       <Text style={[stylesTile.sub, { color: colors.textLight }]} numberOfLines={1}>{sub}</Text>
     </TouchableOpacity>
@@ -294,7 +294,7 @@ function QuickTile({ icon, title, sub, onPress, colors }) {
 }
 const stylesTile = {
   box: { flex: 1, alignItems: 'center', paddingVertical: 15, paddingHorizontal: 6, borderRadius: 14, borderWidth: 1, marginRight: 10, ...SHADOWS.sm },
-  icon: { width: 44, height: 44, borderRadius: 12, backgroundColor: '#E7F7F7', alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
+  icon: { width: 44, height: 44, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
   title: { fontSize: 11, fontWeight: '900', marginBottom: 3 },
   sub: { fontSize: 10, fontWeight: '600' },
 };
