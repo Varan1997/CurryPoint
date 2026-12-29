@@ -153,16 +153,20 @@ export default function OrderDetailsScreen({ navigation, route }) {
 
           {items.length === 0 ? (
             <Text style={styles.muted}>No items found for this order.</Text>
-          ) : items.map((item, i) => (
-            <View key={i} style={[styles.itemRow, i === items.length - 1 && { borderBottomWidth: 0, paddingBottom: 0 }]}>
-              <View style={styles.qtyBadge}><Text style={styles.qtyText}>{item.quantity || 1}x</Text></View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.itemName}>{item.name || 'Item'}</Text>
-                {item.price != null && <Text style={styles.itemPrice}>₹{item.price} each</Text>}
-              </View>
-              <Text style={styles.itemTotal}>₹{Number(item.price || 0) * Number(item.quantity || 1)}</Text>
+          ) : (
+            <View style={styles.itemsBox}>
+              {items.map((item, i) => (
+                <View key={i} style={[styles.itemRow, i === items.length - 1 && { marginBottom: 0 }]}>
+                  <View style={styles.qtyBadge}><Text style={styles.qtyText}>×{item.quantity || 1}</Text></View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.itemName} numberOfLines={2}>{item.name || 'Item'}</Text>
+                    {item.price != null && <Text style={styles.itemPrice}>₹{item.price} each</Text>}
+                  </View>
+                  <Text style={styles.itemTotal}>₹{Number(item.price || 0) * Number(item.quantity || 1)}</Text>
+                </View>
+              ))}
             </View>
-          ))}
+          )}
 
           <View style={styles.totalRow}>
             <Text style={styles.totalLabel}>Total amount</Text>
@@ -221,12 +225,13 @@ const makeStyles = (colors) => StyleSheet.create({
   navBtn: { marginTop: 14, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: `${colors.primary}12`, paddingHorizontal: 14, paddingVertical: 10, borderRadius: RADIUS.lg },
   navBtnText: { color: colors.primary, fontWeight: '800', fontSize: SIZES.sm },
   itemsCount: { fontSize: SIZES.xs, color: colors.textMid, fontWeight: '700' },
-  itemRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: colors.border },
-  qtyBadge: { minWidth: 34, paddingHorizontal: 8, paddingVertical: 6, borderRadius: RADIUS.md, backgroundColor: colors.background, alignItems: 'center', borderWidth: 1, borderColor: colors.border },
-  qtyText: { fontSize: SIZES.xs, fontWeight: '800', color: colors.text },
-  itemName: { fontSize: SIZES.base, fontWeight: '700', color: colors.text },
+  itemsBox: { backgroundColor: '#F4F0FB', borderRadius: RADIUS.lg, padding: 8, borderWidth: 1, borderColor: '#DCD5EE' },
+  itemRow: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.surface, borderRadius: RADIUS.md, padding: 10, marginBottom: 6, borderWidth: 1, borderColor: '#E3DCF2' },
+  qtyBadge: { minWidth: 34, paddingHorizontal: 8, paddingVertical: 6, borderRadius: RADIUS.sm, backgroundColor: colors.primary, alignItems: 'center' },
+  qtyText: { fontSize: SIZES.xs, fontWeight: '900', color: colors.white },
+  itemName: { fontSize: SIZES.base, fontWeight: '900', color: colors.text },
   itemPrice: { fontSize: SIZES.xs, color: colors.textMid, marginTop: 2 },
-  itemTotal: { fontSize: SIZES.base, fontWeight: '800', color: colors.text },
+  itemTotal: { fontSize: SIZES.base, fontWeight: '900', color: colors.success },
   totalRow: { marginTop: 14, paddingTop: 14, borderTopWidth: 1, borderTopColor: colors.border, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   totalLabel: { fontSize: SIZES.base, fontWeight: '700', color: colors.textMid },
   totalValue: { fontSize: SIZES.xl, fontWeight: '900', color: colors.primary },

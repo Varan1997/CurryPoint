@@ -80,14 +80,22 @@ export default function OrderHistoryScreen({ navigation }) {
                   </View>
                   <OrderStatusBadge status={item.status} />
                 </View>
-                <View style={styles.items}>
-                  {item.items?.slice(0, 3).map((it, i) => (
-                    <View key={i} style={styles.itemRow}>
-                      <VegBadge isVeg={it.isVeg} size={12} />
-                      <Text style={styles.itemName} numberOfLines={1}>{it.name} ×{it.quantity}</Text>
+                <View style={styles.itemsBox}>
+                  <View style={styles.itemsHead}>
+                    <Text style={styles.itemsHeadLabel}>ITEMS</Text>
+                    <View style={styles.itemsCount}>
+                      <Text style={styles.itemsCountText}>{item.items?.length || 0} dish{item.items?.length === 1 ? '' : 'es'}</Text>
+                    </View>
+                  </View>
+                  {(item.items || []).slice(0, 4).map((it, i) => (
+                    <View key={i} style={styles.itemChip}>
+                      <VegBadge isVeg={it.isVeg} size={13} />
+                      <Text style={styles.itemName} numberOfLines={1}>{it.name}</Text>
+                      <View style={styles.itemQty}><Text style={styles.itemQtyText}>×{it.quantity}</Text></View>
+                      <Text style={styles.itemPrice}>₹{(it.price || 0) * (it.quantity || 1)}</Text>
                     </View>
                   ))}
-                  {item.items?.length > 3 && <Text style={styles.more}>+{item.items.length - 3} more</Text>}
+                  {item.items?.length > 4 && <Text style={styles.more}>+{item.items.length - 4} more items</Text>}
                 </View>
                 <View style={styles.cardBottom}>
                   <View>
@@ -161,10 +169,17 @@ const makeStyles = (colors) => StyleSheet.create({
   cardTop:    { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 },
   orderKicker:{ fontSize: 9, fontWeight: '900', color: colors.textLight, letterSpacing: 0.8, marginBottom: 2 },
   orderId:    { fontSize: SIZES.base, fontWeight: '900', color: colors.text, letterSpacing: 0.2 },
-  items:      { marginBottom: 12, gap: 7 },
-  itemRow:    { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  itemName:   { fontSize: SIZES.sm, color: colors.textMid, flex: 1, fontWeight: '600' },
-  more:       { fontSize: SIZES.xs, color: colors.textLight, fontWeight: '700' },
+  itemsBox:       { backgroundColor: '#F4F0FB', borderRadius: 12, padding: 10, marginBottom: 12, borderWidth: 1, borderColor: '#DCD5EE' },
+  itemsHead:      { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
+  itemsHeadLabel: { fontSize: 9, fontWeight: '900', color: colors.primary, letterSpacing: 0.9 },
+  itemsCount:     { backgroundColor: colors.surface, borderRadius: 6, paddingHorizontal: 7, paddingVertical: 3, borderWidth: 1, borderColor: '#DCD5EE' },
+  itemsCountText: { fontSize: 9, fontWeight: '800', color: colors.primary },
+  itemChip:       { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.surface, borderRadius: 9, paddingHorizontal: 9, paddingVertical: 8, marginBottom: 6, borderWidth: 1, borderColor: '#E3DCF2' },
+  itemName:       { fontSize: SIZES.sm, color: colors.text, flex: 1, fontWeight: '800' },
+  itemQty:        { backgroundColor: colors.primary, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
+  itemQtyText:    { fontSize: 10, fontWeight: '900', color: colors.white },
+  itemPrice:      { fontSize: SIZES.sm, color: colors.success, fontWeight: '900', minWidth: 44, textAlign: 'right' },
+  more:           { fontSize: SIZES.xs, color: colors.primary, fontWeight: '800', marginTop: 2, textAlign: 'center' },
   cardBottom: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border },
   totalLabel: { fontSize: 10, fontWeight: '700', color: colors.textLight, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 2 },
   total:      { fontSize: SIZES.lg, fontWeight: '900', color: colors.primary },
