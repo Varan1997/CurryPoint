@@ -1,10 +1,12 @@
 import React from 'react';
-import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
+import { NavigationContainer, DefaultTheme, DarkTheme, useNavigationState } from '@react-navigation/native';
+import { StatusBar } from 'expo-status-bar';
 import { navigationRef } from './navigationRef';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useSelector } from 'react-redux';
 import { View, Text, StyleSheet, Platform } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../utils/theme';
 
@@ -35,6 +37,7 @@ const Tab   = createBottomTabNavigator();
 function MainTabs() {
   const cartCount = useSelector((s) => s.cart.items.reduce((n, i) => n + i.quantity, 0));
   const { colors, isDark } = useTheme();
+  const insets = useSafeAreaInsets();
 
   return (
     <Tab.Navigator
@@ -47,9 +50,9 @@ function MainTabs() {
           backgroundColor: colors.tabBar,
           borderTopColor: colors.tabBorder,
           borderTopWidth: 1,
-          height: Platform.OS === 'ios' ? 88 : 68,
-          paddingBottom: Platform.OS === 'ios' ? 24 : 10,
-          paddingTop: 10,
+          height: Platform.OS === 'ios' ? 88 : 58 + insets.bottom,
+          paddingBottom: Platform.OS === 'ios' ? 24 : Math.max(insets.bottom, 8),
+          paddingTop: 8,
         },
         tabBarLabelStyle: { fontSize: 11, fontWeight: '800' },
         tabBarIcon: ({ focused, color }) => {
@@ -82,6 +85,12 @@ function MainTabs() {
   );
 }
 
+function ThemedStatusBar() {
+  const routeName = useNavigationState((s) => s?.routes?.[s.index]?.name);
+  const darkHero = routeName === 'Register' || routeName === 'IncomingCall' || routeName === 'Onboarding';
+  return <StatusBar style={darkHero ? 'light' : 'dark'} translucent backgroundColor="transparent" />;
+}
+
 export default function AppNavigator() {
   const { colors, isDark } = useTheme();
   const navTheme = {
@@ -97,7 +106,8 @@ export default function AppNavigator() {
   };
   return (
     <NavigationContainer ref={navigationRef} theme={navTheme}>
-      <Stack.Navigator screenOptions={{ headerShown: false, animation: 'slide_from_right', contentStyle: { backgroundColor: colors.surface } }}>
+      <ThemedStatusBar />
+      <Stack.Navigator screenOptions={{ headerShown: false, animation: 'slide_from_right', contentStyle: { backgroundColor: colors.background } }}>
         <Stack.Screen name="Splash"              component={SplashScreen} />
         <Stack.Screen name="Onboarding"          component={OnboardingScreen} />
         <Stack.Screen name="Register"            component={RegisterScreen} />

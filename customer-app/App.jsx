@@ -1,5 +1,4 @@
 import React, { useEffect } from 'react';
-import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Platform, AppState } from 'react-native';
 import { Provider, useDispatch, useSelector } from 'react-redux';
@@ -43,6 +42,19 @@ async function ensureNotificationSoundSetup() {
         showBadge: true,
       });
     }
+  } catch {}
+}
+
+// True edge-to-edge on Android: draw app content behind the system bars,
+// with a transparent nav bar so no colored strip/gap appears at the bottom.
+async function ensureFullScreen() {
+  if (Platform.OS !== 'android') return;
+  try {
+    const NavigationBar = require('expo-navigation-bar');
+    await NavigationBar.setPositionAsync('absolute');
+    await NavigationBar.setBackgroundColorAsync('#00000000');
+    await NavigationBar.setBorderColorAsync('#00000000');
+    await NavigationBar.setButtonStyleAsync('dark');
   } catch {}
 }
 
@@ -116,13 +128,11 @@ function PushTokenBridge() {
   return null;
 }
 
-function ThemedStatusBar() {
-  const mode = useSelector((s) => s.theme?.mode || 'light');
-  return <StatusBar style={mode === 'dark' ? 'light' : 'dark'} translucent backgroundColor="transparent" />;
-}
-
 export default function App() {
-  useEffect(() => { ensureNotificationSoundSetup(); }, []);
+  useEffect(() => {
+    ensureNotificationSoundSetup();
+    ensureFullScreen();
+  }, []);
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
@@ -130,7 +140,6 @@ export default function App() {
           <SessionExpiryBridge />
           <PushTokenBridge />
           <NotificationBridge />
-          <ThemedStatusBar />
           <AppNavigator />
         </Provider>
       </SafeAreaProvider>

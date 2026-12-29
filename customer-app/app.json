@@ -46,6 +46,15 @@
       ]
     },
     "plugins": [
+      [
+        "expo-navigation-bar",
+        {
+          "position": "absolute",
+          "backgroundColor": "#00000000",
+          "borderColor": "#00000000",
+          "barStyle": "dark"
+        }
+      ],
       "expo-camera",
       [
         "expo-notifications",
@@ -86,9 +95,6 @@
       "translucent": true,
       "backgroundColor": "#FFFFFF",
       "barStyle": "dark-content"
-    },
-    "androidNavigationBar": {
-      "backgroundColor": "#4B2990"
     },
     "owner": "currypoint"
   }
