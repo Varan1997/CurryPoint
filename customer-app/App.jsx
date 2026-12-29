@@ -18,32 +18,42 @@ Notifications.setNotificationHandler({
     shouldShowAlert: true,
     shouldPlaySound: true,
     shouldSetBadge:  true,
+    ...(Platform.OS === 'android' ? { priority: Notifications.AndroidNotificationPriority.HIGH } : {}),
   }),
 });
+
+// Android 13+ shows the POST_NOTIFICATIONS prompt ONLY after a channel exists.
+// So the channel must be created before asking for permission or fetching a token.
+async function ensureNotificationChannel() {
+  if (Platform.OS !== 'android') return;
+  await Notifications.setNotificationChannelAsync('default', {
+    name: 'Curry4U Updates',
+    importance: Notifications.AndroidImportance.MAX,
+    vibrationPattern: [0, 250, 250, 250],
+    lightColor: '#5F3CAD',
+    sound: 'default',
+    enableVibrate: true,
+    showBadge: true,
+  });
+}
 
 async function ensureNotificationSoundSetup() {
   if (Platform.OS === 'web') return;
   try {
+    await ensureNotificationChannel();
     const { status: existing } = await Notifications.getPermissionsAsync();
     let status = existing;
     if (status !== 'granted') {
       const req = await Notifications.requestPermissionsAsync();
       status = req.status;
     }
-    if (status !== 'granted') return;
-
-    if (Platform.OS === 'android') {
-      await Notifications.setNotificationChannelAsync('default', {
-        name: 'Default',
-        importance: Notifications.AndroidImportance.MAX,
-        vibrationPattern: [0, 250, 250, 250],
-        lightColor: '#5F3CAD',
-        sound: 'default',
-        enableVibrate: true,
-        showBadge: true,
-      });
+    if (status !== 'granted') {
+      console.log('[Notifications] Permission not granted:', status);
+      return;
     }
-  } catch {}
+  } catch (err) {
+    console.log('[Notifications] Setup error:', err?.message || err);
+  }
 }
 
 // True edge-to-edge on Android: draw app content behind the system bars,
@@ -87,12 +97,16 @@ function PushTokenBridge() {
       if (!active) return;
       try {
         await ensureNotificationSoundSetup();
-        const { status } = await Notifications.getPermissionsAsync();
-        let permission = status;
-        if (permission !== 'granted') {
-          permission = (await Notifications.requestPermissionsAsync()).status;
+        let { status, canAskAgain } = await Notifications.getPermissionsAsync();
+        if (status !== 'granted') {
+          const req = await Notifications.requestPermissionsAsync();
+          status = req.status;
+          canAskAgain = req.canAskAgain;
         }
-        if (permission !== 'granted') return;
+        if (status !== 'granted') {
+          console.log('[PushToken] Permission denied:', status, 'canAskAgain:', canAskAgain);
+          return;
+        }
 
         const pushToken = await Notifications.getExpoPushTokenAsync({
           projectId: EXPO_PROJECT_ID,
@@ -118,10 +132,16 @@ function PushTokenBridge() {
     const sub = AppState.addEventListener('change', (state) => {
       if (state === 'active') register();
     });
+    const tokenSub = Notifications.addPushTokenListener?.((newToken) => {
+      if (newToken?.data && newToken.data !== registeredToken.current) {
+        register();
+      }
+    });
 
     return () => {
       active = false;
       sub?.remove?.();
+      tokenSub?.remove?.();
       timers.forEach(clearTimeout);
     };
   }, [token, dispatch]);

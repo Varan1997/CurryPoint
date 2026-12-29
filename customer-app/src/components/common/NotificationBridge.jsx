@@ -10,7 +10,23 @@ import { API_BASE_URL, STORAGE_KEYS } from '../../constants';
 
 const SOCKET_URL = API_BASE_URL.replace('/api/v1', '');
 const SEEN_KEY = 'seenNotificationIds';
+const PERMISSION_KEY = 'notifPermissionGranted';
 const POLL_MS = 20000;
+
+async function ensureDefaultChannel() {
+  if (Platform.OS !== 'android') return;
+  try {
+    await Notifications.setNotificationChannelAsync('default', {
+      name: 'Curry4U Updates',
+      importance: Notifications.AndroidImportance.MAX,
+      vibrationPattern: [0, 250, 250, 250],
+      lightColor: '#5F3CAD',
+      sound: 'default',
+      enableVibrate: true,
+      showBadge: true,
+    });
+  } catch {}
+}
 
 // Polls the notification inbox and shows an immediate local banner for new items.
 // Works even when Expo Go push delivery is unavailable.
@@ -55,6 +71,17 @@ export default function NotificationBridge() {
           await setItem(SEEN_KEY, JSON.stringify(prunedSeen));
         }
 
+        // Create the Android channel BEFORE checking permissions (required on Android 13+).
+        await ensureDefaultChannel();
+        const { status } = await Notifications.getPermissionsAsync();
+        const wasGranted = (await getItem(PERMISSION_KEY)) === '1';
+        if (status === 'granted' && !wasGranted) {
+          // Permission just turned on: let currently unread inbox items show once.
+          await setItem(SEEN_KEY, '[]');
+          seenIds.clear();
+          await setItem(PERMISSION_KEY, '1');
+        }
+
         const fresh = items.filter((n) => !seenIds.has(n._id) && !n.isRead);
         if (fresh.length) {
           for (const n of fresh) {
@@ -63,7 +90,6 @@ export default function NotificationBridge() {
             }
           }
 
-          const { status } = await Notifications.getPermissionsAsync();
           if (status === 'granted') {
             for (const n of fresh) {
               await Notifications.scheduleNotificationAsync({
@@ -71,10 +97,12 @@ export default function NotificationBridge() {
                   title: n.title,
                   body: n.body,
                   sound: 'default',
-                  ...(Platform.OS === 'android' ? { channelId: 'default' } : {}),
+                  ...(Platform.OS === 'android' ? { priority: Notifications.AndroidNotificationPriority.HIGH } : {}),
                   data: { notificationId: String(n._id || ''), type: String(n.type || ''), ...(n.data || {}) },
                 },
-                trigger: null,
+                // On Android, channelId belongs on the trigger — otherwise the
+                // notification lands in the low-priority "Miscellaneous" channel.
+                trigger: Platform.OS === 'android' ? { channelId: 'default' } : null,
               });
             }
           }
