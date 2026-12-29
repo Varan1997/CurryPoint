@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { Platform } from 'react-native';
+import { Platform, AppState } from 'react-native';
 import { useSelector } from 'react-redux';
 import * as Notifications from 'expo-notifications';
 import { notificationAPI } from '../../services/api';
@@ -87,9 +87,13 @@ export default function NotificationBridge() {
 
     check();
     const interval = setInterval(() => { if (active) check(); }, POLL_MS);
+    const appStateSub = AppState.addEventListener('change', (state) => {
+      if (active && state === 'active') check();
+    });
     return () => {
       active = false;
       clearInterval(interval);
+      appStateSub?.remove?.();
       responseSub?.remove?.();
     };
   }, [token]);

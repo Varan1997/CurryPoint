@@ -34,6 +34,7 @@
         "ACCESS_BACKGROUND_LOCATION",
         "CAMERA",
         "RECORD_AUDIO",
+        "POST_NOTIFICATIONS",
         "RECEIVE_BOOT_COMPLETED",
         "VIBRATE",
         "android.permission.ACCESS_COARSE_LOCATION",
@@ -46,7 +47,12 @@
     },
     "plugins": [
       "expo-camera",
-      "expo-notifications",
+      [
+        "expo-notifications",
+        {
+          "color": "#5F3CAD"
+        }
+      ],
       "expo-secure-store",
       [
         "expo-splash-screen",

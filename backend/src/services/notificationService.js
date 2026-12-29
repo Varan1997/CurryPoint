@@ -87,12 +87,30 @@ const sendExpoPush = async (token, { title, body, data = {} }) => {
         title,
         body,
         sound: 'default',
+        priority: 'high',
+        channelId: 'default',
         data: Object.fromEntries(Object.entries(data).map(([k, v]) => [k, String(v)])),
       }]),
     });
     const result = await res.json();
-    if (result.errors) console.error('[Expo Push] Failed:', JSON.stringify(result.errors));
-    else console.log(`[Expo Push] Sent: ${title}`);
+    if (result.errors) {
+      console.error('[Expo Push] Failed:', JSON.stringify(result.errors));
+    }
+    const receipt = Array.isArray(result.data) ? result.data[0] : null;
+    if (receipt?.status === 'error') {
+      console.error('[Expo Push] Receipt error:', receipt.message, receipt.details?.error || '');
+      // Stale token: clear it so the app re-registers on next open.
+      if (receipt.details?.error === 'DeviceNotRegistered') {
+        const Customer = require('../models/Customer');
+        const DeliveryPartner = require('../models/DeliveryPartner');
+        await Promise.allSettled([
+          Customer.updateMany({ fcmToken: token }, { $set: { fcmToken: null } }),
+          DeliveryPartner.updateMany({ fcmToken: token }, { $set: { fcmToken: null } }),
+        ]);
+      }
+    } else if (receipt?.status === 'ok' || !result.errors) {
+      console.log(`[Expo Push] Sent: ${title}`);
+    }
   } catch (err) {
     console.error('[Expo Push] Send failed:', err.message);
   }
