@@ -4,6 +4,8 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useDispatch, useSelector } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
+import { View, Platform } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../utils/theme';
 import { loadPartnerSession, refreshPartnerProfile } from '../store/slices/authSlice';
 
@@ -27,20 +29,22 @@ const Stack = createNativeStackNavigator();
 const Tab   = createBottomTabNavigator();
 
 function MainTabs() {
-  const { colors, isDark } = useTheme();
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
 
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
         tabBarActiveTintColor:   colors.primary,
-        tabBarInactiveTintColor: colors.textMid,
+        tabBarInactiveTintColor: colors.textLight,
+        tabBarHideOnKeyboard: true,
         tabBarStyle: {
           backgroundColor: colors.tabBar,
           borderTopColor: colors.tabBorder,
           borderTopWidth: 1,
-          height: 72,
-          paddingBottom: 10,
+          height: Platform.OS === 'ios' ? 88 : 58 + insets.bottom,
+          paddingBottom: Platform.OS === 'ios' ? 24 : Math.max(insets.bottom, 8),
           paddingTop: 8,
         },
         tabBarLabelStyle: { fontSize: 11, fontWeight: '700' },
