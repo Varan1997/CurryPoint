@@ -203,7 +203,7 @@ export default function IncomingCallScreen({ navigation, route }) {
   return (
     <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom + 28 }]}>
       <View style={styles.brandPill}>
-        <Ionicons name="restaurant-outline" size={14} color="#FCA5A5" />
+        <Ionicons name="restaurant-outline" size={14} color="#7EDDDD" />
         <Text style={styles.brandText}>Curry4U • In-app call</Text>
       </View>
 
@@ -218,7 +218,7 @@ export default function IncomingCallScreen({ navigation, route }) {
           {status === 'ringing' ? 'Calling you…' : status === 'connecting' ? 'Connecting your call…' : status === 'connected' ? 'Connected' : 'Call Ended'}
         </Text>
         <View style={styles.privacyCard}>
-          <Ionicons name="shield-checkmark-outline" size={17} color="#FCA5A5" />
+          <Ionicons name="shield-checkmark-outline" size={17} color="#7EDDDD" />
           <Text style={styles.orderLabel}>Your phone number stays private. Talk directly through the app.</Text>
         </View>
       </View>
@@ -249,22 +249,22 @@ export default function IncomingCallScreen({ navigation, route }) {
 }
 
 const makeStyles = (colors) => StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#111827', alignItems: 'center', justifyContent: 'space-between' },
-  brandPill: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#1F2937', paddingHorizontal: 13, paddingVertical: 8, borderRadius: 8, borderWidth: 1, borderColor: '#374151' },
+  container: { flex: 1, backgroundColor: '#2E2219', alignItems: 'center', justifyContent: 'space-between' },
+  brandPill: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#3E3026', paddingHorizontal: 13, paddingVertical: 8, borderRadius: 8, borderWidth: 1, borderColor: '#574438' },
   brandText: { color: colors.white, fontSize: SIZES.xs, fontWeight: '800', letterSpacing: 0.4 },
   avatarSection: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16 },
-  avatarOuter: { width: 148, height: 148, borderRadius: 74, backgroundColor: '#1F2937', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#374151' },
-  avatarInner: { width: 104, height: 104, borderRadius: 52, backgroundColor: '#DC2626', alignItems: 'center', justifyContent: 'center' },
+  avatarOuter: { width: 148, height: 148, borderRadius: 74, backgroundColor: '#3E3026', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#574438' },
+  avatarInner: { width: 104, height: 104, borderRadius: 52, backgroundColor: '#1DAAAA', alignItems: 'center', justifyContent: 'center' },
   callerLabel: { fontSize: SIZES.xxl, fontWeight: '900', color: colors.white, letterSpacing: -0.4 },
   statusLabel: { fontSize: SIZES.base, color: 'rgba(255,255,255,0.72)', marginTop: -8, fontWeight: '600' },
-  privacyCard: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: '#1F2937', borderRadius: 10, padding: 14, marginTop: 12, maxWidth: 330, borderWidth: 1, borderColor: '#374151' },
+  privacyCard: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: '#3E3026', borderRadius: 10, padding: 14, marginTop: 12, maxWidth: 330, borderWidth: 1, borderColor: '#574438' },
   orderLabel: { flex: 1, fontSize: SIZES.sm, color: 'rgba(255,255,255,0.78)', lineHeight: 19, fontWeight: '500' },
   controls: { width: '100%', paddingHorizontal: 28 },
   row: { flexDirection: 'row', gap: 14, justifyContent: 'center' },
   callBtn: { flex: 1, paddingVertical: 16, borderRadius: 12, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 10 },
-  declineBtn: { backgroundColor: '#374151' },
-  acceptBtn: { backgroundColor: '#DC2626' },
-  hangupBtn: { backgroundColor: '#DC2626' },
+  declineBtn: { backgroundColor: '#574438' },
+  acceptBtn: { backgroundColor: '#1DAAAA' },
+  hangupBtn: { backgroundColor: '#C83E2B' },
   callBtnText: { color: colors.white, fontWeight: '900', fontSize: SIZES.base },
   endedText: { color: 'rgba(255,255,255,0.7)', textAlign: 'center', fontSize: SIZES.base },
 });

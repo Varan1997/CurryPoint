@@ -31,7 +31,7 @@ function Slide({ item, styles }) {
         <View style={styles.featureRow}>
           {['Freshly cooked', 'Clean packing', 'On-time delivery'].map((t) => (
             <View key={t} style={styles.featureChip}>
-              <Ionicons name="checkmark-circle" size={13} color="#DC2626" />
+              <Ionicons name="checkmark-circle" size={13} color={colors.primary} />
               <Text style={styles.featureChipText}>{t}</Text>
             </View>
           ))}

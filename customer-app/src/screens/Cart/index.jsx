@@ -10,7 +10,7 @@ import VegBadge from '../../components/common/VegBadge';
 import Button from '../../components/common/Button';
 import Header from '../../components/common/Header';
 
-// Swiggy-style clean cart: crisp white item rows, compact bill card, flat crimson CTA.
+// Swiggy-style clean cart: crisp white item rows, compact bill card, flat teal CTA.
 export default function CartScreen({ navigation }) {
   const { colors } = useTheme();
   const styles = makeStyles(colors);

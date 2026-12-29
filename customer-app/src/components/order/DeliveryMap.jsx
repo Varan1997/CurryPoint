@@ -158,19 +158,19 @@ export default function DeliveryMap({ order, partnerLocation }) {
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html, body, #map { width: 100%; height: 100%; background: #eef2f7; }
     .leaflet-tooltip.pin-tip {
-      background: #1F2937; color: #fff; border: none; border-radius: 10px;
+      background: #57371E; color: #fff; border: none; border-radius: 10px;
       padding: 5px 9px; font-size: 11px; font-weight: 700;
       box-shadow: 0 4px 10px rgba(0,0,0,0.18);
     }
-    .leaflet-tooltip.pin-tip:before { border-top-color: #1F2937 !important; }
+    .leaflet-tooltip.pin-tip:before { border-top-color: #57371E !important; }
     .leaflet-tooltip.home-tip { background: #15803D; }
     .leaflet-tooltip.home-tip:before { border-top-color: #15803D !important; }
     .leaflet-tooltip.rider-tip {
-      background: #DC2626; color: #fff; border: none; border-radius: 10px;
+      background: #1DAAAA; color: #fff; border: none; border-radius: 10px;
       padding: 6px 10px; font-size: 11px; font-weight: 800;
-      box-shadow: 0 6px 14px rgba(220,38,38,0.35);
+      box-shadow: 0 6px 14px rgba(29,170,170,0.35);
     }
-    .leaflet-tooltip.rider-tip:before { border-top-color: #DC2626 !important; }
+    .leaflet-tooltip.rider-tip:before { border-top-color: #1DAAAA !important; }
     @keyframes pulse {
       0% { transform: scale(0.85); opacity: 0.9; }
       70% { transform: scale(1.9); opacity: 0; }
@@ -188,8 +188,8 @@ export default function DeliveryMap({ order, partnerLocation }) {
     var kitchenIcon = L.divIcon({
       className: '',
       html: '<div style="position:relative;width:44px;height:54px;">'
-        + '<div style="position:absolute;left:2px;top:0;width:40px;height:40px;border-radius:20px 20px 20px 6px;transform:rotate(-45deg);background:linear-gradient(135deg,#FB7185,#DC2626);border:3px solid #fff;box-shadow:0 8px 16px rgba(0,0,0,0.28);display:flex;align-items:center;justify-content:center;"><span style="transform:rotate(45deg);font-size:18px;line-height:1;">&#127858;</span></div>'
-        + '<div style="position:absolute;left:14px;bottom:2px;width:10px;height:10px;border-radius:5px;background:#DC2626;opacity:0.25;"></div>'
+        + '<div style="position:absolute;left:2px;top:0;width:40px;height:40px;border-radius:20px 20px 20px 6px;transform:rotate(-45deg);background:#1DAAAA;border:3px solid #fff;box-shadow:0 8px 16px rgba(0,0,0,0.28);display:flex;align-items:center;justify-content:center;"><span style="transform:rotate(45deg);font-size:18px;line-height:1;">&#127858;</span></div>'
+        + '<div style="position:absolute;left:14px;bottom:2px;width:10px;height:10px;border-radius:5px;background:#1DAAAA;opacity:0.25;"></div>'
         + '</div>',
       iconSize:[44,54], iconAnchor:[10,44], tooltipAnchor:[18,-30]
     });
@@ -206,9 +206,9 @@ export default function DeliveryMap({ order, partnerLocation }) {
     var riderIcon = L.divIcon({
       className: '',
       html: '<div style="position:relative;width:72px;height:72px;">'
-        + '<div style="position:absolute;left:11px;top:11px;width:50px;height:50px;border-radius:25px;background:rgba(220,38,38,0.18);animation:pulse 1.8s infinite;"></div>'
-        + '<div style="position:absolute;left:15px;top:15px;width:42px;height:42px;border-radius:21px;background:linear-gradient(180deg,#1F2937,#111827);border:3px solid #DC2626;box-shadow:0 10px 20px rgba(0,0,0,0.35);display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1;">&#128757;</div>'
-        + '<div style="position:absolute;right:6px;bottom:10px;width:22px;height:22px;border-radius:8px;background:#F59E0B;border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,0.25);display:flex;align-items:center;justify-content:center;font-size:11px;line-height:1;">&#128230;</div>'
+        + '<div style="position:absolute;left:11px;top:11px;width:50px;height:50px;border-radius:25px;background:rgba(29,170,170,0.18);animation:pulse 1.8s infinite;"></div>'
+        + '<div style="position:absolute;left:15px;top:15px;width:42px;height:42px;border-radius:21px;background:#2E2219;border:3px solid #1DAAAA;box-shadow:0 10px 20px rgba(0,0,0,0.35);display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1;">&#128757;</div>'
+        + '<div style="position:absolute;right:6px;bottom:10px;width:22px;height:22px;border-radius:8px;background:#57371E;border:2px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,0.25);display:flex;align-items:center;justify-content:center;font-size:11px;line-height:1;">&#128230;</div>'
         + '</div>',
       iconSize:[72,72], iconAnchor:[36,40], tooltipAnchor:[0,-30]
     });
@@ -314,7 +314,7 @@ export default function DeliveryMap({ order, partnerLocation }) {
       </View>
 
       <View style={styles.legendRow}>
-        <View style={styles.legendItem}><View style={[styles.legendDot, { backgroundColor: '#DC2626' }]} /><Text style={styles.legendText}>Pickup</Text></View>
+        <View style={styles.legendItem}><View style={[styles.legendDot, { backgroundColor: '#1DAAAA' }]} /><Text style={styles.legendText}>Pickup</Text></View>
         <View style={styles.legendItem}><View style={[styles.legendDot, { backgroundColor: '#111827' }]} /><Text style={styles.legendText}>Partner</Text></View>
         <View style={styles.legendItem}><View style={[styles.legendDot, { backgroundColor: '#16A34A' }]} /><Text style={styles.legendText}>Your home</Text></View>
       </View>
@@ -360,7 +360,7 @@ export default function DeliveryMap({ order, partnerLocation }) {
 
           <View style={[styles.modalBottom, { paddingBottom: Math.max(insets.bottom, 14) }]}>
             <View style={styles.legendRow}>
-              <View style={styles.legendItem}><View style={[styles.legendDot, { backgroundColor: '#DC2626' }]} /><Text style={styles.legendText}>Pickup</Text></View>
+              <View style={styles.legendItem}><View style={[styles.legendDot, { backgroundColor: '#1DAAAA' }]} /><Text style={styles.legendText}>Pickup</Text></View>
               <View style={styles.legendItem}><View style={[styles.legendDot, { backgroundColor: '#111827' }]} /><Text style={styles.legendText}>Partner</Text></View>
               <View style={styles.legendItem}><View style={[styles.legendDot, { backgroundColor: '#16A34A' }]} /><Text style={styles.legendText}>Your home</Text></View>
             </View>

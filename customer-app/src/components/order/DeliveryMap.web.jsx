@@ -45,7 +45,7 @@ function buildMapHtml(points, route, colors) {
 </head><body>
 <div id="map"></div>
 <svg id="fallback" viewBox="0 0 800 400" preserveAspectRatio="xMidYMid meet">
-  <polyline points="${projectedRoute}" fill="none" stroke="${colors.primary}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <polyline points="${projectedRoute}" fill="none" stroke="#111827" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
   ${markerEls}
   <text x="16" y="26" fill="${colors.textMid}" font-size="14" font-family="sans-serif">Route preview</text>
 </svg>
@@ -65,7 +65,7 @@ function buildMapHtml(points, route, colors) {
       attribution: '&copy; OpenStreetMap contributors', maxZoom: 19
     }).addTo(map);
     if (route.length > 1) {
-      L.polyline(route, { color: '${colors.primary}', weight: 5, opacity: 0.9 }).addTo(map);
+      L.polyline(route, { color: '#111827', weight: 5, opacity: 0.95 }).addTo(map);
     }
     markers.forEach(function(p, i){
       L.circleMarker(p, { radius: 8, color: '${colors.white}', weight: 2,

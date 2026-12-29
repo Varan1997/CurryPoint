@@ -4,7 +4,7 @@ import { RADIUS, SIZES } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
 import * as Haptics from 'expo-haptics';
 
-// Flat, crisp primary CTA — Swiggy-style solid crimson, no gradient.
+// Flat, crisp primary CTA — EatClub teal, no gradient.
 export default function Button({
   title, onPress, variant = 'primary', size = 'md',
   loading = false, disabled = false, icon, style, textStyle,

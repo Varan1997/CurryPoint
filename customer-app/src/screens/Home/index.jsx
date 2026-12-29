@@ -281,8 +281,8 @@ function MenuAction({ icon, label, onPress, colors, danger }) {
   );
 }
 const stylesAction = {
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11, paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: '#EFECEC' },
-  text: { fontSize: SIZES.sm, fontWeight: '700', color: '#1F2937' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11, paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: '#EDE5DC' },
+  text: { fontSize: SIZES.sm, fontWeight: '700', color: '#2E2219' },
 };
 
 function QuickTile({ icon, title, sub, onPress, colors }) {
@@ -296,7 +296,7 @@ function QuickTile({ icon, title, sub, onPress, colors }) {
 }
 const stylesTile = {
   box: { flex: 1, alignItems: 'center', paddingVertical: 14, paddingHorizontal: 6, borderRadius: 14, borderWidth: 1, marginRight: 10 },
-  icon: { width: 42, height: 42, borderRadius: 12, backgroundColor: '#FEF2F2', alignItems: 'center', justifyContent: 'center', marginBottom: 9 },
+  icon: { width: 42, height: 42, borderRadius: 12, backgroundColor: '#E7F7F7', alignItems: 'center', justifyContent: 'center', marginBottom: 9 },
   title: { fontSize: 11, fontWeight: '900', marginBottom: 3 },
   sub: { fontSize: 10, fontWeight: '600' },
 };

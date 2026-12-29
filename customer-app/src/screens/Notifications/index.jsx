@@ -10,18 +10,18 @@ import { SIZES } from '../../constants/theme';
 import { format } from 'date-fns';
 
 const TYPE_CONFIG = {
-  ORDER_PLACED:          { icon: 'bag-check-outline', color: '#DC2626' },
+  ORDER_PLACED:          { icon: 'bag-check-outline', color: '#1DAAAA' },
   ORDER_CONFIRMED:       { icon: 'checkmark-circle-outline', color: '#16A34A' },
-  ORDER_OUT_FOR_DELIVERY:{ icon: 'bicycle-outline', color: '#2563EB' },
+  ORDER_OUT_FOR_DELIVERY:{ icon: 'bicycle-outline', color: '#57371E' },
   ORDER_DELIVERED:       { icon: 'home-outline', color: '#16A34A' },
-  ORDER_RETURNED:        { icon: 'return-down-back-outline', color: '#D97706' },
+  ORDER_RETURNED:        { icon: 'return-down-back-outline', color: '#C77700' },
   PAYMENT_SUCCESS:       { icon: 'card-outline', color: '#16A34A' },
-  PAYMENT_FAILED:        { icon: 'alert-circle-outline', color: '#DC2626' },
-  INCOMING_CALL:         { icon: 'call-outline', color: '#D97706' },
-  BOOKING_OPEN:          { icon: 'restaurant-outline', color: '#DC2626' },
-  GROUP_AVAILABLE:       { icon: 'people-outline', color: '#2563EB' },
-  ADMIN_BROADCAST:       { icon: 'megaphone-outline', color: '#DC2626' },
-  DEFAULT:               { icon: 'notifications-outline', color: '#6B7280' },
+  PAYMENT_FAILED:        { icon: 'alert-circle-outline', color: '#C83E2B' },
+  INCOMING_CALL:         { icon: 'call-outline', color: '#1DAAAA' },
+  BOOKING_OPEN:          { icon: 'restaurant-outline', color: '#1DAAAA' },
+  GROUP_AVAILABLE:       { icon: 'people-outline', color: '#57371E' },
+  ADMIN_BROADCAST:       { icon: 'megaphone-outline', color: '#1DAAAA' },
+  DEFAULT:               { icon: 'notifications-outline', color: '#9A8C80' },
 };
 
 // Swiggy-style clean notification list: flat hairline rows, unread dot, permanent swipe-delete.
@@ -129,7 +129,7 @@ const makeStyles = (colors, isDark) => StyleSheet.create({
   nbody:        { fontSize: SIZES.sm, color: colors.textMid, lineHeight: 19 },
   ntime:        { fontSize: 10, color: colors.textLight, marginTop: 2, fontWeight: '600' },
   dot:          { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.primary },
-  deleteAction: { width: 84, marginVertical: 8, marginLeft: 8, borderRadius: 10, backgroundColor: '#DC2626', alignItems: 'center', justifyContent: 'center', gap: 4 },
+  deleteAction: { width: 84, marginVertical: 8, marginLeft: 8, borderRadius: 10, backgroundColor: '#C83E2B', alignItems: 'center', justifyContent: 'center', gap: 4 },
   deleteActionText: { color: '#FFFFFF', fontSize: SIZES.xs, fontWeight: '800' },
   empty:        { paddingTop: 54, alignItems: 'center' },
   emptyIcon:    { width: 66, height: 66, borderRadius: 18, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center', marginBottom: 16 },

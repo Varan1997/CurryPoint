@@ -47,7 +47,7 @@ const openRazorpayWebCheckout = async (options) => {
   });
 };
 
-// Swiggy-style clean payment: flat amount header, hairline bill, solid crimson pay CTA.
+// Swiggy-style clean payment: flat amount header, hairline bill, solid teal pay CTA.
 export default function PaymentScreen({ navigation, route }) {
   const { colors } = useTheme();
   const styles = makeStyles(colors);
