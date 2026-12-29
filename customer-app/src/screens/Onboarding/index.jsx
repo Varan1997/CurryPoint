@@ -15,7 +15,7 @@ const SLIDE_IMAGES = {
   '3': require('../../../assets/images/egg_curry.jpg'),
 };
 
-function Slide({ item, styles }) {
+function Slide({ item, styles, colors }) {
   return (
     <View style={styles.slide}>
       <View style={styles.photoCard}>
@@ -80,7 +80,7 @@ export default function OnboardingScreen({ navigation }) {
         pagingEnabled
         showsHorizontalScrollIndicator={false}
         onMomentumScrollEnd={(e) => setIndex(Math.round(e.nativeEvent.contentOffset.x / width))}
-        renderItem={({ item }) => <Slide item={item} styles={styles} />}
+        renderItem={({ item }) => <Slide item={item} styles={styles} colors={colors} />}
         getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })}
       />
 
