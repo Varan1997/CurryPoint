@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, ActivityIndicator, Alert } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, ActivityIndicator } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { orderAPI, menuAPI } from '../../services/api';
@@ -8,6 +8,7 @@ import { useTheme } from '../../utils/theme';
 import Header from '../../components/common/Header';
 import Button from '../../components/common/Button';
 import MenuItemCard from '../../components/menu/MenuItemCard';
+import { showPopup } from '../../components/common/Popup';
 
 // Edit an unpaid order's items before proceeding to payment.
 export default function EditOrderScreen({ navigation, route }) {
@@ -96,7 +97,7 @@ export default function EditOrderScreen({ navigation, route }) {
 
   const handleSave = async () => {
     if (!selectedItems.length) {
-      Alert.alert('Add at least one item', 'Your order needs at least one item before payment.');
+      showPopup('Add at least one item', 'Your order needs at least one item before payment.');
       return;
     }
     setSaving(true);
@@ -108,7 +109,7 @@ export default function EditOrderScreen({ navigation, route }) {
     } catch (err) {
       const msg = err?.response?.data?.message || 'Could not update order. Please try again.';
       setError(msg);
-      Alert.alert('Update failed', msg);
+      showPopup('Update failed', msg);
     } finally {
       setSaving(false);
     }

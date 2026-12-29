@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, StyleSheet, TouchableOpacity, KeyboardAvoidingView, Platform, ScrollView, Alert } from 'react-native';
+import { View, Text, TextInput, StyleSheet, TouchableOpacity, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
@@ -11,6 +11,7 @@ import { STORAGE_KEYS } from '../../constants';
 import { useTheme } from '../../utils/theme';
 import { SIZES, SHADOWS } from '../../constants/theme';
 import Button from '../../components/common/Button';
+import { showPopup } from '../../components/common/Popup';
 
 export default function AddressDetailsScreen({ navigation, route }) {
   const { colors } = useTheme();
@@ -62,15 +63,15 @@ export default function AddressDetailsScreen({ navigation, route }) {
 
   const handleSubmit = async () => {
     if (mode !== 'addAddress' && (!name.trim() || name.trim().length < 2)) {
-      Alert.alert('Name required', 'Please enter your full name.');
+      showPopup('Name required', 'Please enter your full name.');
       return;
     }
     if (!addressLine.trim()) {
-      Alert.alert('Address required', 'Please enter your address/area.');
+      showPopup('Address required', 'Please enter your address/area.');
       return;
     }
     if (latitude == null || longitude == null) {
-      Alert.alert('Location missing', 'Please go back and select your location on the map.');
+      showPopup('Location missing', 'Please go back and select your location on the map.');
       return;
     }
 
@@ -90,7 +91,7 @@ export default function AddressDetailsScreen({ navigation, route }) {
           makeDefault: !!makeDefault,
         });
         await persistCustomer(res.data?.data);
-        Alert.alert('Saved', 'Address added successfully.', [
+        showPopup('Saved', 'Address added successfully.', [
           { text: 'OK', onPress: () => (returnTo ? navigation.navigate(returnTo) : navigation.goBack()) },
         ]);
       } catch (e) {
@@ -120,7 +121,7 @@ export default function AddressDetailsScreen({ navigation, route }) {
     if (result.meta.requestStatus !== 'fulfilled') {
       const msg = result.payload || 'Verification failed';
       if (String(msg).toLowerCase().includes('otp') || String(msg).toLowerCase().includes('expired')) {
-        Alert.alert('OTP issue', `${msg}\n\nPlease check OTP and try again.`, [
+        showPopup('OTP issue', `${msg}\n\nPlease check OTP and try again.`, [
           { text: 'Back to OTP', onPress: () => navigation.navigate('OTPVerification', { mobile, otpAlreadySent: true }) },
         ]);
       }

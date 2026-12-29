@@ -1,5 +1,6 @@
+import { showPopup } from '../../components/common/Popup';
 ﻿import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Vibration, Platform, Alert, Animated } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Vibration, Platform, Animated } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../utils/theme';
@@ -178,7 +179,7 @@ export default function IncomingCallScreen({ navigation, route }) {
       socketRef.current?.emit('call:accept', { callSessionId });
     } catch (err) {
       console.error('accept error', err);
-      Alert.alert('Microphone needed', err?.message || 'Please allow microphone access to take the call.');
+      showPopup('Microphone needed', err?.message || 'Please allow microphone access to take the call.');
       setStatus('ringing');
     }
   };

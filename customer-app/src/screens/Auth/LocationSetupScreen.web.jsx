@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Alert, Platform } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { unstable_createElement as createHostElement } from 'react-native-web';
@@ -7,6 +7,7 @@ import * as Location from 'expo-location';
 import { useTheme } from '../../utils/theme';
 import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
 import Button from '../../components/common/Button';
+import { showPopup } from '../../components/common/Popup';
 
 const DEFAULT = { latitude: 17.4933, longitude: 78.3915 };
 
@@ -106,7 +107,7 @@ export default function LocationSetupScreen({ navigation, route }) {
   const iframeHtml = useMemo(() => buildHtml((pin || DEFAULT).latitude, (pin || DEFAULT).longitude, colors), [loading]); // build once after first load
 
   const handleContinue = () => {
-    if (!pin?.latitude || !pin?.longitude) { Alert.alert('Location required', 'Please select your current location on the map.'); return; }
+    if (!pin?.latitude || !pin?.longitude) { showPopup('Location required', 'Please select your current location on the map.'); return; }
     navigation.navigate('AddressDetails', { mobile, otp, name, latitude: pin.latitude, longitude: pin.longitude, formattedAddress: addressText, mode: mode || 'login', returnTo: returnTo || null, makeDefault: !!makeDefault });
   };
 

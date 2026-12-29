@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, StyleSheet, Alert, Platform, Modal, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, Platform, Modal, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../utils/theme';
@@ -10,6 +10,7 @@ import { SIZES, SHADOWS } from '../../constants/theme';
 import Header from '../../components/common/Header';
 import Button from '../../components/common/Button';
 import RazorpayCheckout from '../../components/common/RazorpayCheckout';
+import { showPopup } from '../../components/common/Popup';
 
 const loadRazorpayWebScript = () => new Promise((resolve) => {
   if (Platform.OS !== 'web') return resolve(false);
@@ -140,7 +141,7 @@ export default function PaymentScreen({ navigation, route }) {
       const msg = err?.response?.data?.message || err?.description || err?.message || 'Please try again.';
       const cancelled = /cancel/i.test(msg);
       setStatus(cancelled ? 'idle' : 'failed');
-      Alert.alert(cancelled ? 'Payment Cancelled' : 'Payment Failed', msg);
+      showPopup(cancelled ? 'Payment Cancelled' : 'Payment Failed', msg);
     } finally {
       setLoading(false);
     }

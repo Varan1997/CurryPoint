@@ -9,6 +9,7 @@ import { clearSession, updateFCMToken } from './src/store/slices/authSlice';
 import { customerAPI } from './src/services/api';
 import AppNavigator from './src/navigation';
 import NotificationBridge from './src/components/common/NotificationBridge';
+import { PopupHost } from './src/components/common/Popup';
 import * as Notifications from 'expo-notifications';
 
 const GestureHandlerRootView = Platform.web ? (props) => props.children : require('react-native-gesture-handler').GestureHandlerRootView;
@@ -161,6 +162,7 @@ export default function App() {
           <SessionExpiryBridge />
           <PushTokenBridge />
           <NotificationBridge />
+          <PopupHost />
           <StatusBar style="dark" translucent backgroundColor="transparent" />
           <AppNavigator />
         </Provider>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Alert } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Location from 'expo-location';
 import { Ionicons } from '@expo/vector-icons';
@@ -7,6 +7,7 @@ import { useTheme } from '../../utils/theme';
 import { SIZES, SHADOWS } from '../../constants/theme';
 import Button from '../../components/common/Button';
 import MapLocationPicker from '../../components/common/MapLocationPicker';
+import { showPopup } from '../../components/common/Popup';
 
 const INITIAL_LOCATION = {
   latitude: 17.4933,
@@ -45,7 +46,7 @@ export default function LocationSetupScreen({ navigation, route }) {
 
   const handleContinue = () => {
     if (!pin?.latitude || !pin?.longitude) {
-      Alert.alert('Location required', 'Please select your current location on the map.');
+      showPopup('Location required', 'Please select your current location on the map.');
       return;
     }
     navigation.navigate('AddressDetails', {

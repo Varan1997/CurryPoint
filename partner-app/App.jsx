@@ -8,6 +8,7 @@ import { store } from './src/store';
 import AppNavigator from './src/navigation';
 import { partnerAPI } from './src/services/api';
 import NotificationBridge from './src/components/common/NotificationBridge';
+import { PopupHost } from './src/components/common/Popup';
 import * as Notifications from 'expo-notifications';
 
 Notifications.setNotificationHandler({
@@ -125,6 +126,7 @@ export default function App() {
           <StatusBar style="dark" translucent backgroundColor="transparent" />
           <PushTokenBridge />
           <NotificationBridge />
+          <PopupHost />
           <AppNavigator />
         </Provider>
       </SafeAreaProvider>

@@ -1,8 +1,9 @@
 ﻿import React, { useState } from 'react';
-import { View, Text, StyleSheet, TextInput, TouchableOpacity, Alert, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
 import { groupAPI, deliveryAPI } from '../../services/api';
+import { showPopup } from '../../components/common/Popup';
 import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
 import { Ionicons } from '@expo/vector-icons';
@@ -19,7 +20,7 @@ export default function ReturnRequestScreen({ navigation }) {
   const insets = useSafeAreaInsets();
 
   const loadGroup = async () => {
-    if (!partner?.activeGroupId) { Alert.alert('No active group'); return; }
+    if (!partner?.activeGroupId) { showPopup('No active group', 'Claim a group first to submit a return.'); return; }
     setLoading(true);
     try {
       const r = await groupAPI.get(partner.activeGroupId);
@@ -37,12 +38,12 @@ export default function ReturnRequestScreen({ navigation }) {
   };
 
   const handleSubmit = async () => {
-    if (!reason.trim()) { Alert.alert('Enter a reason'); return; }
-    if (selectedOrders.length === 0) { Alert.alert('Select at least one order'); return; }
+    if (!reason.trim()) { showPopup('Enter a reason', 'Please describe why these orders are being returned.'); return; }
+    if (selectedOrders.length === 0) { showPopup('Select at least one order', 'Choose the orders you want to return.'); return; }
     setSubmitting(true);
     try {
       await deliveryAPI.submitReturn({ orderIds: selectedOrders, reason });
-      Alert.alert('Return Request Submitted', 'Please bring the packages to the Food Point.', [{ text: 'OK', onPress: () => navigation.goBack() }]);
+      showPopup('Return Request Submitted', 'Please bring the packages to the Food Point.', [{ text: 'OK', onPress: () => navigation.goBack() }]);
     } catch (err) { console.warn('Return request failed:', err?.message || err); }
     setSubmitting(false);
   };

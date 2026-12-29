@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Alert, Platform, RefreshControl } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Platform, RefreshControl } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
@@ -12,6 +12,7 @@ import { useTheme } from '../../utils/theme';
 import { SIZES, SHADOWS } from '../../constants/theme';
 import Header from '../../components/common/Header';
 import ConfirmModal from '../../components/common/ConfirmModal';
+import { showPopup } from '../../components/common/Popup';
 
 // Swiggy-style clean profile: flat white account block, hairline rows, flat address cards.
 export default function ProfileScreen({ navigation }) {
@@ -76,7 +77,7 @@ export default function ProfileScreen({ navigation }) {
       }
     };
     if (Platform.OS === 'web') { if (window.confirm('Delete this address?')) run(); return; }
-    Alert.alert('Delete address', 'Remove this saved address?', [
+    showPopup('Delete address', 'Remove this saved address?', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Delete', style: 'destructive', onPress: run },
     ]);

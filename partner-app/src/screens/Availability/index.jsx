@@ -1,8 +1,9 @@
 ﻿import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Alert } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { partnerAPI } from '../../services/api';
+import { showPopup } from '../../components/common/Popup';
 import { SIZES, RADIUS } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
 
@@ -14,14 +15,15 @@ export default function AvailabilityScreen({ navigation, route }) {
   const insets = useSafeAreaInsets();
 
   const respond = async (response) => {
-    if (!scheduleId) { Alert.alert('No active schedule'); return; }
+    if (!scheduleId) { showPopup('No active schedule', 'Please wait for the availability request.'); return; }
     setResponding(true);
     try {
       await partnerAPI.respondAvailability({ scheduleId, response });
-      Alert.alert(
-        response === 'yes' ? '✅ Marked Available' : '❌ Marked Unavailable',
+      showPopup(
+        response === 'yes' ? 'Marked Available' : 'Marked Unavailable',
         response === 'yes' ? 'You\'ll receive delivery groups after booking closes.' : 'You won\'t receive groups for this operation.',
-        [{ text: 'OK', onPress: () => navigation.goBack() }]
+        [{ text: 'OK', onPress: () => navigation.goBack() }],
+        { tone: response === 'yes' ? 'success' : 'warning' }
       );
     } catch (err) {
       console.warn('Availability response failed:', err?.message || err);

@@ -6,7 +6,6 @@ import {
   ScrollView,
   TouchableOpacity,
   ActivityIndicator,
-  Alert,
   Platform,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,6 +14,7 @@ import { useRoute, useNavigation } from '@react-navigation/native';
 import { paymentAPI } from '../../services/api';
 import { SIZES, RADIUS } from '../../constants/theme';
 import Button from '../../components/common/Button';
+import { showPopup } from '../../components/common/Popup';
 
 export default function PaymentScreen() {
   const { colors, isDark } = useTheme();
@@ -49,7 +49,7 @@ export default function PaymentScreen() {
     } catch (err) {
       const errorMsg = err.response?.data?.message || err.message || 'Failed to initialize payment';
       setError(errorMsg);
-      Alert.alert('Payment Error', errorMsg);
+      showPopup('Payment Error', errorMsg);
     } finally {
       setLoading(false);
     }
@@ -78,7 +78,7 @@ export default function PaymentScreen() {
     } catch (err) {
       const errorMsg = err.message || 'Payment failed';
       setError(errorMsg);
-      Alert.alert('Payment Failed', errorMsg);
+      showPopup('Payment Failed', errorMsg);
     } finally {
       setLoading(false);
     }
@@ -87,7 +87,7 @@ export default function PaymentScreen() {
   // Dev mode: Simulate successful payment
   const simulatePayment = async () => {
     return new Promise((resolve) => {
-      Alert.alert(
+      showPopup(
         '🧪 Dev Mode - Simulated Payment',
         `Amount: ₹${paymentOrderData.amount}\n\nSimulating successful payment...`,
         [
@@ -104,7 +104,7 @@ export default function PaymentScreen() {
                 });
 
                 if (verifyResponse.data?.status === 'success') {
-                  Alert.alert('✅ Payment Successful', 'Your order has been confirmed!', [
+                  showPopup('Payment Successful', 'Your order has been confirmed!', [
                     {
                       text: 'OK',
                       onPress: () => {
@@ -115,7 +115,7 @@ export default function PaymentScreen() {
                 }
                 resolve();
               } catch (err) {
-                Alert.alert('Verification Failed', err.message);
+                showPopup('Verification Failed', err.message);
                 resolve();
               }
             },
@@ -155,7 +155,7 @@ export default function PaymentScreen() {
           });
 
           if (verifyResponse.data?.status === 'success') {
-            Alert.alert('✅ Payment Successful', 'Your order has been confirmed!', [
+            showPopup('Payment Successful', 'Your order has been confirmed!', [
               {
                 text: 'OK',
                 onPress: () => {
@@ -165,7 +165,7 @@ export default function PaymentScreen() {
             ]);
           }
         } catch (err) {
-          Alert.alert('Verification Failed', err.message);
+          showPopup('Verification Failed', err.message);
         }
       },
       modal: {
@@ -214,7 +214,7 @@ export default function PaymentScreen() {
             });
 
             if (verifyResponse.data?.status === 'success') {
-              Alert.alert('✅ Payment Successful', 'Your order has been confirmed!', [
+              showPopup('Payment Successful', 'Your order has been confirmed!', [
                 {
                   text: 'OK',
                   onPress: () => {
@@ -224,11 +224,11 @@ export default function PaymentScreen() {
               ]);
             }
           } catch (err) {
-            Alert.alert('Verification Failed', err.message);
+            showPopup('Verification Failed', err.message);
           }
         })
         .catch((error) => {
-          Alert.alert('Payment Cancelled', error.description || 'Payment was cancelled');
+          showPopup('Payment Cancelled', error.description || 'Payment was cancelled');
         });
     } catch (err) {
       throw new Error('Razorpay SDK not available. Install: npm install react-native-razorpay');

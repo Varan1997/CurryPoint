@@ -1,7 +1,8 @@
 ﻿import React, { useEffect, useState } from 'react';
-import { View, Text, FlatList, StyleSheet, TouchableOpacity, RefreshControl, Alert } from 'react-native';
+import { View, Text, FlatList, StyleSheet, TouchableOpacity, RefreshControl } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { groupAPI } from '../../services/api';
+import { showPopup } from '../../components/common/Popup';
 import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
 import { Ionicons } from '@expo/vector-icons';
@@ -23,7 +24,7 @@ export default function GroupsScreen({ navigation }) {
   useEffect(() => { load(); }, []);
 
   const handleClaim = async (group) => {
-    Alert.alert(
+    showPopup(
       'Claim Group',
       `Claim Group ${group._id.slice(-6).toUpperCase()} with ${group.orderCount} orders?`,
       [

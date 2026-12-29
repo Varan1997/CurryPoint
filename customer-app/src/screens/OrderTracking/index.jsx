@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { View, Text, StyleSheet, ScrollView, RefreshControl, Animated, Platform, Alert, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, RefreshControl, Animated, Platform, TouchableOpacity } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useDispatch } from 'react-redux';
@@ -12,6 +12,7 @@ import Header from '../../components/common/Header';
 import OrderStatusBadge from '../../components/order/OrderStatusBadge';
 import VegBadge from '../../components/common/VegBadge';
 import DeliveryMap from '../../components/order/DeliveryMap';
+import { showPopup } from '../../components/common/Popup';
 
 const STEPS = ['confirmed', 'grouped', 'out_for_delivery', 'delivered'];
 const STEP_META = {
@@ -116,7 +117,7 @@ export default function OrderTracking({ navigation, route }) {
 
   const confirmCancel = () => {
     const paid = order.status === 'confirmed';
-    Alert.alert(
+    showPopup(
       'Cancel this order?',
       paid
         ? 'Your paid order will be cancelled. Contact support for refund assistance.'
@@ -132,7 +133,7 @@ export default function OrderTracking({ navigation, route }) {
               await orderAPI.cancel(order._id);
               await load();
             } catch (err) {
-              Alert.alert('Could not cancel', err?.response?.data?.message || 'Please try again.');
+              showPopup('Could not cancel', err?.response?.data?.message || 'Please try again.');
             } finally {
               setCancelBusy(false);
             }
@@ -143,7 +144,7 @@ export default function OrderTracking({ navigation, route }) {
   };
 
   const confirmTaken = () => {
-    Alert.alert(
+    showPopup(
       'Taken — received your order?',
       'Tap Taken only after you have your food. This marks the delivery complete.',
       [
@@ -156,9 +157,9 @@ export default function OrderTracking({ navigation, route }) {
             try {
               await orderAPI.confirmReceived(order._id);
               await Promise.allSettled([load(), dispatch(fetchMyOrders())]);
-              Alert.alert('Order delivered', 'Thanks for confirming! Enjoy your meal.');
+              showPopup('Order delivered', 'Thanks for confirming! Enjoy your meal.');
             } catch (err) {
-              Alert.alert('Could not confirm', err?.response?.data?.message || 'Please try again.');
+              showPopup('Could not confirm', err?.response?.data?.message || 'Please try again.');
             } finally {
               setConfirming(false);
             }

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, FlatList, StyleSheet, TouchableOpacity, RefreshControl, Alert } from 'react-native';
+import { View, Text, FlatList, StyleSheet, TouchableOpacity, RefreshControl } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../utils/theme';
 import { useDispatch, useSelector } from 'react-redux';
@@ -11,6 +11,7 @@ import { SIZES, SHADOWS } from '../../constants/theme';
 import { format } from 'date-fns';
 import VegBadge from '../../components/common/VegBadge';
 import Header from '../../components/common/Header';
+import { showPopup } from '../../components/common/Popup';
 
 // Swiggy-style clean order history: flat white list separated by hairlines.
 export default function OrderHistoryScreen({ navigation }) {
@@ -26,7 +27,7 @@ export default function OrderHistoryScreen({ navigation }) {
 
   const confirmCancel = (item) => {
     const paid = item.status === 'confirmed';
-    Alert.alert(
+    showPopup(
       'Cancel this order?',
       paid
         ? 'Your paid order will be cancelled. Contact support for refund assistance.'
@@ -42,7 +43,7 @@ export default function OrderHistoryScreen({ navigation }) {
               await orderAPI.cancel(item._id);
               await dispatch(fetchMyOrders());
             } catch (err) {
-              Alert.alert('Could not cancel', err?.response?.data?.message || 'Please try again.');
+              showPopup('Could not cancel', err?.response?.data?.message || 'Please try again.');
             } finally {
               setBusyId(null);
             }
