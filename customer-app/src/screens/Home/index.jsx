@@ -6,7 +6,6 @@ import { useSelector, useDispatch } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
 import { orderAPI, notificationAPI } from '../../services/api';
 import { logoutCustomer } from '../../store/slices/authSlice';
-import { toggleTheme } from '../../store/slices/themeSlice';
 import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
 import OrderStatusBadge from '../../components/order/OrderStatusBadge';
@@ -166,7 +165,6 @@ export default function HomeScreen({ navigation }) {
         >
           <MenuAction icon="person-outline" label="Profile" onPress={() => { toggleActions(); navigation.navigate('Profile'); }} colors={colors} />
           <MenuAction icon="help-circle-outline" label="Support" onPress={() => { toggleActions(); navigation.navigate('Support'); }} colors={colors} />
-          <MenuAction icon={isDark ? 'sunny-outline' : 'moon-outline'} label={isDark ? 'Light mode' : 'Dark mode'} onPress={() => { toggleActions(); dispatch(toggleTheme()); }} colors={colors} />
           <MenuAction icon="log-out-outline" label="Logout" onPress={() => { toggleActions(); handleLogout(); }} colors={colors} danger />
         </Animated.View>
 

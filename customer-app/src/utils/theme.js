@@ -1,9 +1,8 @@
 ﻿import { useMemo } from 'react';
-import { useSelector } from 'react-redux';
 import { getTheme } from '../constants/theme';
 
+// Customer app is light-mode only.
 export function useTheme() {
-  const mode = useSelector((s) => s.theme?.mode || 'light');
-  return useMemo(() => getTheme(mode), [mode]);
+  return useMemo(() => getTheme('light'), []);
 }
 
