@@ -1,6 +1,5 @@
 import React from 'react';
-import { NavigationContainer, DefaultTheme, DarkTheme, useNavigationState } from '@react-navigation/native';
-import { StatusBar } from 'expo-status-bar';
+import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
 import { navigationRef } from './navigationRef';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -85,12 +84,6 @@ function MainTabs() {
   );
 }
 
-function ThemedStatusBar() {
-  const routeName = useNavigationState((s) => s?.routes?.[s.index]?.name);
-  const darkHero = routeName === 'Register' || routeName === 'IncomingCall' || routeName === 'Onboarding';
-  return <StatusBar style={darkHero ? 'light' : 'dark'} translucent backgroundColor="transparent" />;
-}
-
 export default function AppNavigator() {
   const { colors, isDark } = useTheme();
   const navTheme = {
@@ -106,7 +99,6 @@ export default function AppNavigator() {
   };
   return (
     <NavigationContainer ref={navigationRef} theme={navTheme}>
-      <ThemedStatusBar />
       <Stack.Navigator screenOptions={{ headerShown: false, animation: 'slide_from_right', contentStyle: { backgroundColor: colors.background } }}>
         <Stack.Screen name="Splash"              component={SplashScreen} />
         <Stack.Screen name="Onboarding"          component={OnboardingScreen} />

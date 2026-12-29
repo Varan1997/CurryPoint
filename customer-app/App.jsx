@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Platform, AppState } from 'react-native';
 import { Provider, useDispatch, useSelector } from 'react-redux';
@@ -140,6 +141,7 @@ export default function App() {
           <SessionExpiryBridge />
           <PushTokenBridge />
           <NotificationBridge />
+          <StatusBar style="dark" translucent backgroundColor="transparent" />
           <AppNavigator />
         </Provider>
       </SafeAreaProvider>
