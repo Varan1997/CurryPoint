@@ -140,6 +140,104 @@ exports.myOrders = async (req, res) => {
   }
 };
 
+// ─── Shared: validate & price cart items ───────────────────────────────────────
+const buildOrderItems = async (items) => {
+  if (!Array.isArray(items) || items.length === 0) {
+    return { err: 'No items in order' };
+  }
+  let foodSubtotal = 0;
+  const orderItems = [];
+  for (const cartItem of items) {
+    const qty = Number(cartItem?.quantity);
+    if (!Number.isInteger(qty) || qty < 1 || qty > 50) {
+      return { err: 'Invalid item quantity' };
+    }
+    const menuItem = await MenuItem.findById(cartItem.menuItemId);
+    if (!menuItem || !menuItem.isAvailable) {
+      return { err: `Item ${cartItem.menuItemId} is not available` };
+    }
+    foodSubtotal += menuItem.sellingPrice * qty;
+    orderItems.push({
+      menuItem: menuItem._id,
+      name: menuItem.name,
+      quantity: qty,
+      price: menuItem.sellingPrice,
+      isVeg: menuItem.isVeg,
+    });
+  }
+  return { orderItems, foodSubtotal, totalAmount: foodSubtotal + DELIVERY_CHARGE };
+};
+
+const findOwnedOrder = async (req, res) => {
+  const customer = await Customer.findOne({ userId: req.user._id });
+  if (!customer) return { err: error(res, 'Customer not found', 404) };
+  const order = await Order.findById(req.params.id);
+  if (!order) return { err: error(res, 'Order not found', 404) };
+  if (order.customerId.toString() !== customer._id.toString()) {
+    return { err: error(res, 'Access denied', 403) };
+  }
+  return { customer, order };
+};
+
+// ─── Customer: Edit order (only before payment) ────────────────────────────────
+exports.updateOrder = async (req, res) => {
+  try {
+    const { order, err } = await findOwnedOrder(req, res);
+    if (err) return err;
+    if (order.status !== ORDER_STATUS.PENDING_PAYMENT) {
+      return error(res, 'Order can only be edited before payment', 400);
+    }
+
+    const priced = await buildOrderItems(req.body?.items);
+    if (priced.err) return error(res, priced.err, 400);
+
+    // Any pending/failed gateway order for the old amount is now stale.
+    const Payment = require('../models/Payment');
+    await Payment.deleteMany({ orderId: order._id, status: { $ne: PAYMENT_STATUS.SUCCESS } });
+
+    order.items = priced.orderItems;
+    order.foodSubtotal = priced.foodSubtotal;
+    order.deliveryCharge = DELIVERY_CHARGE;
+    order.totalAmount = priced.totalAmount;
+    await order.save();
+
+    return success(res, order, 'Order updated. Proceed to payment.');
+  } catch (err) {
+    return error(res, err.message, 500);
+  }
+};
+
+// ─── Customer: Cancel order (before dispatch) ──────────────────────────────────
+exports.cancelOrder = async (req, res) => {
+  try {
+    const { customer, order, err } = await findOwnedOrder(req, res);
+    if (err) return err;
+    if (![ORDER_STATUS.PENDING_PAYMENT, ORDER_STATUS.CONFIRMED].includes(order.status)) {
+      return error(res, 'Order can no longer be cancelled once preparation or delivery has started', 400);
+    }
+
+    const wasPaid = order.status === ORDER_STATUS.CONFIRMED;
+    order.status = ORDER_STATUS.CANCELLED;
+    await order.save();
+
+    // Invalidate stale unpaid payment attempts so they cannot confirm a cancelled order.
+    const Payment = require('../models/Payment');
+    await Payment.deleteMany({ orderId: order._id, status: { $ne: PAYMENT_STATUS.SUCCESS } });
+
+    await notificationService.sendToCustomer(customer, 'ORDER_CANCELLED', {
+      title: 'Order cancelled',
+      body: wasPaid
+        ? 'Your order was cancelled. Contact support for refund assistance.'
+        : 'Your unpaid order has been cancelled.',
+      data: { orderId: order._id.toString() },
+    });
+
+    return success(res, order, 'Order cancelled');
+  } catch (err) {
+    return error(res, err.message, 500);
+  }
+};
+
 // ─── Customer/Admin: Get order by ID ──────────────────────────────────────────
 exports.getOrder = async (req, res) => {
   try {

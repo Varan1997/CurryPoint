@@ -10,6 +10,7 @@ const STATUS_CONFIG = {
   out_for_delivery: { label: 'On the way',       color: 'primary' },
   delivered:        { label: 'Delivered',        color: 'success' },
   returned:         { label: 'Returned',         color: 'error' },
+  cancelled:        { label: 'Cancelled',        color: 'error' },
 };
 
 export default function OrderStatusBadge({ status }) {

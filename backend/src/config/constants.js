@@ -13,6 +13,7 @@ module.exports = {
     OUT_FOR_DELIVERY: 'out_for_delivery',
     DELIVERED: 'delivered',
     RETURNED: 'returned',
+    CANCELLED: 'cancelled',
   },
 
   GROUP_STATUS: {
@@ -54,6 +55,7 @@ module.exports = {
     PAYMENT_FAILED: 'payment_failed',
     ORDER_PLACED: 'order_placed',
     ORDER_CONFIRMED: 'order_confirmed',
+    ORDER_CANCELLED: 'order_cancelled',
     ORDER_OUT_FOR_DELIVERY: 'order_out_for_delivery',
     ORDER_DELIVERED: 'order_delivered',
     ORDER_RETURNED: 'order_returned',

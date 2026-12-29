@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { View, Text, StyleSheet, ScrollView, RefreshControl, Animated, Platform } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, RefreshControl, Animated, Platform, Alert, TouchableOpacity } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { orderAPI } from '../../services/api';
@@ -17,6 +17,8 @@ const STEP_META = {
   grouped: { label: 'Preparing', sub: 'Your food is being prepared', icon: 'restaurant-outline' },
   out_for_delivery: { label: 'Out for delivery', sub: 'Partner is on the way', icon: 'bicycle-outline' },
   delivered: { label: 'Delivered', sub: 'Enjoy your meal', icon: 'home-outline' },
+  pending_payment: { label: 'Payment pending', sub: 'Complete payment to confirm your order', icon: 'card-outline' },
+  cancelled: { label: 'Order cancelled', sub: 'This order is no longer active', icon: 'close-circle-outline' },
 };
 const nativeDriver = Platform.OS !== 'web';
 
@@ -29,6 +31,7 @@ export default function OrderTracking({ navigation, route }) {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [partnerLocation, setPartnerLocation] = useState(null);
+  const [cancelBusy, setCancelBusy] = useState(false);
   const insets = useSafeAreaInsets();
   const pulseAnim = useRef(new Animated.Value(1)).current;
 
@@ -101,8 +104,38 @@ export default function OrderTracking({ navigation, route }) {
   const rawIdx = STEPS.indexOf(order?.status);
   const stepIdx = rawIdx === -1 && order?.status === 'delivered' ? STEPS.length - 1 : rawIdx;
   const activeStep = stepIdx >= 0 ? STEPS[stepIdx] : 'confirmed';
-  const activeMeta = STEP_META[activeStep] || STEP_META.confirmed;
-  const showTracking = ['confirmed', 'grouped', 'out_for_delivery'].includes(order?.status) && order?.status !== 'delivered';
+  const activeMeta = STEP_META[order?.status] || STEP_META[activeStep] || STEP_META.confirmed;
+  const showTracking = ['confirmed', 'grouped', 'out_for_delivery'].includes(order?.status);
+  const canEdit   = order?.status === 'pending_payment';
+  const canCancel = order?.status === 'pending_payment' || order?.status === 'confirmed';
+
+  const confirmCancel = () => {
+    const paid = order.status === 'confirmed';
+    Alert.alert(
+      'Cancel this order?',
+      paid
+        ? 'Your paid order will be cancelled. Contact support for refund assistance.'
+        : 'This unpaid order will be cancelled.',
+      [
+        { text: 'Keep order', style: 'cancel' },
+        {
+          text: 'Cancel order',
+          style: 'destructive',
+          onPress: async () => {
+            setCancelBusy(true);
+            try {
+              await orderAPI.cancel(order._id);
+              await load();
+            } catch (err) {
+              Alert.alert('Could not cancel', err?.response?.data?.message || 'Please try again.');
+            } finally {
+              setCancelBusy(false);
+            }
+          },
+        },
+      ]
+    );
+  };
 
   if (loading) {
     return (
@@ -154,6 +187,38 @@ export default function OrderTracking({ navigation, route }) {
             <Text style={styles.liveHint}>Pull to refresh</Text>
           </View>
         </View>
+
+        {(canEdit || canCancel) && (
+          <View style={styles.actionCard}>
+            {canEdit && (
+              <>
+                <TouchableOpacity
+                  style={styles.actionPrimary}
+                  onPress={() => navigation.navigate('Payment', { order })}
+                >
+                  <Text style={styles.actionPrimaryText}>Pay now</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.actionSecondary}
+                  onPress={() => navigation.navigate('EditOrder', { orderId: order._id })}
+                >
+                  <Ionicons name="create-outline" size={15} color={colors.primary} />
+                  <Text style={styles.actionSecondaryText}>Edit items</Text>
+                </TouchableOpacity>
+              </>
+            )}
+            {canCancel && (
+              <TouchableOpacity
+                style={styles.actionDanger}
+                disabled={cancelBusy}
+                onPress={confirmCancel}
+              >
+                <Ionicons name="close-circle-outline" size={15} color={colors.error} />
+                <Text style={styles.actionDangerText}>{cancelBusy ? 'Cancelling...' : 'Cancel order'}</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+        )}
 
         {showTracking && (
           <View style={styles.mapWrap}>
@@ -249,6 +314,13 @@ const makeStyles = (colors) => StyleSheet.create({
   liveDot: { width: 7, height: 7, borderRadius: 4 },
   liveText: { flex: 1, fontSize: SIZES.xs, color: colors.text, fontWeight: '700' },
   liveHint: { fontSize: 10, color: colors.textLight, fontWeight: '600' },
+  actionCard: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginHorizontal: 16, marginBottom: 14, backgroundColor: colors.surface, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
+  actionPrimary: { backgroundColor: colors.primary, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 9, ...SHADOWS.sm },
+  actionPrimaryText: { color: colors.white, fontSize: SIZES.xs, fontWeight: '900' },
+  actionSecondary: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: colors.primarySoft, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 9 },
+  actionSecondaryText: { color: colors.primary, fontSize: SIZES.xs, fontWeight: '800' },
+  actionDanger: { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: colors.errorSoft, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 9 },
+  actionDangerText: { color: colors.error, fontSize: SIZES.xs, fontWeight: '800' },
   mapWrap: { marginBottom: 14, marginHorizontal: 16, borderRadius: 14, overflow: 'hidden', borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
   card: { backgroundColor: colors.surface, borderRadius: 14, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 16, paddingVertical: 16, marginBottom: 14, marginHorizontal: 16, ...SHADOWS.sm },
   sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },

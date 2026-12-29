@@ -1,10 +1,11 @@
-import React, { useEffect, useMemo } from 'react';
-import { View, Text, FlatList, StyleSheet, TouchableOpacity, RefreshControl } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Text, FlatList, StyleSheet, TouchableOpacity, RefreshControl, Alert } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../utils/theme';
 import { useDispatch, useSelector } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
 import { fetchMyOrders } from '../../store/slices/orderSlice';
+import { orderAPI } from '../../services/api';
 import OrderStatusBadge from '../../components/order/OrderStatusBadge';
 import { SIZES, SHADOWS } from '../../constants/theme';
 import { format } from 'date-fns';
@@ -17,21 +18,45 @@ export default function OrderHistoryScreen({ navigation }) {
   const dispatch   = useDispatch();
   const { orders, loading } = useSelector((s) => s.order);
   const insets     = useSafeAreaInsets();
+  const [busyId, setBusyId] = useState(null);
 
   useEffect(() => { dispatch(fetchMyOrders()); }, []);
 
-  // Filter out pending payment orders (incomplete orders)
-  const completedOrders = useMemo(() => {
-    return orders.filter(order => order.status !== 'pending_payment');
-  }, [orders]);
-
   const styles = makeStyles(colors);
+
+  const confirmCancel = (item) => {
+    const paid = item.status === 'confirmed';
+    Alert.alert(
+      'Cancel this order?',
+      paid
+        ? 'Your paid order will be cancelled. Contact support for refund assistance.'
+        : 'This unpaid order will be cancelled.',
+      [
+        { text: 'Keep order', style: 'cancel' },
+        {
+          text: 'Cancel order',
+          style: 'destructive',
+          onPress: async () => {
+            setBusyId(item._id);
+            try {
+              await orderAPI.cancel(item._id);
+              await dispatch(fetchMyOrders());
+            } catch (err) {
+              Alert.alert('Could not cancel', err?.response?.data?.message || 'Please try again.');
+            } finally {
+              setBusyId(null);
+            }
+          },
+        },
+      ]
+    );
+  };
 
   return (
     <View style={styles.container}>
-      <Header title="My Orders" subtitle={`${completedOrders.length} order${completedOrders.length !== 1 ? 's' : ''} placed`} onBack={() => navigation.goBack()} />
+      <Header title="My Orders" subtitle={`${orders.length} order${orders.length !== 1 ? 's' : ''}`} onBack={() => navigation.goBack()} />
       <FlatList
-        data={completedOrders}
+        data={orders}
         keyExtractor={(i) => i._id}
         contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 40 }]}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={() => dispatch(fetchMyOrders())} tintColor={colors.primary} />}
@@ -39,48 +64,84 @@ export default function OrderHistoryScreen({ navigation }) {
         ListHeaderComponent={() => (
           <View style={styles.summaryBar}>
             <Ionicons name="receipt-outline" size={17} color={colors.primary} />
-            <Text style={styles.summaryText}>Tap any order to view details or track live delivery</Text>
+            <Text style={styles.summaryText}>Pending orders can be edited or cancelled before payment</Text>
           </View>
         )}
-        renderItem={({ item }) => (
-          <TouchableOpacity style={styles.card} onPress={() => navigation.navigate('OrderTracking', { orderId: item._id })} activeOpacity={0.85}>
-            <View style={styles.cardTop}>
-              <View>
-                <Text style={styles.orderKicker}>ORDER</Text>
-                <Text style={styles.orderId}>#{item._id.slice(-8).toUpperCase()}</Text>
-              </View>
-              <OrderStatusBadge status={item.status} />
-            </View>
-            <View style={styles.items}>
-              {item.items?.slice(0, 3).map((it, i) => (
-                <View key={i} style={styles.itemRow}>
-                  <VegBadge isVeg={it.isVeg} size={12} />
-                  <Text style={styles.itemName} numberOfLines={1}>{it.name} ×{it.quantity}</Text>
+        renderItem={({ item }) => {
+          const canEdit   = item.status === 'pending_payment';
+          const canCancel = item.status === 'pending_payment' || item.status === 'confirmed';
+          return (
+            <View style={styles.card}>
+              <TouchableOpacity onPress={() => navigation.navigate('OrderTracking', { orderId: item._id })} activeOpacity={0.85}>
+                <View style={styles.cardTop}>
+                  <View>
+                    <Text style={styles.orderKicker}>ORDER</Text>
+                    <Text style={styles.orderId}>#{item._id.slice(-8).toUpperCase()}</Text>
+                  </View>
+                  <OrderStatusBadge status={item.status} />
                 </View>
-              ))}
-              {item.items?.length > 3 && <Text style={styles.more}>+{item.items.length - 3} more</Text>}
+                <View style={styles.items}>
+                  {item.items?.slice(0, 3).map((it, i) => (
+                    <View key={i} style={styles.itemRow}>
+                      <VegBadge isVeg={it.isVeg} size={12} />
+                      <Text style={styles.itemName} numberOfLines={1}>{it.name} ×{it.quantity}</Text>
+                    </View>
+                  ))}
+                  {item.items?.length > 3 && <Text style={styles.more}>+{item.items.length - 3} more</Text>}
+                </View>
+                <View style={styles.cardBottom}>
+                  <View>
+                    <Text style={styles.totalLabel}>{item.status === 'pending_payment' ? 'Amount payable' : 'Order total'}</Text>
+                    <Text style={styles.total}>₹{item.totalAmount}</Text>
+                  </View>
+                  <View style={styles.dateWrap}>
+                    <Text style={styles.date}>{format(new Date(item.createdAt), 'dd MMM yyyy, hh:mm a')}</Text>
+                    <Ionicons name="chevron-forward" size={15} color={colors.primary} />
+                  </View>
+                </View>
+              </TouchableOpacity>
+
+              {(canEdit || canCancel) && (
+                <View style={styles.actions}>
+                  {canEdit && (
+                    <TouchableOpacity
+                      style={styles.editBtn}
+                      disabled={busyId === item._id}
+                      onPress={() => navigation.navigate('EditOrder', { orderId: item._id })}
+                    >
+                      <Ionicons name="create-outline" size={15} color={colors.primary} />
+                      <Text style={styles.editText}>Edit order</Text>
+                    </TouchableOpacity>
+                  )}
+                  {canEdit && (
+                    <TouchableOpacity
+                      style={styles.payBtn}
+                      disabled={busyId === item._id}
+                      onPress={() => navigation.navigate('Payment', { order: item })}
+                    >
+                      <Text style={styles.payText}>Pay now</Text>
+                    </TouchableOpacity>
+                  )}
+                  {canCancel && (
+                    <TouchableOpacity
+                      style={styles.cancelBtn}
+                      disabled={busyId === item._id}
+                      onPress={() => confirmCancel(item)}
+                    >
+                      <Ionicons name="close-circle-outline" size={15} color={colors.error} />
+                      <Text style={styles.cancelText}>{busyId === item._id ? 'Cancelling...' : 'Cancel'}</Text>
+                    </TouchableOpacity>
+                  )}
+                </View>
+              )}
             </View>
-            <View style={styles.cardBottom}>
-              <View>
-                <Text style={styles.totalLabel}>Order total</Text>
-                <Text style={styles.total}>₹{item.totalAmount}</Text>
-              </View>
-              <View style={styles.dateWrap}>
-                <Text style={styles.date}>{format(new Date(item.createdAt), 'dd MMM yyyy, hh:mm a')}</Text>
-                <Ionicons name="chevron-forward" size={15} color={colors.primary} />
-              </View>
-            </View>
-          </TouchableOpacity>
-        )}
+          );
+        }}
         ListEmptyComponent={() => (
           <View style={styles.empty}>
             <View style={styles.emptyIcon}><Ionicons name="restaurant-outline" size={30} color={colors.primary} /></View>
-            <Text style={styles.emptyText}>{orders.length === 0 ? 'No orders yet' : 'No completed orders yet'}</Text>
-            <Text style={styles.emptySub}>
-              {orders.length > 0
-                ? 'Complete payment to see your order here'
-                : 'Your first warm, homestyle meal is just a few taps away.'}
-            </Text>
+            <Text style={styles.emptyText}>No orders yet</Text>
+            <Text style={styles.emptySub}>Your first warm, homestyle meal is just a few taps away.</Text>
             <TouchableOpacity style={styles.exploreBtn} onPress={() => navigation.navigate('Menu')}>
               <Text style={styles.exploreText}>Browse menu</Text>
             </TouchableOpacity>
@@ -109,6 +170,13 @@ const makeStyles = (colors) => StyleSheet.create({
   total:      { fontSize: SIZES.lg, fontWeight: '900', color: colors.primary },
   dateWrap:   { alignItems: 'flex-end', flexDirection: 'row', gap: 4 },
   date:       { fontSize: SIZES.xs, color: colors.textLight, fontWeight: '600' },
+  actions:    { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border },
+  editBtn:    { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: colors.primarySoft, paddingHorizontal: 11, paddingVertical: 7, borderRadius: 8 },
+  editText:   { fontSize: SIZES.xs, fontWeight: '800', color: colors.primary },
+  payBtn:     { backgroundColor: colors.primary, paddingHorizontal: 13, paddingVertical: 8, borderRadius: 8, ...SHADOWS.sm },
+  payText:    { fontSize: SIZES.xs, fontWeight: '900', color: colors.white },
+  cancelBtn:  { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: colors.errorSoft, paddingHorizontal: 11, paddingVertical: 7, borderRadius: 8 },
+  cancelText: { fontSize: SIZES.xs, fontWeight: '800', color: colors.error },
   empty:      { paddingTop: 54, alignItems: 'center' },
   emptyIcon:  { width: 68, height: 68, borderRadius: 18, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
   emptyText:  { fontSize: SIZES.lg, fontWeight: '900', color: colors.text, marginBottom: 8, textAlign: 'center' },

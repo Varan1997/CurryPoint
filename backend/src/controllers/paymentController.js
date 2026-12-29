@@ -67,6 +67,9 @@ exports.createPaymentOrder = async (req, res) => {
       return error(res, 'Payment gateway not configured', 500);
     }
 
+    // orderId is unique — remove stale unpaid/failed attempts before creating a fresh one.
+    await Payment.deleteMany({ orderId, status: { $ne: PAYMENT_STATUS.SUCCESS } });
+
     const payment = await Payment.create({
       orderId,
       customerId: customer._id,
@@ -128,6 +131,11 @@ exports.verifyPayment = async (req, res) => {
     // Idempotent: if already verified, don't double-confirm
     if (payment.status === PAYMENT_STATUS.SUCCESS) {
       return success(res, { payment }, 'Already verified');
+    }
+
+    const linkedOrder = await Order.findById(payment.orderId);
+    if (linkedOrder?.status === ORDER_STATUS.CANCELLED) {
+      return error(res, 'Order has been cancelled', 409);
     }
 
     payment.gatewayPaymentId = gatewayPaymentId;
@@ -195,6 +203,11 @@ exports.webhook = async (req, res) => {
         payment.webhookReceivedAt = new Date();
         payment.verifiedAt = new Date();
         await payment.save();
+
+        const currentOrder = await Order.findById(payment.orderId);
+        if (currentOrder?.status === ORDER_STATUS.CANCELLED) {
+          return res.status(200).json({ received: true, skipped: 'order_cancelled' });
+        }
 
         const confirmedOrder = await Order.findByIdAndUpdate(payment.orderId, {
           status: ORDER_STATUS.CONFIRMED,

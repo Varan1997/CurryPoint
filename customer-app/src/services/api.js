@@ -90,9 +90,11 @@ export const scheduleAPI = {
 };
 
 export const orderAPI = {
-  create:  (data) => api.post('/orders', data),
-  myOrders: ()   => api.get('/orders/my'),
-  get:     (id)  => api.get(`/orders/${id}`),
+  create:  (data)  => api.post('/orders', data),
+  update:  (id, data) => api.patch(`/orders/${id}`, data),
+  cancel:  (id)    => api.post(`/orders/${id}/cancel`),
+  myOrders: ()     => api.get('/orders/my'),
+  get:     (id)    => api.get(`/orders/${id}`),
 };
 
 export const paymentAPI = {

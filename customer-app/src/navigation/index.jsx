@@ -25,6 +25,7 @@ import PaymentScreen         from '../screens/Payment';
 import OrderConfirmation     from '../screens/OrderConfirmation';
 import OrderTracking         from '../screens/OrderTracking';
 import OrderHistory          from '../screens/OrderHistory';
+import EditOrder             from '../screens/EditOrder';
 import NotificationsScreen   from '../screens/Notifications';
 import ProfileScreen         from '../screens/Profile';
 import SupportScreen         from '../screens/Support';
@@ -112,6 +113,7 @@ export default function AppNavigator() {
         <Stack.Screen name="Payment"             component={PaymentScreen} />
         <Stack.Screen name="OrderConfirmation"   component={OrderConfirmation} />
         <Stack.Screen name="OrderTracking"       component={OrderTracking} />
+        <Stack.Screen name="EditOrder"           component={EditOrder} />
         <Stack.Screen name="Notifications"       component={NotificationsScreen} options={{ animation: 'slide_from_bottom' }} />
         <Stack.Screen name="Profile"             component={ProfileScreen} />
         <Stack.Screen name="Support"             component={SupportScreen} />

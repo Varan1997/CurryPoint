@@ -23,6 +23,7 @@ export const statusColor = (status) => {
     out_for_delivery:  'orange',
     delivered:         'green',
     returned:          'red',
+    cancelled:         'red',
     available:         'green',
     claimed:           'orange',
     completed:         'blue',

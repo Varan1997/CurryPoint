@@ -21,7 +21,7 @@ export default function Orders() {
 
   useEffect(() => { load(); }, [filter]);
 
-  const STATUS_OPTIONS = ['', 'pending_payment', 'confirmed', 'grouped', 'out_for_delivery', 'delivered', 'returned'];
+  const STATUS_OPTIONS = ['', 'pending_payment', 'confirmed', 'grouped', 'out_for_delivery', 'delivered', 'returned', 'cancelled'];
 
   const columns = [
     { key: '_id',      label: 'Order ID',  render: (r) => <span className="font-mono text-xs text-slate-500">{r._id.slice(-8).toUpperCase()}</span> },
