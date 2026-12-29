@@ -10,7 +10,7 @@ import { SIZES, SHADOWS } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
 import { Ionicons } from '@expo/vector-icons';
 
-// Swiggy-style clean menu: flat white store header, segmented filters, hairline list rows.
+// Warm canvas + elevated white store card, filter chips and dish tiles.
 export default function MenuScreen({ navigation }) {
   const { colors, isDark } = useTheme();
   const styles = makeStyles(colors);
@@ -145,35 +145,49 @@ export default function MenuScreen({ navigation }) {
 
   return (
     <View style={styles.container}>
-      <View style={[styles.header, { paddingTop: insets.top + 10 }]}>
-        <View style={styles.headerTop}>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.eyebrow}>CURRY4U • KITCHEN</Text>
-            <Text style={styles.headerTitle}>Today's Menu</Text>
-            <Text style={styles.headerDate} numberOfLines={1}>{menu?.name || 'Fresh homestyle curries, made for your dinner.'}</Text>
-          </View>
-          <TouchableOpacity style={styles.refreshBtn} onPress={onRefresh} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-            <Ionicons name="refresh" size={19} color={colors.text} />
-          </TouchableOpacity>
+      <View style={[styles.topBar, { paddingTop: insets.top + 10 }]}>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.eyebrow}>CURRY4U • KITCHEN</Text>
+          <Text style={styles.headerTitle}>Today's Menu</Text>
         </View>
+        <TouchableOpacity style={styles.refreshBtn} onPress={onRefresh} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+          <Ionicons name="refresh" size={19} color={colors.text} />
+        </TouchableOpacity>
+      </View>
 
-        <View style={styles.storeStrip}>
+      <View style={styles.storeCard}>
+        <View style={styles.storeMain}>
           <View style={styles.storeThumb}>
             <Image source={require('../../../assets/images/mixed_curry.jpg')} style={styles.storeThumbImg} resizeMode="cover" />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.storeName} numberOfLines={1}>Curry4U Kitchen</Text>
-            <Text style={styles.storeMeta}>
+            <View style={styles.storeTitleRow}>
+              <Text style={styles.storeName} numberOfLines={1}>Curry4U Kitchen</Text>
+              <View style={[styles.statusChip, { backgroundColor: isBookingOpen ? colors.successSoft : colors.errorSoft }]}>
+                <View style={[styles.statusDot, { backgroundColor: isBookingOpen ? colors.success : colors.error }]} />
+                <Text style={[styles.statusChipText, { color: isBookingOpen ? colors.success : colors.error }]}>
+                  {isBookingOpen ? 'OPEN' : 'CLOSED'}
+                </Text>
+              </View>
+            </View>
+            <Text style={styles.storeMeta} numberOfLines={1}>
               {startTime && closeTime ? `${startTime} – ${closeTime}` : 'Dinner service'} • Homestyle curries
             </Text>
-          </View>
-          <View style={[styles.statusChip, { backgroundColor: isBookingOpen ? colors.successSoft : colors.errorSoft }]}>
-            <View style={[styles.statusDot, { backgroundColor: isBookingOpen ? colors.success : colors.error }]} />
-            <Text style={[styles.statusChipText, { color: isBookingOpen ? colors.success : colors.error }]}>
-              {isBookingOpen ? 'OPEN' : 'CLOSED'}
+            <Text style={styles.storeSub} numberOfLines={1}>
+              {menu?.name || 'Fresh homestyle curries, made for your dinner.'}
             </Text>
           </View>
         </View>
+        {schedule && (
+          <View style={styles.scheduleRow}>
+            <Ionicons name={isBookingOpen ? 'time-outline' : 'lock-closed-outline'} size={14} color={isBookingOpen ? colors.success : colors.error} />
+            <Text style={styles.scheduleText} numberOfLines={1}>
+              {isBookingOpen
+                ? `Accepting orders until ${closeTime || 'closing time'}`
+                : `Orders closed • Opens in ${timeUntilOpen || startTime || 'soon'}`}
+            </Text>
+          </View>
+        )}
       </View>
 
       <View style={styles.filterBar}>
@@ -186,23 +200,12 @@ export default function MenuScreen({ navigation }) {
           return (
             <TouchableOpacity key={String(f.val)} onPress={() => setFilterVeg(f.val)}
               style={[styles.filterBtn, active && styles.filterBtnActive]} activeOpacity={0.9}>
-              <Ionicons name={f.icon} size={14} color={active ? colors.primary : colors.textMid} />
+              <Ionicons name={f.icon} size={14} color={active ? colors.white : colors.textMid} />
               <Text style={[styles.filterText, active && styles.filterTextActive]}>{f.label}</Text>
             </TouchableOpacity>
           );
         })}
       </View>
-
-      {schedule && (
-        <View style={styles.scheduleStrip}>
-          <Ionicons name={isBookingOpen ? 'time-outline' : 'lock-closed-outline'} size={15} color={isBookingOpen ? colors.success : colors.error} />
-          <Text style={styles.scheduleText}>
-            {isBookingOpen
-              ? `Accepting orders until ${closeTime || 'closing time'}`
-              : `Orders closed • Opens in ${timeUntilOpen || startTime || 'soon'}`}
-          </Text>
-        </View>
-      )}
 
       {!menu ? (
         <FlatList
@@ -280,30 +283,31 @@ const makeStyles = (colors) => StyleSheet.create({
   loadingText:     { marginTop: 6, fontSize: SIZES.sm, color: colors.textLight, textAlign: 'center' },
   centerContent:   { alignItems: 'center', justifyContent: 'center', padding: 36, marginTop: 40 },
   emptyWrap:       { flexGrow: 1, justifyContent: 'center' },
-  header:          { backgroundColor: colors.surface, paddingHorizontal: 20, paddingBottom: 14, borderBottomWidth: 1, borderBottomColor: colors.border, ...SHADOWS.sm },
-  headerTop:       { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16 },
-  eyebrow:         { fontSize: 10, fontWeight: '900', color: colors.primary, letterSpacing: 1, marginBottom: 5 },
+  topBar:          { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', paddingHorizontal: 20, paddingBottom: 12, backgroundColor: colors.background },
+  eyebrow:         { fontSize: 10, fontWeight: '900', color: colors.primary, letterSpacing: 1, marginBottom: 4 },
   headerTitle:     { fontSize: 28, fontWeight: '900', color: colors.text, letterSpacing: -0.6 },
-  headerDate:      { fontSize: SIZES.sm, color: colors.textMid, marginTop: 4 },
-  refreshBtn:      { width: 38, height: 38, borderRadius: 10, backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
-  storeStrip:      { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surfaceAlt, borderRadius: 12, padding: 10, borderWidth: 1, borderColor: colors.border },
-  storeThumb:      { width: 44, height: 44, borderRadius: 9, overflow: 'hidden' },
+  refreshBtn:      { width: 38, height: 38, borderRadius: 10, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', ...SHADOWS.sm },
+  storeCard:       { backgroundColor: colors.surface, marginHorizontal: 16, borderRadius: 16, borderWidth: 1, borderColor: colors.border, overflow: 'hidden', ...SHADOWS.sm },
+  storeMain:       { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12 },
+  storeThumb:      { width: 52, height: 52, borderRadius: 11, overflow: 'hidden', backgroundColor: colors.surfaceAlt },
   storeThumbImg:   { width: '100%', height: '100%' },
-  storeName:       { fontSize: SIZES.base, fontWeight: '900', color: colors.text, marginBottom: 3 },
-  storeMeta:       { fontSize: 10, color: colors.textMid, fontWeight: '600' },
-  statusChip:      { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 8, paddingVertical: 5, borderRadius: 7 },
-  statusDot:       { width: 6, height: 6, borderRadius: 3 },
+  storeTitleRow:   { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 4 },
+  storeName:       { flexShrink: 1, fontSize: SIZES.base, fontWeight: '900', color: colors.text },
+  storeMeta:       { fontSize: 10, color: colors.textMid, fontWeight: '700', marginBottom: 2 },
+  storeSub:        { fontSize: 10, color: colors.textLight, fontWeight: '600' },
+  statusChip:      { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 7, paddingVertical: 4, borderRadius: 7 },
+  statusDot:       { width: 5, height: 5, borderRadius: 3 },
   statusChipText:  { fontSize: 9, fontWeight: '900', letterSpacing: 0.5 },
-  filterBar:       { flexDirection: 'row', gap: 8, paddingHorizontal: 20, paddingVertical: 12, backgroundColor: colors.background },
-  filterBtn:       { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 9, borderRadius: 9, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface },
-  filterBtnActive: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
-  filterText:      { fontSize: SIZES.sm, fontWeight: '700', color: colors.textMid },
-  filterTextActive:{ color: colors.primary, fontWeight: '900' },
-  scheduleStrip:   { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 20, paddingVertical: 10, backgroundColor: colors.surfaceAlt, borderBottomWidth: 1, borderBottomColor: colors.border },
+  scheduleRow:     { flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 12, paddingVertical: 9, backgroundColor: colors.surfaceAlt, borderTopWidth: 1, borderTopColor: colors.border },
   scheduleText:    { flex: 1, fontSize: SIZES.xs, fontWeight: '700', color: colors.textMid },
-  sectionHead:     { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingTop: 18, paddingBottom: 10 },
+  filterBar:       { flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingVertical: 14 },
+  filterBtn:       { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 9, borderRadius: 10, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, ...SHADOWS.sm },
+  filterBtnActive: { borderColor: colors.primary, backgroundColor: colors.primary },
+  filterText:      { fontSize: SIZES.sm, fontWeight: '800', color: colors.textMid },
+  filterTextActive:{ color: colors.white, fontWeight: '900' },
+  sectionHead:     { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingTop: 12, paddingBottom: 10 },
   sectionTitle:    { fontSize: SIZES.md, fontWeight: '900', color: colors.text, letterSpacing: -0.2 },
-  countPill:       { fontSize: 11, fontWeight: '800', color: colors.textMid, backgroundColor: colors.surfaceAlt, paddingHorizontal: 9, paddingVertical: 5, borderRadius: 7 },
+  countPill:       { fontSize: 11, fontWeight: '800', color: colors.primary, backgroundColor: colors.primarySoft, borderWidth: 1, borderColor: colors.primary + '30', paddingHorizontal: 9, paddingVertical: 5, borderRadius: 8 },
   emptyIcon:       { width: 72, height: 72, borderRadius: 20, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
   emptyTitle:      { fontSize: SIZES.lg, fontWeight: '900', color: colors.text, marginBottom: 8 },
   emptySub:        { fontSize: SIZES.sm, color: colors.textLight, textAlign: 'center', lineHeight: 20 },
