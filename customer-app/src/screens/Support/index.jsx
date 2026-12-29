@@ -1,6 +1,5 @@
 import React from 'react';
 import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Linking } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme } from '../../utils/theme';
@@ -18,7 +17,6 @@ const HELP_TOPICS = [
 export default function SupportScreen({ navigation }) {
   const { colors, isDark } = useTheme();
   const styles = makeStyles(colors, isDark);
-  const insets = useSafeAreaInsets();
 
   const openTel = () => Linking.openURL(`tel:${SUPPORT.phone}`).catch(() => {});
   const openWhatsApp = () => {
@@ -30,7 +28,7 @@ export default function SupportScreen({ navigation }) {
   const openEmail = () => Linking.openURL(`mailto:${SUPPORT.email}?subject=${encodeURIComponent('Curry4U Support Request')}`).catch(() => {});
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
+    <View style={styles.container}>
       <Header title="Help & Support" subtitle="We’re here to help" onBack={() => navigation.goBack()} />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <LinearGradient colors={isDark ? [colors.surface, colors.surfaceAlt] : ['#1F2937', '#374151']} style={styles.hero}>

@@ -61,7 +61,7 @@ export default function NotificationsScreen({ navigation }) {
   const unreadCount = items.filter((n) => !n.isRead).length;
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
+    <View style={styles.container}>
       <Header
         title="Notifications"
         subtitle={unreadCount > 0 ? `${unreadCount} new update${unreadCount > 1 ? 's' : ''}` : 'You’re all caught up'}
