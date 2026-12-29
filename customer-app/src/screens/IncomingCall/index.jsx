@@ -3,7 +3,6 @@ import { View, Text, StyleSheet, TouchableOpacity, Vibration, Platform, Alert, A
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../utils/theme';
-import { LinearGradient } from 'expo-linear-gradient';
 import { io } from 'socket.io-client';
 import { getItem } from '../../utils/storage';
 import { callAPI } from '../../services/api';
@@ -202,16 +201,16 @@ export default function IncomingCallScreen({ navigation, route }) {
   };
 
   return (
-    <LinearGradient colors={['#1F2937', '#DC2626']} style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom + 28 }]}>
+    <View style={[styles.container, { paddingTop: insets.top, paddingBottom: insets.bottom + 28 }]}>
       <View style={styles.brandPill}>
-        <Ionicons name="restaurant" size={14} color="#FECACA" />
+        <Ionicons name="restaurant-outline" size={14} color="#FCA5A5" />
         <Text style={styles.brandText}>Curry4U • In-app call</Text>
       </View>
 
       <View style={styles.avatarSection}>
         <Animated.View style={[styles.avatarOuter, { transform: [{ scale: pulseAnim }] }]}>
           <View style={styles.avatarInner}>
-            <Ionicons name="bicycle" size={48} color={colors.white} />
+            <Ionicons name="bicycle" size={46} color={colors.white} />
           </View>
         </Animated.View>
         <Text style={styles.callerLabel}>Delivery Partner</Text>
@@ -219,7 +218,7 @@ export default function IncomingCallScreen({ navigation, route }) {
           {status === 'ringing' ? 'Calling you…' : status === 'connecting' ? 'Connecting your call…' : status === 'connected' ? 'Connected' : 'Call Ended'}
         </Text>
         <View style={styles.privacyCard}>
-          <Ionicons name="shield-checkmark-outline" size={18} color="#FCA5A5" />
+          <Ionicons name="shield-checkmark-outline" size={17} color="#FCA5A5" />
           <Text style={styles.orderLabel}>Your phone number stays private. Talk directly through the app.</Text>
         </View>
       </View>
@@ -228,44 +227,44 @@ export default function IncomingCallScreen({ navigation, route }) {
         {status === 'ringing' ? (
           <View style={styles.row}>
             <TouchableOpacity style={[styles.callBtn, styles.declineBtn]} onPress={handleDecline} activeOpacity={0.9}>
-              <Ionicons name="call-end" size={22} color={colors.white} />
+              <Ionicons name="call-end" size={21} color={colors.white} />
               <Text style={styles.callBtnText}>Decline</Text>
             </TouchableOpacity>
             <TouchableOpacity style={[styles.callBtn, styles.acceptBtn]} onPress={handleAccept} activeOpacity={0.9}>
-              <Ionicons name="call" size={22} color={colors.white} />
+              <Ionicons name="call" size={21} color={colors.white} />
               <Text style={styles.callBtnText}>Accept</Text>
             </TouchableOpacity>
           </View>
         ) : (status === 'connecting' || status === 'connected') ? (
           <TouchableOpacity style={[styles.callBtn, styles.hangupBtn]} onPress={() => handleHangup(true)} activeOpacity={0.9}>
-            <Ionicons name="call-end" size={22} color={colors.white} />
+            <Ionicons name="call-end" size={21} color={colors.white} />
             <Text style={styles.callBtnText}>End Call</Text>
           </TouchableOpacity>
         ) : (
           <Text style={styles.endedText}>Call ended</Text>
         )}
       </View>
-    </LinearGradient>
+    </View>
   );
 }
 
 const makeStyles = (colors) => StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'space-between' },
-  brandPill: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(255,255,255,0.12)', paddingHorizontal: 14, paddingVertical: 8, borderRadius: RADIUS.full, borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)' },
+  container: { flex: 1, backgroundColor: '#111827', alignItems: 'center', justifyContent: 'space-between' },
+  brandPill: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#1F2937', paddingHorizontal: 13, paddingVertical: 8, borderRadius: 8, borderWidth: 1, borderColor: '#374151' },
   brandText: { color: colors.white, fontSize: SIZES.xs, fontWeight: '800', letterSpacing: 0.4 },
   avatarSection: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16 },
-  avatarOuter: { width: 152, height: 152, borderRadius: 76, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' },
-  avatarInner: { width: 108, height: 108, borderRadius: 54, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: 'rgba(255,255,255,0.28)' },
+  avatarOuter: { width: 148, height: 148, borderRadius: 74, backgroundColor: '#1F2937', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#374151' },
+  avatarInner: { width: 104, height: 104, borderRadius: 52, backgroundColor: '#DC2626', alignItems: 'center', justifyContent: 'center' },
   callerLabel: { fontSize: SIZES.xxl, fontWeight: '900', color: colors.white, letterSpacing: -0.4 },
-  statusLabel: { fontSize: SIZES.base, color: 'rgba(255,255,255,0.84)', marginTop: -8, fontWeight: '600' },
-  privacyCard: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: 'rgba(17,24,39,0.26)', borderRadius: 20, padding: 16, marginTop: 12, maxWidth: 330 },
-  orderLabel: { flex: 1, fontSize: SIZES.sm, color: 'rgba(255,255,255,0.8)', lineHeight: 20, fontWeight: '500' },
+  statusLabel: { fontSize: SIZES.base, color: 'rgba(255,255,255,0.72)', marginTop: -8, fontWeight: '600' },
+  privacyCard: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: '#1F2937', borderRadius: 10, padding: 14, marginTop: 12, maxWidth: 330, borderWidth: 1, borderColor: '#374151' },
+  orderLabel: { flex: 1, fontSize: SIZES.sm, color: 'rgba(255,255,255,0.78)', lineHeight: 19, fontWeight: '500' },
   controls: { width: '100%', paddingHorizontal: 28 },
   row: { flexDirection: 'row', gap: 14, justifyContent: 'center' },
-  callBtn: { flex: 1, paddingVertical: 18, borderRadius: RADIUS.full, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 10 },
-  declineBtn: { backgroundColor: '#111827' },
-  acceptBtn: { backgroundColor: colors.primary },
-  hangupBtn: { backgroundColor: '#111827' },
+  callBtn: { flex: 1, paddingVertical: 16, borderRadius: 12, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 10 },
+  declineBtn: { backgroundColor: '#374151' },
+  acceptBtn: { backgroundColor: '#DC2626' },
+  hangupBtn: { backgroundColor: '#DC2626' },
   callBtnText: { color: colors.white, fontWeight: '900', fontSize: SIZES.base },
   endedText: { color: 'rgba(255,255,255,0.7)', textAlign: 'center', fontSize: SIZES.base },
 });

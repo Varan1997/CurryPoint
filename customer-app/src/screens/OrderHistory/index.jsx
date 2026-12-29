@@ -4,16 +4,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../utils/theme';
 import { useDispatch, useSelector } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { fetchMyOrders } from '../../store/slices/orderSlice';
 import OrderStatusBadge from '../../components/order/OrderStatusBadge';
-import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
+import { SIZES } from '../../constants/theme';
 import { format } from 'date-fns';
 import VegBadge from '../../components/common/VegBadge';
 import Header from '../../components/common/Header';
 
+// Swiggy-style clean order history: flat white list separated by hairlines.
 export default function OrderHistoryScreen({ navigation }) {
-  const { colors, isDark } = useTheme();
+  const { colors } = useTheme();
   const dispatch   = useDispatch();
   const { orders, loading } = useSelector((s) => s.order);
   const insets     = useSafeAreaInsets();
@@ -25,26 +25,22 @@ export default function OrderHistoryScreen({ navigation }) {
     return orders.filter(order => order.status !== 'pending_payment');
   }, [orders]);
 
-  const styles = makeStyles(colors, isDark);
+  const styles = makeStyles(colors);
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
+    <View style={styles.container}>
       <Header title="My Orders" subtitle={`${completedOrders.length} order${completedOrders.length !== 1 ? 's' : ''} placed`} onBack={() => navigation.goBack()} />
       <FlatList
         data={completedOrders}
         keyExtractor={(i) => i._id}
-        contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 80 }]}
+        contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 40 }]}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={() => dispatch(fetchMyOrders())} tintColor={colors.primary} />}
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={() => (
-          <LinearGradient colors={isDark ? [colors.surface, colors.surfaceAlt] : ['#1F2937', '#374151']} style={styles.hero}>
-            <View style={styles.heroIcon}><Ionicons name="receipt-outline" size={24} color="#FECACA" /></View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.heroKicker}>Your order journal</Text>
-              <Text style={styles.heroTitle}>Good meals, on repeat.</Text>
-              <Text style={styles.heroSub}>Tap any order to revisit details or track a live delivery.</Text>
-            </View>
-          </LinearGradient>
+          <View style={styles.summaryBar}>
+            <Ionicons name="receipt-outline" size={17} color={colors.primary} />
+            <Text style={styles.summaryText}>Tap any order to view details or track live delivery</Text>
+          </View>
         )}
         renderItem={({ item }) => (
           <TouchableOpacity style={styles.card} onPress={() => navigation.navigate('OrderTracking', { orderId: item._id })} activeOpacity={0.85}>
@@ -71,25 +67,23 @@ export default function OrderHistoryScreen({ navigation }) {
               </View>
               <View style={styles.dateWrap}>
                 <Text style={styles.date}>{format(new Date(item.createdAt), 'dd MMM yyyy, hh:mm a')}</Text>
-                <Ionicons name="chevron-forward" size={16} color={colors.primary} />
+                <Ionicons name="chevron-forward" size={15} color={colors.primary} />
               </View>
             </View>
           </TouchableOpacity>
         )}
         ListEmptyComponent={() => (
           <View style={styles.empty}>
-            <LinearGradient colors={isDark ? [colors.surface, colors.surfaceAlt] : ['#FEF2F2', '#FFF7ED']} style={styles.emptyCard}>
-              <View style={styles.emptyIcon}><Ionicons name="restaurant-outline" size={32} color={colors.primary} /></View>
-              <Text style={styles.emptyText}>{orders.length === 0 ? 'No orders yet' : 'No completed orders yet'}</Text>
-              <Text style={styles.emptySub}>
-                {orders.length > 0
-                  ? 'Complete payment to see your order here'
-                  : 'Your first warm, homestyle meal is just a few taps away.'}
-              </Text>
-              <TouchableOpacity style={styles.exploreBtn} onPress={() => navigation.navigate('Menu')}>
-                <Text style={styles.exploreText}>Browse menu</Text>
-              </TouchableOpacity>
-            </LinearGradient>
+            <View style={styles.emptyIcon}><Ionicons name="restaurant-outline" size={30} color={colors.primary} /></View>
+            <Text style={styles.emptyText}>{orders.length === 0 ? 'No orders yet' : 'No completed orders yet'}</Text>
+            <Text style={styles.emptySub}>
+              {orders.length > 0
+                ? 'Complete payment to see your order here'
+                : 'Your first warm, homestyle meal is just a few taps away.'}
+            </Text>
+            <TouchableOpacity style={styles.exploreBtn} onPress={() => navigation.navigate('Menu')}>
+              <Text style={styles.exploreText}>Browse menu</Text>
+            </TouchableOpacity>
           </View>
         )}
       />
@@ -97,32 +91,28 @@ export default function OrderHistoryScreen({ navigation }) {
   );
 }
 
-const makeStyles = (colors, isDark) => StyleSheet.create({
-  container:  { flex: 1, backgroundColor: colors.background },
-  list:       { padding: 20 },
-  hero:       { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 24, padding: 18, marginBottom: 16, ...SHADOWS.md },
-  heroIcon:   { width: 48, height: 48, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center' },
-  heroKicker: { color: '#FCA5A5', fontSize: 10, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.9, marginBottom: 4 },
-  heroTitle:  { fontSize: 21, fontWeight: '900', color: colors.white, marginBottom: 4 },
-  heroSub:    { fontSize: SIZES.xs, color: 'rgba(255,255,255,0.76)', lineHeight: 18 },
-  card:       { backgroundColor: colors.surface, borderRadius: 22, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
-  cardTop:    { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 14 },
-  orderKicker:{ fontSize: 9, fontWeight: '800', color: colors.textLight, letterSpacing: 0.8, marginBottom: 2 },
-  orderId:    { fontSize: SIZES.md, fontWeight: '900', color: colors.text, letterSpacing: 0.3 },
+const makeStyles = (colors) => StyleSheet.create({
+  container:  { flex: 1, backgroundColor: colors.surface },
+  list:       { paddingHorizontal: 20 },
+  summaryBar: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.surfaceAlt, padding: 12, borderRadius: 10, marginTop: 14, marginBottom: 8, borderWidth: 1, borderColor: colors.border },
+  summaryText:{ flex: 1, fontSize: SIZES.xs, color: colors.textMid, fontWeight: '600' },
+  card:       { backgroundColor: colors.surface, paddingVertical: 16, borderBottomWidth: 1, borderBottomColor: colors.border },
+  cardTop:    { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 },
+  orderKicker:{ fontSize: 9, fontWeight: '900', color: colors.textLight, letterSpacing: 0.8, marginBottom: 2 },
+  orderId:    { fontSize: SIZES.base, fontWeight: '900', color: colors.text, letterSpacing: 0.2 },
   items:      { marginBottom: 12, gap: 7 },
   itemRow:    { flexDirection: 'row', alignItems: 'center', gap: 8 },
   itemName:   { fontSize: SIZES.sm, color: colors.textMid, flex: 1, fontWeight: '600' },
   more:       { fontSize: SIZES.xs, color: colors.textLight, fontWeight: '700' },
   cardBottom: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border },
   totalLabel: { fontSize: 10, fontWeight: '700', color: colors.textLight, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 2 },
-  total:      { fontSize: SIZES.xl, fontWeight: '900', color: colors.primary },
+  total:      { fontSize: SIZES.lg, fontWeight: '900', color: colors.primary },
   dateWrap:   { alignItems: 'flex-end', flexDirection: 'row', gap: 4 },
   date:       { fontSize: SIZES.xs, color: colors.textLight, fontWeight: '600' },
-  empty:      { paddingTop: 40, paddingHorizontal: 4 },
-  emptyCard:  { borderRadius: 28, padding: 32, alignItems: 'center', borderWidth: 1, borderColor: colors.border },
-  emptyIcon:  { width: 72, height: 72, borderRadius: 24, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', marginBottom: 16, ...SHADOWS.sm },
+  empty:      { paddingTop: 54, alignItems: 'center' },
+  emptyIcon:  { width: 68, height: 68, borderRadius: 18, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
   emptyText:  { fontSize: SIZES.lg, fontWeight: '900', color: colors.text, marginBottom: 8, textAlign: 'center' },
   emptySub:   { fontSize: SIZES.sm, color: colors.textMid, textAlign: 'center', lineHeight: 20 },
-  exploreBtn: { marginTop: 18, backgroundColor: colors.primary, paddingHorizontal: 22, paddingVertical: 12, borderRadius: RADIUS.full },
+  exploreBtn: { marginTop: 18, backgroundColor: colors.primary, paddingHorizontal: 22, paddingVertical: 12, borderRadius: 10 },
   exploreText:{ color: colors.white, fontWeight: '900', fontSize: SIZES.sm },
 });

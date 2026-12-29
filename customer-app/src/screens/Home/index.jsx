@@ -4,11 +4,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSelector, useDispatch } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { orderAPI, notificationAPI } from '../../services/api';
 import { logoutCustomer } from '../../store/slices/authSlice';
 import { toggleTheme } from '../../store/slices/themeSlice';
-import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
+import { SIZES, RADIUS } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
 import OrderStatusBadge from '../../components/order/OrderStatusBadge';
 import ConfirmModal from '../../components/common/ConfirmModal';
@@ -22,28 +21,28 @@ export default function HomeScreen({ navigation }) {
   const { customer } = useSelector((s) => s.auth);
   const { orders } = useSelector((s) => s.order);
   const logo = require('../../../assets/images/curry4u_logo_no_yellow.png');
-  const curryThumb = require('../../../assets/images/curry3.jpg');
+
   const slides = useMemo(() => ([
     {
       id: 'chicken',
       image: require('../../../assets/images/chicken_curry.jpg'),
       tag: "Today's special",
-      title: "Spicy Chicken\nCurry",
-      sub: 'Rich, hot & full of flavour. Order now.',
+      title: 'Spicy Chicken Curry',
+      sub: 'Rich, hot & full of flavour.',
     },
     {
       id: 'egg',
       image: require('../../../assets/images/egg_curry.jpg'),
       tag: 'Customer favourite',
-      title: "Classic Egg\nCurry",
-      sub: 'Homely taste, freshly prepared for you.',
+      title: 'Classic Egg Curry',
+      sub: 'Homely taste, freshly prepared.',
     },
     {
       id: 'mixed',
       image: require('../../../assets/images/mixed_curry.jpg'),
       tag: 'Chef special',
-      title: "Mixed Veg\nCurry",
-      sub: 'Fresh vegetables, rich gravy, homely taste.',
+      title: 'Mixed Veg Curry',
+      sub: 'Fresh vegetables, rich gravy.',
     },
   ]), []);
 
@@ -125,57 +124,61 @@ export default function HomeScreen({ navigation }) {
     if (idx !== activeSlide) setActiveSlide(idx);
   };
 
+  const deliverTo = customer?.formattedAddress
+    || [customer?.houseNumber, customer?.addressLine].filter(Boolean).join(', ')
+    || 'KPHB, Hyderabad';
+
   return (
     <>
       <ScrollView
         style={styles.container}
-        contentContainerStyle={[styles.content, { paddingTop: insets.top + 16, paddingBottom: 32 }]}
+        contentContainerStyle={[styles.content, { paddingBottom: 32 }]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
+        showsVerticalScrollIndicator={false}
       >
+        <View style={[styles.topBar, { paddingTop: insets.top + 10 }]}>
+          <View style={styles.addressBlock}>
+            <Ionicons name="location" size={16} color={colors.primary} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.deliverLabel}>DELIVER TO</Text>
+              <Text style={styles.deliverText} numberOfLines={1}>{deliverTo}</Text>
+            </View>
+          </View>
+
+          <View style={styles.headerActions}>
+            <TouchableOpacity onPress={() => navigation.navigate('Notifications')} style={styles.iconBtn} hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}>
+              <Ionicons name="notifications-outline" size={21} color={colors.text} />
+              {unreadCount > 0 && (
+                <View style={styles.notifBadge}>
+                  <Text style={styles.notifBadgeText}>{unreadCount > 9 ? '9+' : unreadCount}</Text>
+                </View>
+              )}
+            </TouchableOpacity>
+            <TouchableOpacity onPress={toggleActions} style={[styles.iconBtn, actionsOpen && styles.iconBtnActive]} hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}>
+              <Ionicons name={actionsOpen ? 'close' : 'ellipsis-vertical'} size={20} color={actionsOpen ? colors.white : colors.text} />
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        <Animated.View
+          pointerEvents={actionsOpen ? 'auto' : 'none'}
+          style={[styles.actionsMenu, { opacity: actionsAnim, transform: [{ translateY: actionsAnim.interpolate({ inputRange: [0, 1], outputRange: [-8, 0] }) }] }]}
+        >
+          <MenuAction icon="person-outline" label="Profile" onPress={() => { toggleActions(); navigation.navigate('Profile'); }} colors={colors} />
+          <MenuAction icon="help-circle-outline" label="Support" onPress={() => { toggleActions(); navigation.navigate('Support'); }} colors={colors} />
+          <MenuAction icon={isDark ? 'sunny-outline' : 'moon-outline'} label={isDark ? 'Light mode' : 'Dark mode'} onPress={() => { toggleActions(); dispatch(toggleTheme()); }} colors={colors} />
+          <MenuAction icon="log-out-outline" label="Logout" onPress={() => { toggleActions(); handleLogout(); }} colors={colors} danger />
+        </Animated.View>
+
         <View style={styles.greetRow}>
           <View style={{ flex: 1 }}>
-            <Text style={styles.greeting}>{greeting}</Text>
-            <Text style={styles.name} numberOfLines={1}>{customer?.name || 'there'} </Text>
-            <Text style={styles.sub}>What would you like for dinner?</Text>
+            <Text style={styles.greeting}>{greeting},</Text>
+            <Text style={styles.name} numberOfLines={1}>{customer?.name || 'there'} 👋</Text>
+            <Text style={styles.sub}>What are you craving for dinner?</Text>
           </View>
-          <View style={styles.headerActions}>
-            <Animated.View
-              pointerEvents={actionsOpen ? 'auto' : 'none'}
-              style={[
-                styles.actionsReveal,
-                {
-                  opacity: actionsAnim,
-                  transform: [
-                    { translateX: actionsAnim.interpolate({ inputRange: [0, 1], outputRange: [18, 0] }) },
-                    { scale: actionsAnim.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1] }) },
-                  ],
-                },
-              ]}
-            >
-              <TouchableOpacity onPress={() => { dispatch(toggleTheme()); }} style={styles.iconBtn}>
-                <Ionicons name={isDark ? 'sunny-outline' : 'moon-outline'} size={20} color={colors.text} />
-              </TouchableOpacity>
-              <TouchableOpacity onPress={() => { toggleActions(); navigation.navigate('Notifications'); }} style={styles.iconBtn}>
-                <Ionicons name="notifications-outline" size={20} color={colors.text} />
-                {unreadCount > 0 && (
-                  <View style={styles.notifBadge}>
-                    <Text style={styles.notifBadgeText}>{unreadCount > 9 ? '9+' : unreadCount}</Text>
-                  </View>
-                )}
-              </TouchableOpacity>
-              <TouchableOpacity onPress={() => { toggleActions(); navigation.navigate('Profile'); }} style={styles.iconBtn}>
-                <Ionicons name="person-outline" size={20} color={colors.text} />
-              </TouchableOpacity>
-              <TouchableOpacity onPress={() => { toggleActions(); navigation.navigate('Support'); }} style={styles.iconBtn}>
-                <Ionicons name="help-circle-outline" size={20} color={colors.text} />
-              </TouchableOpacity>
-              <TouchableOpacity onPress={() => { toggleActions(); handleLogout(); }} style={styles.iconBtn}>
-                <Ionicons name="log-out-outline" size={20} color={colors.text} />
-              </TouchableOpacity>
-            </Animated.View>
-            <TouchableOpacity onPress={toggleActions} style={[styles.iconBtn, styles.menuBtn, actionsOpen && styles.menuBtnActive]}>
-              <Ionicons name={actionsOpen ? 'close' : 'grid-outline'} size={20} color={actionsOpen ? colors.white : colors.primary} />
-            </TouchableOpacity>
+          <View style={styles.brandMini}>
+            <Image source={logo} style={styles.brandLogo} resizeMode="contain" />
+            <Text style={styles.brandText}>Curry4U</Text>
           </View>
         </View>
 
@@ -192,23 +195,18 @@ export default function HomeScreen({ navigation }) {
             onMomentumScrollEnd={onSlideScroll}
             getItemLayout={(_, index) => ({ length: cardW, offset: cardW * index, index })}
             renderItem={({ item }) => (
-              <TouchableOpacity activeOpacity={0.94} onPress={() => navigation.navigate('Menu')} style={{ width: cardW }}>
+              <TouchableOpacity activeOpacity={0.95} onPress={() => navigation.navigate('Menu')} style={{ width: cardW }}>
                 <ImageBackground source={item.image} style={styles.heroBanner} imageStyle={styles.heroImageStyle}>
-                  <LinearGradient colors={['rgba(17,24,39,0.10)', 'rgba(17,24,39,0.78)']} start={{ x: 0, y: 0 }} end={{ x: 0.8, y: 1 }} style={styles.heroOverlay}>
-                    <View style={styles.heroCopy}>
-                      <View style={styles.heroBrandRow}>
-                        <View style={styles.heroLogoWrap}><Image source={logo} style={styles.heroLogo} resizeMode="contain" /></View>
-                        <Text style={styles.heroBrand}>Curry4U</Text>
-                      </View>
-                      <View style={styles.heroPill}><Text style={styles.heroPillText}>{item.tag}</Text></View>
-                      <Text style={styles.heroBannerTitle}>{item.title}</Text>
-                      <Text style={styles.heroBannerSub}>{item.sub}</Text>
-                      <View style={styles.heroCta}>
-                        <Text style={styles.heroCtaText}>Order now</Text>
-                        <Ionicons name="arrow-forward" size={16} color={colors.white} />
-                      </View>
+                  <View style={styles.heroShade} />
+                  <View style={styles.heroCopy}>
+                    <View style={styles.heroPill}><Text style={styles.heroPillText}>{item.tag}</Text></View>
+                    <Text style={styles.heroBannerTitle}>{item.title}</Text>
+                    <Text style={styles.heroBannerSub}>{item.sub}</Text>
+                    <View style={styles.heroCta}>
+                      <Text style={styles.heroCtaText}>Order now</Text>
+                      <Ionicons name="arrow-forward" size={14} color={colors.white} />
                     </View>
-                  </LinearGradient>
+                  </View>
                 </ImageBackground>
               </TouchableOpacity>
             )}
@@ -220,12 +218,10 @@ export default function HomeScreen({ navigation }) {
           </View>
         </View>
 
-        <View style={styles.promoRow}>
-          <Image source={curryThumb} style={styles.promoImage} />
-          <View style={{ flex: 1 }}>
-            <Text style={styles.promoTitle}>Curry picks for you</Text>
-            <Text style={styles.promoSub}>Freshly prepared meals with homely taste.</Text>
-          </View>
+        <View style={styles.quickRow}>
+          <QuickTile icon="restaurant-outline" title="Browse menu" sub="Fresh curries" onPress={() => navigation.navigate('Menu')} colors={colors} />
+          <QuickTile icon="receipt-outline" title="My orders" sub="Track & history" onPress={() => navigation.navigate('Orders')} colors={colors} />
+          <QuickTile icon="headset-outline" title="Help" sub="We're here" onPress={() => navigation.navigate('Support')} colors={colors} />
         </View>
 
         <View style={styles.sectionHeader}>
@@ -235,9 +231,12 @@ export default function HomeScreen({ navigation }) {
 
         {recentOrders.length === 0 ? (
           <View style={styles.emptyCard}>
-            <View style={styles.emptyIcon}><Ionicons name="bag-handle-outline" size={28} color={colors.primary} /></View>
+            <View style={styles.emptyIcon}><Ionicons name="bag-handle-outline" size={26} color={colors.primary} /></View>
             <Text style={styles.emptyTitle}>{orders.length === 0 ? 'No orders yet' : 'No completed orders yet'}</Text>
             <Text style={styles.emptyText}>{orders.length === 0 ? 'Your recent orders will show up here after your first meal.' : 'Complete payment to see your order here'}</Text>
+            <TouchableOpacity style={styles.orderNowBtn} onPress={() => navigation.navigate('Menu')}>
+              <Text style={styles.orderNowText}>Order now</Text>
+            </TouchableOpacity>
           </View>
         ) : (
           recentOrders.map((order) => (
@@ -273,59 +272,86 @@ export default function HomeScreen({ navigation }) {
   );
 }
 
+function MenuAction({ icon, label, onPress, colors, danger }) {
+  return (
+    <TouchableOpacity style={stylesAction.row} onPress={onPress}>
+      <Ionicons name={icon} size={17} color={danger ? colors.error : colors.text} />
+      <Text style={[stylesAction.text, danger && { color: colors.error }]}>{label}</Text>
+    </TouchableOpacity>
+  );
+}
+const stylesAction = {
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 11, paddingHorizontal: 14, borderBottomWidth: 1, borderBottomColor: '#EFECEC' },
+  text: { fontSize: SIZES.sm, fontWeight: '700', color: '#1F2937' },
+};
+
+function QuickTile({ icon, title, sub, onPress, colors }) {
+  return (
+    <TouchableOpacity style={[stylesTile.box, { borderColor: colors.border, backgroundColor: colors.surface }]} onPress={onPress} activeOpacity={0.9}>
+      <View style={stylesTile.icon}><Ionicons name={icon} size={20} color={colors.primary} /></View>
+      <Text style={[stylesTile.title, { color: colors.text }]} numberOfLines={1}>{title}</Text>
+      <Text style={[stylesTile.sub, { color: colors.textLight }]} numberOfLines={1}>{sub}</Text>
+    </TouchableOpacity>
+  );
+}
+const stylesTile = {
+  box: { flex: 1, alignItems: 'center', paddingVertical: 14, paddingHorizontal: 6, borderRadius: 14, borderWidth: 1, marginRight: 10 },
+  icon: { width: 42, height: 42, borderRadius: 12, backgroundColor: '#FEF2F2', alignItems: 'center', justifyContent: 'center', marginBottom: 9 },
+  title: { fontSize: 11, fontWeight: '900', marginBottom: 3 },
+  sub: { fontSize: 10, fontWeight: '600' },
+};
+
 const makeStyles = (colors, isDark, cardW) => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
   content: { paddingHorizontal: 20 },
-  greetRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 22 },
-  greeting: { fontSize: SIZES.sm, color: colors.textMid, marginBottom: 4, fontWeight: '500' },
-  name: { fontSize: 30, fontWeight: '800', color: colors.text, letterSpacing: -0.5 },
-  sub: { fontSize: SIZES.sm, color: colors.textLight, marginTop: 4 },
+  topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.border },
+  addressBlock: { flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1, paddingRight: 12 },
+  deliverLabel: { fontSize: 9, fontWeight: '900', color: colors.primary, letterSpacing: 0.9, marginBottom: 2 },
+  deliverText: { fontSize: SIZES.sm, fontWeight: '800', color: colors.text },
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  actionsReveal: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  menuBtn: { backgroundColor: colors.primarySoft, borderColor: `${colors.primary}33` },
-  menuBtnActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  iconBtn: { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
-  notifBadge: { position: 'absolute', top: -4, right: -4, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, borderWidth: 2, borderColor: colors.surface },
+  iconBtn: { width: 38, height: 38, borderRadius: 10, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border },
+  iconBtnActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  notifBadge: { position: 'absolute', top: -5, right: -5, minWidth: 17, height: 17, borderRadius: 9, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, borderWidth: 1.5, borderColor: colors.surface },
   notifBadgeText: { color: '#FFFFFF', fontSize: 9, fontWeight: '900', lineHeight: 11 },
-  sliderWrap: { marginBottom: 16 },
-  heroBanner: { borderRadius: RADIUS.xl, overflow: 'hidden', minHeight: 230, width: cardW, ...SHADOWS.md },
-  heroImageStyle: { borderRadius: RADIUS.xl },
-  heroOverlay: { padding: 22, minHeight: 230, justifyContent: 'flex-end' },
-  heroCopy: { maxWidth: '82%' },
-  heroPill: { alignSelf: 'flex-start', backgroundColor: 'rgba(220,38,38,0.28)', paddingHorizontal: 10, paddingVertical: 6, borderRadius: RADIUS.full, marginBottom: 14, borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' },
-  heroPillText: { color: '#FECACA', fontSize: 10, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 0.8 },
-  heroBannerTitle: { fontSize: 30, fontWeight: '900', color: colors.white, marginBottom: 8, lineHeight: 36, letterSpacing: -0.4 },
-  heroBannerSub: { fontSize: SIZES.sm, color: 'rgba(255,255,255,0.82)', lineHeight: 20, marginBottom: 18 },
-  heroCta: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.primary, paddingHorizontal: 16, paddingVertical: 10, borderRadius: RADIUS.full },
-  heroCtaText: { color: colors.white, fontWeight: '800', fontSize: SIZES.sm },
-  heroBrandRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 14 },
-  heroLogoWrap: { width: 34, height: 34, borderRadius: 10, backgroundColor: colors.white, padding: 4 },
-  heroLogo: { width: '100%', height: '100%' },
-  heroBrand: { color: colors.white, fontWeight: '900', fontSize: SIZES.sm },
-  dotsRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8, marginTop: 12 },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.border },
-  dotActive: { width: 22, backgroundColor: colors.primary },
-  promoRow: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.surface, borderRadius: RADIUS.xl, padding: 12, marginBottom: 24, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
-  promoImage: { width: 74, height: 74, borderRadius: 18 },
-  promoTitle: { fontSize: SIZES.base, fontWeight: '900', color: colors.text, marginBottom: 4 },
-  promoSub: { fontSize: SIZES.sm, color: colors.textMid, lineHeight: 20 },
-  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 },
-  sectionTitle: { fontSize: SIZES.lg, fontWeight: '800', color: colors.text },
-  sectionLink: { fontSize: SIZES.sm, fontWeight: '700', color: colors.primary },
-  emptyCard: { backgroundColor: colors.surface, borderRadius: 24, padding: 28, alignItems: 'center', borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
-  emptyIcon: { width: 60, height: 60, borderRadius: 18, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
-  emptyTitle: { fontSize: SIZES.md, fontWeight: '800', color: colors.text, marginBottom: 6 },
-  emptyText: { fontSize: SIZES.sm, color: colors.textLight, textAlign: 'center', lineHeight: 20 },
-  orderCard: { backgroundColor: colors.surface, borderRadius: 22, padding: 16, marginBottom: 12, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
+  actionsMenu: { position: 'absolute', top: 62, right: 20, width: 190, backgroundColor: colors.surface, borderRadius: 14, borderWidth: 1, borderColor: colors.border, zIndex: 20, elevation: 8, shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.12, shadowRadius: 16 },
+  greetRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 18, marginBottom: 16 },
+  greeting: { fontSize: SIZES.sm, color: colors.textMid, fontWeight: '600', marginBottom: 2 },
+  name: { fontSize: 26, fontWeight: '900', color: colors.text, letterSpacing: -0.5 },
+  sub: { fontSize: SIZES.xs, color: colors.textLight, marginTop: 4, fontWeight: '600' },
+  brandMini: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 10 },
+  brandLogo: { width: 22, height: 22 },
+  brandText: { fontSize: 11, fontWeight: '900', color: colors.text },
+  sliderWrap: { marginBottom: 18 },
+  heroBanner: { borderRadius: 18, overflow: 'hidden', height: 192, width: cardW, backgroundColor: colors.surfaceAlt },
+  heroImageStyle: { borderRadius: 18 },
+  heroShade: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(17,24,39,0.45)' },
+  heroCopy: { padding: 18, flex: 1, justifyContent: 'flex-end', maxWidth: '82%' },
+  heroPill: { alignSelf: 'flex-start', backgroundColor: colors.surface, paddingHorizontal: 9, paddingVertical: 5, borderRadius: 7, marginBottom: 8 },
+  heroPillText: { color: colors.primary, fontSize: 9, fontWeight: '900', textTransform: 'uppercase', letterSpacing: 0.7 },
+  heroBannerTitle: { fontSize: 24, fontWeight: '900', color: colors.white, marginBottom: 4, lineHeight: 28, letterSpacing: -0.4 },
+  heroBannerSub: { fontSize: SIZES.xs, color: 'rgba(255,255,255,0.85)', marginBottom: 12 },
+  heroCta: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.primary, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 9 },
+  heroCtaText: { color: colors.white, fontWeight: '900', fontSize: 11 },
+  dotsRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, marginTop: 11 },
+  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.border },
+  dotActive: { width: 20, backgroundColor: colors.primary },
+  quickRow: { flexDirection: 'row', marginBottom: 24 },
+  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
+  sectionTitle: { fontSize: SIZES.lg, fontWeight: '900', color: colors.text, letterSpacing: -0.3 },
+  sectionLink: { fontSize: SIZES.sm, fontWeight: '800', color: colors.primary },
+  emptyCard: { backgroundColor: colors.surface, borderRadius: 16, padding: 24, alignItems: 'center', borderWidth: 1, borderColor: colors.border },
+  emptyIcon: { width: 54, height: 54, borderRadius: 16, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
+  emptyTitle: { fontSize: SIZES.base, fontWeight: '900', color: colors.text, marginBottom: 6 },
+  emptyText: { fontSize: SIZES.sm, color: colors.textLight, textAlign: 'center', lineHeight: 19 },
+  orderNowBtn: { marginTop: 14, backgroundColor: colors.primary, paddingHorizontal: 18, paddingVertical: 10, borderRadius: 10 },
+  orderNowText: { color: colors.white, fontWeight: '900', fontSize: SIZES.sm },
+  orderCard: { backgroundColor: colors.surface, borderRadius: 16, padding: 15, marginBottom: 10, borderWidth: 1, borderColor: colors.border },
   orderTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 10, gap: 12 },
-  orderId: { fontSize: SIZES.sm, fontWeight: '800', color: colors.text, marginBottom: 3 },
+  orderId: { fontSize: SIZES.sm, fontWeight: '900', color: colors.text, marginBottom: 2 },
   orderDate: { fontSize: SIZES.xs, color: colors.textLight },
-  orderItems: { fontSize: SIZES.sm, color: colors.textMid, marginBottom: 14, lineHeight: 20 },
-  orderBottom: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  orderTotal: { fontSize: SIZES.lg, fontWeight: '800', color: colors.text },
+  orderItems: { fontSize: SIZES.sm, color: colors.textMid, marginBottom: 12, lineHeight: 19 },
+  orderBottom: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.border },
+  orderTotal: { fontSize: SIZES.md, fontWeight: '900', color: colors.text },
   trackRow: { flexDirection: 'row', alignItems: 'center', gap: 2 },
-  trackText: { fontSize: SIZES.sm, fontWeight: '700', color: colors.primary },
+  trackText: { fontSize: SIZES.sm, fontWeight: '800', color: colors.primary },
 });
-
-
-

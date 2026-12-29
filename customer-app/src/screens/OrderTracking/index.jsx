@@ -1,11 +1,10 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { View, Text, StyleSheet, ScrollView, RefreshControl, Animated, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { orderAPI } from '../../services/api';
 import { getSocket } from '../../services/socket';
-import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
+import { SIZES } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
 import Header from '../../components/common/Header';
 import OrderStatusBadge from '../../components/order/OrderStatusBadge';
@@ -21,10 +20,11 @@ const STEP_META = {
 };
 const nativeDriver = Platform.OS !== 'web';
 
+// Swiggy-style clean live tracking: flat status card, map, crisp step timeline.
 export default function OrderTracking({ navigation, route }) {
   const { orderId } = route.params;
-  const { colors, isDark } = useTheme();
-  const styles = makeStyles(colors, isDark);
+  const { colors } = useTheme();
+  const styles = makeStyles(colors);
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -118,50 +118,47 @@ export default function OrderTracking({ navigation, route }) {
 
   return (
     <View style={styles.container}>
-      <Header title="Track order" subtitle="Live updates from kitchen to doorstep" onBack={() => navigation.goBack()} />
+      <Header title="Track order" subtitle="Live from kitchen to doorstep" onBack={() => navigation.goBack()} />
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} tintColor={colors.primary} />}
       >
-        <LinearGradient
-          colors={isDark ? [colors.surface, colors.surfaceAlt] : ['#1F2937', '#374151']}
-          style={styles.heroCard}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-        >
-          <View style={styles.heroTop}>
+        <View style={styles.statusCard}>
+          <View style={styles.statusTop}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.eyebrow}>LIVE ORDER STATUS</Text>
+              <Text style={styles.eyebrow}>ORDER STATUS</Text>
               <Text style={styles.heroTitle}>{activeMeta.label}</Text>
               <Text style={styles.heroSub}>{activeMeta.sub}</Text>
             </View>
-            <View style={styles.heroIconWrap}>
-              <Ionicons name={activeMeta.icon} size={28} color="#FECACA" />
+            <View style={styles.statusIconWrap}>
+              <Ionicons name={activeMeta.icon} size={24} color={colors.primary} />
             </View>
           </View>
-          <View style={styles.heroDivider} />
-          <View style={styles.heroMetaRow}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.metaLabel}>Order ID</Text>
+
+          <View style={styles.metaRow}>
+            <View>
+              <Text style={styles.metaLabel}>ORDER ID</Text>
               <Text style={styles.metaValue}>#{order?._id?.slice(-8)?.toUpperCase() || '--------'}</Text>
             </View>
-            <View style={styles.metaRight}>
-              <OrderStatusBadge status={order?.status || 'confirmed'} />
-            </View>
+            <OrderStatusBadge status={order?.status || 'confirmed'} />
           </View>
+
           <View style={styles.liveRow}>
-            <View style={[styles.liveDot, { backgroundColor: partnerLocation ? '#4ADE80' : '#FCA5A5' }]} />
+            <View style={[styles.liveDot, { backgroundColor: partnerLocation ? colors.success : colors.textLight }]} />
             <Text style={styles.liveText}>
               {partnerLocation
-                ? 'Live partner location connected  ·  Pull down to refresh'
-                : 'Auto-updates every 15s  ·  Pull down to refresh'}
+                ? 'Live partner location connected'
+                : 'Auto-updates every 15s'}
             </Text>
+            <Text style={styles.liveHint}>Pull to refresh</Text>
           </View>
-        </LinearGradient>
+        </View>
 
         {showTracking && (
-          <DeliveryMap order={order} partnerLocation={partnerLocation} />
+          <View style={styles.mapWrap}>
+            <DeliveryMap order={order} partnerLocation={partnerLocation} />
+          </View>
         )}
 
         <View style={styles.card}>
@@ -181,7 +178,7 @@ export default function OrderTracking({ navigation, route }) {
                   ]}>
                     <Ionicons
                       name={done ? meta.icon.replace('-outline', '') : meta.icon}
-                      size={18}
+                      size={17}
                       color={done ? colors.white : colors.textLight}
                     />
                   </Animated.View>
@@ -191,7 +188,7 @@ export default function OrderTracking({ navigation, route }) {
                   <Text style={[styles.stepLabel, done && styles.stepLabelDone]}>{meta.label}</Text>
                   <Text style={[styles.stepSub, current && styles.stepSubCurrent]}>{current ? 'In progress...' : meta.sub}</Text>
                 </View>
-                {done && !current ? <Ionicons name="checkmark" size={18} color={colors.success} /> : null}
+                {done && !current ? <Ionicons name="checkmark" size={17} color={colors.success} /> : null}
               </View>
             );
           })}
@@ -205,7 +202,7 @@ export default function OrderTracking({ navigation, route }) {
           {order?.items?.map((item, i) => (
             <View key={`${item.name}-${i}`} style={[styles.itemRow, i === (order.items.length - 1) && styles.itemRowLast]}>
               <VegBadge isVeg={item.isVeg} size={14} />
-              <View style={{ flex: 1 }}>
+              <View style={{ flex: 1, marginLeft: 10 }}>
                 <Text style={styles.itemName} numberOfLines={1}>{item.name}</Text>
                 <Text style={styles.itemQty}>Qty {item.quantity}</Text>
               </View>
@@ -220,7 +217,7 @@ export default function OrderTracking({ navigation, route }) {
 
         {order?.status === 'delivered' && (
           <View style={styles.deliveredCard}>
-            <View style={styles.deliveredIcon}><Ionicons name="checkmark-circle" size={28} color={colors.success} /></View>
+            <Ionicons name="checkmark-circle" size={26} color={colors.success} />
             <View style={{ flex: 1 }}>
               <Text style={styles.deliveredTitle}>Delivered successfully</Text>
               <Text style={styles.deliveredSub}>Hope you enjoyed your meal. Come hungry again soon!</Text>
@@ -232,52 +229,51 @@ export default function OrderTracking({ navigation, route }) {
   );
 }
 
-const makeStyles = (colors, isDark) => StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
+const makeStyles = (colors) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.surface },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  loadingIcon: { width: 64, height: 64, borderRadius: 20, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
-  loadingText: { color: colors.textMid, fontSize: SIZES.base, fontWeight: '600' },
-  content: { padding: 20 },
-  heroCard: { borderRadius: 28, padding: 20, marginBottom: 16, ...SHADOWS.md },
-  heroTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
-  eyebrow: { fontSize: 10, fontWeight: '800', color: '#FCA5A5', letterSpacing: 1.1, marginBottom: 8 },
-  heroTitle: { fontSize: 26, fontWeight: '900', color: colors.white, letterSpacing: -0.4, marginBottom: 6 },
-  heroSub: { fontSize: SIZES.sm, color: 'rgba(255,255,255,0.78)', lineHeight: 20 },
-  heroIconWrap: { width: 56, height: 56, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center' },
-  heroDivider: { height: 1, backgroundColor: 'rgba(255,255,255,0.14)', marginVertical: 16 },
-  heroMetaRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  metaLabel: { fontSize: SIZES.xs, color: 'rgba(255,255,255,0.62)', fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 4 },
-  metaValue: { fontSize: SIZES.lg, fontWeight: '900', color: colors.white },
-  metaRight: { alignItems: 'flex-end' },
-  liveRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 16, backgroundColor: 'rgba(255,255,255,0.1)', paddingHorizontal: 12, paddingVertical: 10, borderRadius: RADIUS.md },
-  liveDot: { width: 8, height: 8, borderRadius: 4 },
-  liveText: { flex: 1, fontSize: SIZES.xs, color: 'rgba(255,255,255,0.86)', fontWeight: '600' },
-  card: { backgroundColor: colors.surface, borderRadius: 24, padding: 20, borderWidth: 1, borderColor: colors.border, marginBottom: 16, ...SHADOWS.sm },
-  sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 },
-  sectionTitle: { fontSize: SIZES.lg, fontWeight: '900', color: colors.text, marginBottom: 14 },
+  loadingIcon: { width: 64, height: 64, borderRadius: 18, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
+  loadingText: { color: colors.textMid, fontSize: SIZES.base, fontWeight: '700' },
+  content: { paddingHorizontal: 20, paddingTop: 16 },
+  statusCard: { backgroundColor: colors.surfaceAlt, borderRadius: 14, padding: 16, borderWidth: 1, borderColor: colors.border, marginBottom: 14 },
+  statusTop: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
+  eyebrow: { fontSize: 10, fontWeight: '900', color: colors.primary, letterSpacing: 1, marginBottom: 6 },
+  heroTitle: { fontSize: 24, fontWeight: '900', color: colors.text, letterSpacing: -0.4, marginBottom: 4 },
+  heroSub: { fontSize: SIZES.sm, color: colors.textMid },
+  statusIconWrap: { width: 44, height: 44, borderRadius: 12, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+  metaRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: colors.border, marginTop: 14, paddingTop: 12 },
+  metaLabel: { fontSize: 9, fontWeight: '900', color: colors.textLight, letterSpacing: 0.8, marginBottom: 3 },
+  metaValue: { fontSize: SIZES.base, fontWeight: '900', color: colors.text },
+  liveRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12, backgroundColor: colors.surface, paddingHorizontal: 10, paddingVertical: 9, borderRadius: 8, borderWidth: 1, borderColor: colors.border },
+  liveDot: { width: 7, height: 7, borderRadius: 4 },
+  liveText: { flex: 1, fontSize: SIZES.xs, color: colors.text, fontWeight: '700' },
+  liveHint: { fontSize: 10, color: colors.textLight, fontWeight: '600' },
+  mapWrap: { marginBottom: 14, borderRadius: 14, overflow: 'hidden', borderWidth: 1, borderColor: colors.border },
+  card: { backgroundColor: colors.surface, borderTopWidth: 1, borderBottomWidth: 1, borderColor: colors.border, paddingHorizontal: 16, paddingVertical: 16, marginBottom: 14 },
+  sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  sectionTitle: { fontSize: SIZES.base, fontWeight: '900', color: colors.text, marginBottom: 14 },
   countText: { fontSize: SIZES.xs, color: colors.textLight, fontWeight: '700', marginBottom: 14 },
   step: { flexDirection: 'row', alignItems: 'flex-start' },
-  stepLeft: { alignItems: 'center', width: 42, marginRight: 12 },
-  stepCircle: { width: 38, height: 38, borderRadius: 19, backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  stepLeft: { alignItems: 'center', width: 40, marginRight: 10 },
+  stepCircle: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
   stepCircleDone: { backgroundColor: colors.primary, borderColor: colors.primary },
-  stepCircleCurrent: { shadowColor: colors.primary, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.25, shadowRadius: 10, elevation: 4 },
-  stepLine: { width: 2, flex: 1, minHeight: 26, backgroundColor: colors.border, marginVertical: 4 },
+  stepCircleCurrent: { shadowColor: colors.primary, shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.22, shadowRadius: 8, elevation: 3 },
+  stepLine: { width: 2, flex: 1, minHeight: 24, backgroundColor: colors.border, marginVertical: 3 },
   stepLineDone: { backgroundColor: colors.primary },
-  stepInfo: { flex: 1, paddingTop: 2, paddingBottom: 22 },
+  stepInfo: { flex: 1, paddingTop: 1, paddingBottom: 20 },
   stepLabel: { fontSize: SIZES.base, fontWeight: '700', color: colors.textLight, marginBottom: 3 },
-  stepLabelDone: { color: colors.text, fontWeight: '800' },
-  stepSub: { fontSize: SIZES.xs, color: colors.textLight, lineHeight: 18 },
+  stepLabelDone: { color: colors.text, fontWeight: '900' },
+  stepSub: { fontSize: SIZES.xs, color: colors.textLight, lineHeight: 17 },
   stepSubCurrent: { color: colors.primary, fontWeight: '700' },
-  itemRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, gap: 10, borderBottomWidth: 1, borderBottomColor: colors.border },
+  itemRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: colors.border },
   itemRowLast: { borderBottomWidth: 0 },
-  itemName: { fontSize: SIZES.base, fontWeight: '700', color: colors.text, marginBottom: 2 },
+  itemName: { fontSize: SIZES.base, fontWeight: '800', color: colors.text, marginBottom: 2 },
   itemQty: { fontSize: SIZES.xs, color: colors.textLight, fontWeight: '600' },
-  itemPrice: { fontSize: SIZES.base, fontWeight: '800', color: colors.text },
-  totalRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 14, marginTop: 4, borderTopWidth: 1, borderTopColor: colors.border },
-  totalLabel: { fontSize: SIZES.base, fontWeight: '700', color: colors.textMid },
-  totalValue: { fontSize: SIZES.xl, fontWeight: '900', color: colors.primary },
-  deliveredCard: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.successSoft, borderRadius: 20, padding: 18, borderWidth: 1, borderColor: `${colors.success}30` },
-  deliveredIcon: { width: 52, height: 52, borderRadius: 16, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  deliveredTitle: { fontSize: SIZES.base, fontWeight: '900', color: colors.text, marginBottom: 4 },
-  deliveredSub: { fontSize: SIZES.sm, color: colors.textMid },
+  itemPrice: { fontSize: SIZES.base, fontWeight: '900', color: colors.text },
+  totalRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingTop: 14, borderTopWidth: 1, borderStyle: 'dashed', borderTopColor: colors.border },
+  totalLabel: { fontSize: SIZES.base, fontWeight: '800', color: colors.text },
+  totalValue: { fontSize: SIZES.lg, fontWeight: '900', color: colors.primary },
+  deliveredCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.successSoft, padding: 14, borderRadius: 10, borderWidth: 1, borderColor: colors.success + '35' },
+  deliveredTitle: { fontSize: SIZES.base, fontWeight: '900', color: colors.text, marginBottom: 3 },
+  deliveredSub: { fontSize: SIZES.xs, color: colors.textMid },
 });

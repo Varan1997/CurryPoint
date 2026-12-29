@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Alert, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { unstable_createElement as createHostElement } from 'react-native-web';
 import * as Location from 'expo-location';
 import { useTheme } from '../../utils/theme';
@@ -113,14 +112,18 @@ export default function LocationSetupScreen({ navigation, route }) {
 
   return (
     <View style={styles.container}>
-      <LinearGradient colors={['#1D2438', '#141826']} style={[styles.header, { paddingTop: insets.top + 12 }]}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <Ionicons name="arrow-back" size={20} color={colors.white} />
-        </TouchableOpacity>
-        <Text style={styles.eyebrow}>{mode === 'addAddress' ? 'New address' : 'Step 2 of 3'}</Text>
-        <Text style={styles.title}>{mode === 'addAddress' ? 'Pick address location' : 'Confirm your location'}</Text>
+      <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
+        <View style={styles.headerRow}>
+          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+            <Ionicons name="arrow-back" size={20} color={colors.text} />
+          </TouchableOpacity>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.eyebrow}>{mode === 'addAddress' ? 'NEW ADDRESS' : 'STEP 2 OF 3'}</Text>
+            <Text style={styles.title}>{mode === 'addAddress' ? 'Pick address location' : 'Confirm your location'}</Text>
+          </View>
+        </View>
         <Text style={styles.subtitle}>We detected your current location. Drag the pin or click map to adjust.</Text>
-      </LinearGradient>
+      </View>
 
       <View style={styles.mapWrap}>
         {loading ? (
@@ -167,11 +170,12 @@ export default function LocationSetupScreen({ navigation, route }) {
 
 const makeStyles = (colors) => StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
-  header: { paddingHorizontal: 20, paddingBottom: 20 },
-  backBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
-  eyebrow: { fontSize: SIZES.xs, fontWeight: '700', color: colors.primary, textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 8 },
-  title: { fontSize: 28, fontWeight: '800', color: colors.white, marginBottom: 6 },
-  subtitle: { fontSize: SIZES.sm, color: 'rgba(255,255,255,0.72)', lineHeight: 20 },
+  header: { paddingHorizontal: 20, paddingBottom: 14, backgroundColor: colors.surface, borderBottomWidth: 1, borderBottomColor: colors.border },
+  headerRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 },
+  backBtn: { width: 34, height: 38, alignItems: 'center', justifyContent: 'center', marginLeft: -6 },
+  eyebrow: { fontSize: 10, fontWeight: '900', color: colors.primary, letterSpacing: 1, marginBottom: 2 },
+  title: { fontSize: SIZES.lg, fontWeight: '900', color: colors.text, letterSpacing: -0.3 },
+  subtitle: { fontSize: SIZES.xs, color: colors.textLight, lineHeight: 17 },
   mapWrap: { flex: 1, minHeight: 320, position: 'relative' },
   loadingBox: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, backgroundColor: colors.surfaceAlt },
   loadingText: { fontSize: SIZES.sm, color: colors.textMid, fontWeight: '600' },

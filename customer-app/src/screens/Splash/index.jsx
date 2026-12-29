@@ -1,12 +1,10 @@
 import React, { useEffect, useRef } from 'react';
-import { View, Text, StyleSheet, Animated, Dimensions, Platform, Image } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
+import { View, Text, StyleSheet, Animated, Platform, Image } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 import { restoreSession } from '../../store/slices/authSlice';
 import { SIZES } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
 
-const { width } = Dimensions.get('window');
 const nativeDriver = Platform.OS !== 'web';
 const logo = require('../../../assets/images/curry4u_logo_no_yellow.png');
 
@@ -15,7 +13,7 @@ export default function SplashScreen({ navigation }) {
   const styles = makeStyles(colors);
   const dispatch = useDispatch();
   const { sessionReady, token, customer } = useSelector((s) => s.auth);
-  const logoScale = useRef(new Animated.Value(0.3)).current;
+  const logoScale = useRef(new Animated.Value(0.4)).current;
   const logoOpacity = useRef(new Animated.Value(0)).current;
   const textOpacity = useRef(new Animated.Value(0)).current;
 
@@ -23,10 +21,10 @@ export default function SplashScreen({ navigation }) {
     dispatch(restoreSession());
     Animated.sequence([
       Animated.parallel([
-        Animated.spring(logoScale, { toValue: 1, useNativeDriver: nativeDriver, tension: 60, friction: 8 }),
-        Animated.timing(logoOpacity, { toValue: 1, duration: 500, useNativeDriver: nativeDriver }),
+        Animated.spring(logoScale, { toValue: 1, useNativeDriver: nativeDriver, tension: 70, friction: 8 }),
+        Animated.timing(logoOpacity, { toValue: 1, duration: 400, useNativeDriver: nativeDriver }),
       ]),
-      Animated.timing(textOpacity, { toValue: 1, duration: 400, useNativeDriver: nativeDriver, delay: 200 }),
+      Animated.timing(textOpacity, { toValue: 1, duration: 350, useNativeDriver: nativeDriver }),
     ]).start();
   }, []);
 
@@ -42,14 +40,13 @@ export default function SplashScreen({ navigation }) {
       } else {
         navigation.replace('Onboarding');
       }
-    }, 2000);
+    }, 1800);
     return () => clearTimeout(timer);
   }, [sessionReady]);
 
   return (
-    <LinearGradient colors={[colors.secondary, colors.secondaryMid, colors.primaryDark]} style={styles.container}>
-      <View style={[styles.circle, styles.circle1]} />
-      <View style={[styles.circle, styles.circle2]} />
+    <View style={styles.container}>
+      <View style={styles.topAccent} />
 
       <Animated.View style={[styles.logoContainer, { transform: [{ scale: logoScale }], opacity: logoOpacity }]}>
         <View style={styles.logoBox}>
@@ -65,20 +62,18 @@ export default function SplashScreen({ navigation }) {
       <Animated.View style={[styles.loadingDots, { opacity: textOpacity }]}>
         {[0, 1, 2].map((i) => <View key={i} style={styles.dot} />)}
       </Animated.View>
-    </LinearGradient>
+    </View>
   );
 }
 
 const makeStyles = (colors) => StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  circle: { position: 'absolute' },
-  circle1: { backgroundColor: `${colors.primary}18`, width: width * 1.2, height: width * 1.2, borderRadius: width * 0.6, top: -width * 0.4 },
-  circle2: { backgroundColor: `${colors.primary}12`, width: width * 0.8, height: width * 0.8, borderRadius: width * 0.4, bottom: -width * 0.2 },
-  logoContainer: { marginBottom: 32 },
-  logoBox: { width: 118, height: 118, borderRadius: 30, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', shadowColor: colors.primary, shadowOffset: { width: 0, height: 12 }, shadowOpacity: 0.35, shadowRadius: 24, elevation: 16, padding: 10 },
+  container: { flex: 1, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  topAccent: { position: 'absolute', top: 0, left: 0, right: 0, height: 6, backgroundColor: colors.primary },
+  logoContainer: { marginBottom: 24 },
+  logoBox: { width: 116, height: 116, borderRadius: 28, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', padding: 12, borderWidth: 1.5, borderColor: colors.primary + '30', shadowColor: colors.primary, shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.12, shadowRadius: 22, elevation: 6 },
   logoImage: { width: '100%', height: '100%' },
-  appName: { fontSize: SIZES.xxxl, fontWeight: '800', color: colors.white, letterSpacing: -0.5 },
-  tagline: { fontSize: SIZES.base, color: 'rgba(255,255,255,0.72)', marginTop: 6, letterSpacing: 2 },
-  loadingDots: { flexDirection: 'row', gap: 8, position: 'absolute', bottom: 60 },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: `${colors.primary}99` },
+  appName: { fontSize: SIZES.xxxl, fontWeight: '900', color: colors.text, letterSpacing: -0.8 },
+  tagline: { fontSize: SIZES.sm, color: colors.primary, fontWeight: '800', marginTop: 8, letterSpacing: 1.4 },
+  loadingDots: { flexDirection: 'row', gap: 8, position: 'absolute', bottom: 64 },
+  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.primary },
 });

@@ -51,7 +51,7 @@ function MainTabs() {
           paddingBottom: Platform.OS === 'ios' ? 24 : 10,
           paddingTop: 10,
         },
-        tabBarLabelStyle: { fontSize: 11, fontWeight: '700' },
+        tabBarLabelStyle: { fontSize: 11, fontWeight: '800' },
         tabBarIcon: ({ focused, color }) => {
           const icons = {
             Home:    focused ? 'home'          : 'home-outline',
@@ -97,7 +97,7 @@ export default function AppNavigator() {
   };
   return (
     <NavigationContainer ref={navigationRef} theme={navTheme}>
-      <Stack.Navigator screenOptions={{ headerShown: false, animation: 'slide_from_right', contentStyle: { backgroundColor: colors.background } }}>
+      <Stack.Navigator screenOptions={{ headerShown: false, animation: 'slide_from_right', contentStyle: { backgroundColor: colors.surface } }}>
         <Stack.Screen name="Splash"              component={SplashScreen} />
         <Stack.Screen name="Onboarding"          component={OnboardingScreen} />
         <Stack.Screen name="Register"            component={RegisterScreen} />

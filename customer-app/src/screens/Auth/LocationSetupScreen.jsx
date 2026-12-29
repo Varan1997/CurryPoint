@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ActivityIndicator, Platform, Alert } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Alert } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Location from 'expo-location';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme } from '../../utils/theme';
-import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
+import { SIZES } from '../../constants/theme';
 import Button from '../../components/common/Button';
 import MapLocationPicker from '../../components/common/MapLocationPicker';
 
@@ -20,7 +19,6 @@ export default function LocationSetupScreen({ navigation, route }) {
   const insets = useSafeAreaInsets();
   const { mobile, otp, name, mode, returnTo, makeDefault } = route.params || {};
 
-  const [loading, setLoading] = useState(false);
   const [addressText, setAddressText] = useState('');
   const [pin, setPin] = useState(INITIAL_LOCATION);
 
@@ -65,14 +63,15 @@ export default function LocationSetupScreen({ navigation, route }) {
 
   return (
     <View style={styles.container}>
-      <LinearGradient colors={['#1D2438', '#141826']} style={[styles.header, { paddingTop: insets.top + 12 }]}>
+      <View style={[styles.header, { paddingTop: insets.top + 10 }]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <Ionicons name="arrow-back" size={20} color={colors.white} />
+          <Ionicons name="arrow-back" size={22} color={colors.text} />
         </TouchableOpacity>
-        <Text style={styles.eyebrow}>{mode === 'addAddress' ? 'New address' : 'Step 2 of 3'}</Text>
-        <Text style={styles.title}>{mode === 'addAddress' ? 'Pick address location' : 'Confirm your location'}</Text>
-        <Text style={styles.subtitle}>Search a place or drag the marker to select your exact location</Text>
-      </LinearGradient>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.eyebrow}>{mode === 'addAddress' ? 'NEW ADDRESS' : 'STEP 2 OF 3'}</Text>
+          <Text style={styles.title} numberOfLines={1}>{mode === 'addAddress' ? 'Pick address location' : 'Confirm your location'}</Text>
+        </View>
+      </View>
 
       <View style={styles.mapContainer}>
         <MapLocationPicker
@@ -82,7 +81,8 @@ export default function LocationSetupScreen({ navigation, route }) {
         />
       </View>
 
-      <View style={[styles.bottom, { paddingBottom: insets.bottom + 16 }]}>
+      <View style={[styles.bottom, { paddingBottom: insets.bottom + 14 }]}>
+        <Text style={styles.hint}>Search a place or drag the pin to your exact location</Text>
         <View style={styles.addressCard}>
           <View style={styles.addressIcon}>
             <Ionicons name="location" size={18} color={colors.primary} />
@@ -107,16 +107,16 @@ export default function LocationSetupScreen({ navigation, route }) {
 }
 
 const makeStyles = (colors) => StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  header: { paddingHorizontal: 20, paddingBottom: 20 },
-  backBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
-  eyebrow: { fontSize: SIZES.xs, fontWeight: '800', color: '#FCA5A5', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 8 },
-  title: { fontSize: 28, fontWeight: '800', color: colors.white, marginBottom: 6 },
-  subtitle: { fontSize: SIZES.sm, color: 'rgba(255,255,255,0.72)', lineHeight: 20 },
+  container: { flex: 1, backgroundColor: colors.surface },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 20, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.border },
+  backBtn: { width: 30, height: 36, alignItems: 'center', justifyContent: 'center', marginLeft: -6 },
+  eyebrow: { fontSize: 10, fontWeight: '900', color: colors.primary, letterSpacing: 1, marginBottom: 2 },
+  title: { fontSize: SIZES.lg, fontWeight: '900', color: colors.text, letterSpacing: -0.3 },
   mapContainer: { flex: 1 },
-  bottom: { padding: 16, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border },
-  addressCard: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, backgroundColor: colors.surfaceAlt, borderRadius: 16, padding: 14, marginBottom: 14, borderWidth: 1, borderColor: colors.border },
-  addressIcon: { width: 36, height: 36, borderRadius: 10, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  addressLabel: { fontSize: SIZES.xs, fontWeight: '700', color: colors.textMid, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 4 },
-  addressValue: { fontSize: SIZES.sm, color: colors.text, lineHeight: 20, fontWeight: '500' },
+  bottom: { paddingHorizontal: 16, paddingTop: 12, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: colors.border },
+  hint: { fontSize: SIZES.xs, color: colors.textLight, marginBottom: 10, fontWeight: '600' },
+  addressCard: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, backgroundColor: colors.surfaceAlt, borderRadius: 12, padding: 12, marginBottom: 12, borderWidth: 1, borderColor: colors.border },
+  addressIcon: { width: 34, height: 34, borderRadius: 10, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+  addressLabel: { fontSize: 10, fontWeight: '800', color: colors.textLight, textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 3 },
+  addressValue: { fontSize: SIZES.sm, color: colors.text, lineHeight: 19, fontWeight: '700' },
 });

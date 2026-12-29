@@ -2,7 +2,7 @@ import React from 'react';
 import { Modal, View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../utils/theme';
-import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
+import { SIZES } from '../../constants/theme';
 import Button from './Button';
 
 export default function ConfirmModal({
@@ -63,12 +63,11 @@ const makeStyles = (colors, isDark) => StyleSheet.create({
     width: '100%',
     maxWidth: 360,
     backgroundColor: colors.surface,
-    borderRadius: RADIUS.xxl,
-    padding: 24,
+    borderRadius: 14,
+    padding: 22,
     borderWidth: 1,
     borderColor: colors.border,
     alignItems: 'center',
-    ...SHADOWS.lg,
   },
   iconWrap: {
     width: 56,

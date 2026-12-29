@@ -1,10 +1,10 @@
 ﻿import React from 'react';
 import { TouchableOpacity, Text, ActivityIndicator, StyleSheet, View, Platform } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { RADIUS, SIZES } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
 import * as Haptics from 'expo-haptics';
 
+// Flat, crisp primary CTA — Swiggy-style solid crimson, no gradient.
 export default function Button({
   title, onPress, variant = 'primary', size = 'md',
   loading = false, disabled = false, icon, style, textStyle,
@@ -30,21 +30,11 @@ export default function Button({
     </View>
   );
 
-  if (variant === 'primary') {
-    return (
-      <TouchableOpacity onPress={handlePress} disabled={isDisabled} activeOpacity={0.9} style={[styles.base, styles[`size_${size}`], isDisabled && styles.disabled, style]}>
-        <LinearGradient colors={isDisabled ? [colors.primaryDark, colors.primaryDark] : [colors.primary, colors.primaryDark]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.gradient, styles[`size_${size}`]]}>
-          {content}
-        </LinearGradient>
-      </TouchableOpacity>
-    );
-  }
-
   return (
     <TouchableOpacity
       onPress={handlePress}
       disabled={isDisabled}
-      activeOpacity={0.8}
+      activeOpacity={0.88}
       style={[
         styles.base,
         styles[variant],
@@ -59,24 +49,23 @@ export default function Button({
 }
 
 const makeStyles = (colors, isDark) => StyleSheet.create({
-  base:        { borderRadius: RADIUS.xl, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  base:        { borderRadius: 14, alignItems: 'center', justifyContent: 'center', flexDirection: 'row' },
   row:         { flexDirection: 'row', alignItems: 'center' },
   iconWrap:    { marginRight: 8 },
-  disabled:    { opacity: 0.65 },
-  gradient:    { width: '100%', alignItems: 'center', justifyContent: 'center', borderRadius: RADIUS.xl },
+  disabled:    { opacity: 0.6 },
 
   primary:     { backgroundColor: colors.primary },
-  secondary:   { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  secondary:   { backgroundColor: colors.surfaceAlt, borderWidth: 1, borderColor: colors.border },
   danger:      { backgroundColor: colors.error },
   ghost:       { backgroundColor: 'transparent' },
   outline:     { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: colors.primary },
 
-  size_sm:     { paddingHorizontal: 16, paddingVertical: 10 },
-  size_md:     { paddingHorizontal: 24, paddingVertical: 14 },
-  size_lg:     { paddingHorizontal: 32, paddingVertical: 18 },
-  size_full:   { paddingHorizontal: 24, paddingVertical: 16, width: '100%' },
+  size_sm:     { paddingHorizontal: 14, paddingVertical: 9 },
+  size_md:     { paddingHorizontal: 22, paddingVertical: 13 },
+  size_lg:     { paddingHorizontal: 28, paddingVertical: 16 },
+  size_full:   { paddingHorizontal: 20, paddingVertical: 15, width: '100%' },
 
-  text:        { fontWeight: '700', letterSpacing: 0.2 },
+  text:        { fontWeight: '900', letterSpacing: 0.1 },
   text_primary:   { color: colors.white },
   text_secondary: { color: colors.text },
   text_danger:    { color: colors.white },
@@ -88,5 +77,3 @@ const makeStyles = (colors, isDark) => StyleSheet.create({
   textSize_lg:   { fontSize: SIZES.md },
   textSize_full: { fontSize: SIZES.md },
 });
-
-

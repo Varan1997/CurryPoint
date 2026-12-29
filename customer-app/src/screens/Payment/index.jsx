@@ -1,13 +1,12 @@
 import React, { useMemo, useState } from 'react';
 import { View, Text, StyleSheet, Alert, Platform, Modal, ScrollView } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../utils/theme';
 import { useDispatch } from 'react-redux';
 import { paymentAPI } from '../../services/api';
 import { clearCart } from '../../store/slices/cartSlice';
-import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
+import { SIZES } from '../../constants/theme';
 import Header from '../../components/common/Header';
 import Button from '../../components/common/Button';
 import RazorpayCheckout from '../../components/common/RazorpayCheckout';
@@ -48,9 +47,10 @@ const openRazorpayWebCheckout = async (options) => {
   });
 };
 
+// Swiggy-style clean payment: flat amount header, hairline bill, solid crimson pay CTA.
 export default function PaymentScreen({ navigation, route }) {
-  const { colors, isDark } = useTheme();
-  const styles = makeStyles(colors, isDark);
+  const { colors } = useTheme();
+  const styles = makeStyles(colors);
   const { order } = route.params;
   const dispatch = useDispatch();
   const insets = useSafeAreaInsets();
@@ -148,20 +148,17 @@ export default function PaymentScreen({ navigation, route }) {
 
   return (
     <View style={styles.container}>
-      <Header title="Payment" subtitle="Safe & secure checkout" onBack={status === 'idle' ? () => navigation.goBack() : undefined} />
+      <Header title="Payment" subtitle="Secure checkout" onBack={status === 'idle' ? () => navigation.goBack() : undefined} />
       <ScrollView contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 24 }]} showsVerticalScrollIndicator={false}>
-        <LinearGradient colors={isDark ? [colors.surface, colors.surfaceAlt] : ['#1F2937', '#374151']} style={styles.hero} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}>
+        <View style={styles.amountHeader}>
           <Text style={styles.heroKicker}>AMOUNT TO PAY</Text>
           <Text style={styles.amount}>{amountLabel}</Text>
           <Text style={styles.orderId}>Order #{String(order?._id || '').slice(-8).toUpperCase()}</Text>
-        </LinearGradient>
+        </View>
 
+        <View style={styles.sectionLabelWrap}><Text style={styles.sectionLabel}>BILL DETAILS</Text></View>
         <View style={styles.card}>
-          <View style={styles.cardHead}>
-            <View style={styles.cardIcon}><Ionicons name="receipt-outline" size={20} color={colors.primary} /></View>
-            <Text style={styles.cardTitle}>Bill details</Text>
-          </View>
-          <View style={styles.row}><Text style={styles.label}>Food Total</Text><Text style={styles.value}>₹{order.foodSubtotal ?? order.totalAmount}</Text></View>
+          <View style={styles.row}><Text style={styles.label}>Food total</Text><Text style={styles.value}>₹{order.foodSubtotal ?? order.totalAmount}</Text></View>
           <View style={styles.divider} />
           <View style={styles.row}><Text style={styles.label}>Delivery</Text><Text style={styles.value}>Included</Text></View>
           <View style={styles.divider} />
@@ -175,12 +172,9 @@ export default function PaymentScreen({ navigation, route }) {
           </View>
         )}
 
-        <View style={styles.securityCard}>
-          <Ionicons name="shield-checkmark-outline" size={20} color={colors.success} />
-          <View style={{ flex: 1 }}>
-            <Text style={styles.securityTitle}>Secure payment via Razorpay</Text>
-            <Text style={styles.securitySub}>Card and UPI details are handled by Razorpay and never stored on our servers.</Text>
-          </View>
+        <View style={styles.securityRow}>
+          <Ionicons name="shield-checkmark-outline" size={18} color={colors.success} />
+          <Text style={styles.securityText}>Secure payment via Razorpay. Your card/UPI details are never stored.</Text>
         </View>
 
         {status === 'failed' && (
@@ -214,30 +208,28 @@ export default function PaymentScreen({ navigation, route }) {
   );
 }
 
-const makeStyles = (colors, isDark) => StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  content: { padding: 20 },
-  hero: { borderRadius: 28, padding: 26, alignItems: 'center', marginBottom: 18, ...SHADOWS.md },
-  heroKicker: { color: '#FCA5A5', fontSize: 10, fontWeight: '800', letterSpacing: 1.2, marginBottom: 8 },
-  amount: { fontSize: 48, fontWeight: '900', color: colors.white, letterSpacing: -1 },
-  orderId: { fontSize: SIZES.sm, color: 'rgba(255,255,255,0.72)', marginTop: 6, fontWeight: '600' },
-  card: { backgroundColor: colors.surface, borderRadius: 22, padding: 18, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm, marginBottom: 14 },
-  cardHead: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 12 },
-  cardIcon: { width: 38, height: 38, borderRadius: 12, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  cardTitle: { fontSize: SIZES.md, fontWeight: '900', color: colors.text },
+const makeStyles = (colors) => StyleSheet.create({
+  container: { flex: 1, backgroundColor: colors.surface },
+  content: { paddingHorizontal: 20 },
+  amountHeader: { alignItems: 'center', paddingVertical: 30, borderBottomWidth: 1, borderBottomColor: colors.border, marginBottom: 16 },
+  heroKicker: { color: colors.primary, fontSize: 10, fontWeight: '900', letterSpacing: 1.2, marginBottom: 8 },
+  amount: { fontSize: 46, fontWeight: '900', color: colors.text, letterSpacing: -1 },
+  orderId: { fontSize: SIZES.sm, color: colors.textMid, marginTop: 6, fontWeight: '700' },
+  sectionLabelWrap: { paddingBottom: 8 },
+  sectionLabel: { fontSize: 10, fontWeight: '900', color: colors.textLight, letterSpacing: 1 },
+  card: { backgroundColor: colors.surface, borderTopWidth: 1, borderBottomWidth: 1, borderColor: colors.border },
   divider: { height: 1, backgroundColor: colors.border, marginVertical: 12 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   label: { fontSize: SIZES.sm, color: colors.textMid },
-  value: { fontSize: SIZES.sm, fontWeight: '700', color: colors.text },
+  value: { fontSize: SIZES.sm, fontWeight: '800', color: colors.text },
   totalLabel: { color: colors.text, fontWeight: '900', fontSize: SIZES.base },
   totalValue: { fontSize: SIZES.xl, fontWeight: '900', color: colors.primary },
-  testModeBanner: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.primarySoft, borderRadius: 14, padding: 12, marginBottom: 14 },
-  testModeText: { flex: 1, color: colors.primary, fontSize: SIZES.xs, fontWeight: '600' },
-  securityCard: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: colors.successSoft, borderRadius: 16, padding: 14, marginBottom: 10 },
-  securityTitle: { fontSize: SIZES.sm, fontWeight: '800', color: colors.text },
-  securitySub: { fontSize: SIZES.xs, color: colors.textMid, marginTop: 3, lineHeight: 18 },
-  errorBanner: { backgroundColor: colors.error + '15', borderRadius: RADIUS.lg, padding: 14, marginVertical: 12 },
-  errorText: { color: colors.error, fontSize: SIZES.base, textAlign: 'center' },
-  payBtn: { marginTop: 14, marginBottom: 10 },
-  checkoutModal: { flex: 1, backgroundColor: colors.background },
+  testModeBanner: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.primarySoft, padding: 12, borderRadius: 10, marginTop: 16 },
+  testModeText: { flex: 1, color: colors.primary, fontSize: SIZES.xs, fontWeight: '700' },
+  securityRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, paddingVertical: 18 },
+  securityText: { flex: 1, fontSize: SIZES.xs, color: colors.textLight, lineHeight: 18, fontWeight: '600' },
+  errorBanner: { backgroundColor: colors.errorSoft, padding: 13, borderRadius: 10, marginBottom: 10 },
+  errorText: { color: colors.error, fontSize: SIZES.sm, textAlign: 'center', fontWeight: '700' },
+  payBtn: { marginBottom: 10 },
+  checkoutModal: { flex: 1, backgroundColor: colors.surface },
 });

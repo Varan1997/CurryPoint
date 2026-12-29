@@ -1,17 +1,16 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../utils/theme';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import * as Location from 'expo-location';
 import { serviceAreaAPI } from '../../services/api';
-import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
+import { SIZES } from '../../constants/theme';
 import Button from '../../components/common/Button';
 
 export default function LocationVerification({ navigation, route }) {
-  const { colors, isDark } = useTheme();
-  const styles = makeStyles(colors, isDark);
+  const { colors } = useTheme();
+  const styles = makeStyles(colors);
   const mobile = route?.params?.mobile;
   const [loading, setLoading]   = useState(false);
   const [result, setResult]     = useState(
@@ -55,21 +54,29 @@ export default function LocationVerification({ navigation, route }) {
   };
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top }]}>
+    <View style={styles.container}>
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
-        <LinearGradient colors={['#1F2937', '#374151']} style={styles.hero} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}>
-          <View style={styles.heroIcon}><Ionicons name="location" size={30} color="#FECACA" /></View>
-          <Text style={styles.heroKicker}>Curry4U • Service area</Text>
-          <Text style={styles.heroTitle}>Are we near you?</Text>
-          <Text style={styles.heroSub}>We deliver in KPHB, Hyderabad. Let us verify your location so we can confirm your delivery area.</Text>
-        </LinearGradient>
+        <View style={[styles.topBar, { paddingTop: insets.top + 10 }]}>
+          <TouchableOpacity onPress={() => navigation.replace('Onboarding')} style={styles.backBtn}>
+            <Ionicons name="arrow-back" size={22} color={colors.text} />
+          </TouchableOpacity>
+          <Text style={styles.brandText}>Curry4U</Text>
+          <View style={{ width: 30 }} />
+        </View>
 
         <View style={styles.body}>
+          <View style={styles.iconWrap}><Ionicons name="location" size={32} color={colors.primary} /></View>
+          <Text style={styles.eyebrow}>SERVICE AREA</Text>
+          <Text style={styles.title}>Are we near you?</Text>
+          <Text style={styles.sub}>We deliver in KPHB, Hyderabad. Let us verify your location so we can confirm your delivery area.</Text>
+
           {result && (
-            <View style={[styles.resultCard, { borderColor: result.eligible ? colors.success + '45' : colors.error + '45' }]}>
-              <View style={[styles.resultIcon, { backgroundColor: (result.eligible ? colors.success : colors.error) + '18' }]}>
-                <Ionicons name={result.eligible ? 'checkmark-circle' : 'alert-circle'} size={36} color={result.eligible ? colors.success : colors.error} />
-              </View>
+            <View style={[styles.resultCard, { borderColor: result.eligible ? colors.success + '50' : colors.error + '50' }]}>
+              <Ionicons
+                name={result.eligible ? 'checkmark-circle' : 'alert-circle'}
+                size={30}
+                color={result.eligible ? colors.success : colors.error}
+              />
               <Text style={[styles.resultTitle, { color: result.eligible ? colors.success : colors.error }]}>
                 {result.eligible ? 'We deliver to you!' : 'Outside our area'}
               </Text>
@@ -93,7 +100,7 @@ export default function LocationVerification({ navigation, route }) {
             onPress={checkLocation}
             loading={loading}
             size="full"
-            style={{ marginTop: 16 }}
+            style={{ marginTop: 18 }}
           />
 
           {result?.eligible && (
@@ -101,7 +108,7 @@ export default function LocationVerification({ navigation, route }) {
               title="Verify OTP to Continue"
               onPress={continueLogin}
               size="full"
-              style={{ marginTop: 8 }}
+              style={{ marginTop: 10 }}
             />
           )}
 
@@ -118,19 +125,20 @@ export default function LocationVerification({ navigation, route }) {
   );
 }
 
-const makeStyles = (colors, isDark) => StyleSheet.create({
-  container:    { flex: 1, backgroundColor: colors.background },
+const makeStyles = (colors) => StyleSheet.create({
+  container:    { flex: 1, backgroundColor: colors.surface },
   scroll:       { flexGrow: 1 },
-  hero:         { padding: 28, paddingBottom: 48, alignItems: 'center', borderBottomLeftRadius: 28, borderBottomRightRadius: 28 },
-  heroIcon:     { width: 68, height: 68, borderRadius: 22, backgroundColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
-  heroKicker:   { fontSize: 10, fontWeight: '800', color: '#FCA5A5', textTransform: 'uppercase', letterSpacing: 1.1, marginBottom: 8 },
-  heroTitle:    { fontSize: 28, fontWeight: '900', color: colors.white, textAlign: 'center', marginBottom: 8, letterSpacing: -0.4 },
-  heroSub:      { fontSize: SIZES.sm, color: 'rgba(255,255,255,0.78)', textAlign: 'center', lineHeight: 20, maxWidth: 320 },
-  body:         { padding: 20, marginTop: -22 },
-  resultCard:   { backgroundColor: colors.surface, borderRadius: 24, padding: 24, alignItems: 'center', borderWidth: 1, ...SHADOWS.md },
-  resultIcon:   { width: 72, height: 72, borderRadius: 24, alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
-  resultTitle:  { fontSize: SIZES.xl, fontWeight: '900', marginBottom: 8 },
+  topBar:       { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.border },
+  backBtn:      { width: 30, height: 36, alignItems: 'center', justifyContent: 'center', marginLeft: -6 },
+  brandText:    { fontSize: SIZES.md, fontWeight: '900', color: colors.text },
+  body:         { padding: 24, paddingBottom: 40 },
+  iconWrap:     { width: 64, height: 64, borderRadius: 18, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center', marginBottom: 18 },
+  eyebrow:      { fontSize: 10, fontWeight: '900', color: colors.primary, letterSpacing: 1.1, marginBottom: 8 },
+  title:        { fontSize: 30, fontWeight: '900', color: colors.text, letterSpacing: -0.6, marginBottom: 8 },
+  sub:          { fontSize: SIZES.sm, color: colors.textMid, lineHeight: 20 },
+  resultCard:   { backgroundColor: colors.surface, borderRadius: 16, padding: 20, alignItems: 'center', borderWidth: 1, marginTop: 22 },
+  resultTitle:  { fontSize: SIZES.lg, fontWeight: '900', marginTop: 10, marginBottom: 6 },
   resultSub:    { fontSize: SIZES.sm, color: colors.textMid, textAlign: 'center', lineHeight: 20 },
-  errorCard:    { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.error + '12', borderRadius: 16, padding: 14, marginTop: 16 },
+  errorCard:    { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.errorSoft, borderRadius: 12, padding: 13, marginTop: 16 },
   errorText:    { flex: 1, fontSize: SIZES.sm, color: colors.error, fontWeight: '600' },
 });

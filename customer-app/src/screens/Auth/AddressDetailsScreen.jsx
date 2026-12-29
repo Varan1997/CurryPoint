@@ -3,14 +3,13 @@ import { View, Text, TextInput, StyleSheet, TouchableOpacity, KeyboardAvoidingVi
 import * as Notifications from 'expo-notifications';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { verifyOTPAndRegister, clearError, setCustomer } from '../../store/slices/authSlice';
 import { customerAPI } from '../../services/api';
 import { setItem } from '../../utils/storage';
 import { STORAGE_KEYS } from '../../constants';
 import { useTheme } from '../../utils/theme';
-import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
+import { SIZES } from '../../constants/theme';
 import Button from '../../components/common/Button';
 
 export default function AddressDetailsScreen({ navigation, route }) {
@@ -18,19 +17,20 @@ export default function AddressDetailsScreen({ navigation, route }) {
   const styles = makeStyles(colors);
   const insets = useSafeAreaInsets();
   const dispatch = useDispatch();
-  const { loading, error } = useSelector((s) => s.auth);
+  const { error, otpMeta } = useSelector((s) => s.auth);
+  const {
+    mobile, otp, name: initialName, latitude, longitude, formattedAddress,
+    mode = 'login', returnTo, makeDefault,
+  } = route.params || {};
 
-  const { mobile, otp, name: nameParam, latitude, longitude, formattedAddress, mode = 'login', returnTo, makeDefault } = route.params || {};
-  const [name, setName] = useState(nameParam || '');
-  const [label, setLabel] = useState(mode === 'addAddress' ? '' : 'Home');
+  const [name, setName] = useState(initialName || otpMeta?.customerName || '');
+  const [label, setLabel] = useState('Home');
   const [houseNumber, setHouseNumber] = useState('');
-  const [addressLine, setAddressLine] = useState(formattedAddress || '');
+  const [addressLine, setAddressLine] = useState('');
   const [landmark, setLandmark] = useState('');
   const [pinCode, setPinCode] = useState('');
   const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState('');
-
-  const busy = loading || saving;
+  const [saveError, setSaveError] = useState(null);
 
   const sendWelcomeNotification = async (customerName) => {
     try {
@@ -164,27 +164,28 @@ export default function AddressDetailsScreen({ navigation, route }) {
 
   return (
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled" bounces={false}>
-        <LinearGradient colors={['#1D2438', '#141826']} style={[styles.header, { paddingTop: insets.top + 12 }]}>
+      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" bounces={false}>
+        <View style={[styles.topBar, { paddingTop: insets.top + 10 }]}>
           <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-            <Ionicons name="arrow-back" size={20} color={colors.white} />
+            <Ionicons name="arrow-back" size={22} color={colors.text} />
           </TouchableOpacity>
-          <Text style={styles.eyebrow}>{mode === 'addAddress' ? 'New address' : 'Step 3 of 3'}</Text>
-          <Text style={styles.title}>{mode === 'addAddress' ? 'Add address' : 'Delivery details'}</Text>
-          <Text style={styles.subtitle}>{mode === 'addAddress' ? 'Save this location for faster checkout.' : 'Add your details so we can deliver to the right place.'}</Text>
-        </LinearGradient>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.eyebrow}>{mode === 'addAddress' ? 'NEW ADDRESS' : 'STEP 3 OF 3'}</Text>
+            <Text style={styles.title} numberOfLines={1}>{mode === 'addAddress' ? 'Add address' : 'Delivery details'}</Text>
+          </View>
+        </View>
 
         <View style={styles.body}>
-          <View style={styles.card}>
-            <View style={styles.locationSummary}>
-              <View style={styles.locationIcon}><Ionicons name="location" size={18} color={colors.primary} /></View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.locationLabel}>Selected location</Text>
-                <Text style={styles.locationText} numberOfLines={2}>{formattedAddress || `${Number(latitude).toFixed(5)}, ${Number(longitude).toFixed(5)}`}</Text>
-              </View>
-              <TouchableOpacity onPress={() => navigation.goBack()}><Text style={styles.changeText}>Change</Text></TouchableOpacity>
+          <View style={styles.locationSummary}>
+            <View style={styles.locationIcon}><Ionicons name="location" size={18} color={colors.primary} /></View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.locationLabel}>Selected location</Text>
+              <Text style={styles.locationText} numberOfLines={2}>{formattedAddress || `${Number(latitude).toFixed(5)}, ${Number(longitude).toFixed(5)}`}</Text>
             </View>
+            <TouchableOpacity onPress={() => navigation.goBack()}><Text style={styles.changeText}>Change</Text></TouchableOpacity>
+          </View>
 
+          <View style={styles.card}>
             {mode !== 'addAddress' ? <Field label="Full name *" value={name} onChangeText={setName} placeholder="Your name" colors={colors} /> : null}
             {mode !== 'addAddress' ? <Field label="Mobile number" value={mobile || ''} editable={false} colors={colors} /> : null}
             <Field label="Address label" value={label} onChangeText={setLabel} placeholder="Home / Work / Other" colors={colors} />
@@ -195,18 +196,18 @@ export default function AddressDetailsScreen({ navigation, route }) {
 
             {(error || saveError) ? (
               <View style={styles.errorBox}>
-                <Ionicons name="alert-circle" size={16} color={colors.error} />
+                <Ionicons name="information-circle-outline" size={16} color={colors.error} />
                 <Text style={styles.errorText}>{error || saveError}</Text>
               </View>
             ) : null}
 
             <Button
-              title={busy ? 'Saving...' : (mode === 'addAddress' ? 'Save address' : 'Save & continue')}
+              title={saving ? 'Saving...' : (mode === 'addAddress' ? 'Save address' : 'Save & continue')}
               onPress={handleSubmit}
-              loading={busy}
-              disabled={busy}
+              loading={saving}
+              disabled={saving}
               size="full"
-              style={{ marginTop: 8 }}
+              style={{ marginTop: 6 }}
             />
           </View>
 
@@ -220,7 +221,7 @@ export default function AddressDetailsScreen({ navigation, route }) {
 function Field({ label, colors, multiline, style, ...props }) {
   return (
     <View style={{ marginBottom: 14 }}>
-      <Text style={{ fontSize: SIZES.xs, fontWeight: '700', color: colors.textMid, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.6 }}>{label}</Text>
+      <Text style={{ fontSize: 11, fontWeight: '800', color: colors.textMid, marginBottom: 7, textTransform: 'uppercase', letterSpacing: 0.6 }}>{label}</Text>
       <TextInput
         {...props}
         placeholderTextColor={colors.textLight}
@@ -228,10 +229,10 @@ function Field({ label, colors, multiline, style, ...props }) {
         style={[{
           borderWidth: 1.5,
           borderColor: colors.border,
-          borderRadius: 14,
+          borderRadius: 12,
           paddingHorizontal: 14,
-          paddingVertical: multiline ? 12 : 14,
-          minHeight: multiline ? 72 : undefined,
+          paddingVertical: multiline ? 11 : 13,
+          minHeight: multiline ? 68 : undefined,
           fontSize: SIZES.base,
           color: colors.text,
           backgroundColor: props.editable === false ? colors.surfaceAlt : colors.inputBg,
@@ -243,20 +244,20 @@ function Field({ label, colors, multiline, style, ...props }) {
 }
 
 const makeStyles = (colors) => StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  header: { paddingHorizontal: 20, paddingBottom: 44 },
-  backBtn: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center', marginBottom: 14 },
-  eyebrow: { fontSize: SIZES.xs, fontWeight: '800', color: '#FCA5A5', textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 8 },
-  title: { fontSize: 30, fontWeight: '800', color: colors.white, marginBottom: 6 },
-  subtitle: { fontSize: SIZES.sm, color: 'rgba(255,255,255,0.72)', lineHeight: 20 },
-  body: { flex: 1, marginTop: -24, paddingHorizontal: 20, paddingBottom: 32 },
-  card: { backgroundColor: colors.surface, borderRadius: 24, padding: 20, borderWidth: 1, borderColor: colors.border, ...SHADOWS.md },
-  locationSummary: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: colors.primarySoft, borderRadius: 14, padding: 12, marginBottom: 18 },
-  locationIcon: { width: 34, height: 34, borderRadius: 10, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
-  locationLabel: { fontSize: SIZES.xs, fontWeight: '700', color: colors.textMid, marginBottom: 2 },
-  locationText: { fontSize: SIZES.sm, color: colors.text, lineHeight: 18 },
-  changeText: { fontSize: SIZES.xs, fontWeight: '700', color: colors.primary, paddingTop: 2 },
-  errorBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.error + '12', padding: 12, borderRadius: 12, marginBottom: 12 },
+  container: { flex: 1, backgroundColor: colors.surface },
+  scroll: { flexGrow: 1 },
+  topBar: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 20, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.border },
+  backBtn: { width: 30, height: 36, alignItems: 'center', justifyContent: 'center', marginLeft: -6 },
+  eyebrow: { fontSize: 10, fontWeight: '900', color: colors.primary, letterSpacing: 1, marginBottom: 2 },
+  title: { fontSize: SIZES.lg, fontWeight: '900', color: colors.text, letterSpacing: -0.3 },
+  body: { padding: 20, paddingBottom: 32 },
+  locationSummary: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: colors.primarySoft, borderRadius: 12, padding: 12, marginBottom: 16 },
+  locationIcon: { width: 32, height: 32, borderRadius: 9, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  locationLabel: { fontSize: 10, fontWeight: '800', color: colors.textMid, textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 3 },
+  locationText: { fontSize: SIZES.sm, color: colors.text, lineHeight: 18, fontWeight: '700' },
+  changeText: { fontSize: SIZES.xs, fontWeight: '800', color: colors.primary, paddingTop: 3 },
+  card: { backgroundColor: colors.surface, borderRadius: 18, padding: 18, borderWidth: 1, borderColor: colors.border },
+  errorBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: colors.errorSoft, padding: 11, borderRadius: 10, marginBottom: 12 },
   errorText: { flex: 1, fontSize: SIZES.sm, color: colors.error },
   note: { fontSize: SIZES.xs, color: colors.textLight, textAlign: 'center', marginTop: 16, lineHeight: 18 },
 });

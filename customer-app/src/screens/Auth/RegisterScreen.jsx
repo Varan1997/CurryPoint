@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, StyleSheet, KeyboardAvoidingView, Platform, ScrollView, Image } from 'react-native';
+import { View, Text, TextInput, StyleSheet, KeyboardAvoidingView, Platform, ScrollView, Image, ImageBackground } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useDispatch, useSelector } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
 import { sendOTP, clearError } from '../../store/slices/authSlice';
-import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
+import { SIZES } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
 import Button from '../../components/common/Button';
 
@@ -31,31 +30,27 @@ export default function RegisterScreen({ navigation }) {
 
   return (
     <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <ScrollView contentContainerStyle={{ flexGrow: 1 }} keyboardShouldPersistTaps="handled" bounces={false}>
-        <LinearGradient colors={[colors.heroFrom, colors.heroTo]} style={[styles.header, { paddingTop: insets.top + 20 }]}>
-          <View style={styles.headerTop}>
-            <View style={styles.brandRow}>
-              <View style={styles.brandBadge}><Image source={logo} style={styles.brandLogo} resizeMode="contain" /></View>
-              <View>
-                <Text style={styles.eyebrow}>Curry4U</Text>
-                <Text style={styles.headerSmall}>Fresh food, fast delivery</Text>
-              </View>
-            </View>
+      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled" bounces={false}>
+        <View style={[styles.topBar, { paddingTop: insets.top + 12 }]}>
+          <View style={styles.brandRow}>
+            <Image source={logo} style={styles.brandLogo} resizeMode="contain" />
+            <Text style={styles.brandText}>Curry4U</Text>
           </View>
-
-          <View style={styles.heroRow}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.headerTitle}>Welcome back</Text>
-              <Text style={styles.headerSub}>Sign in to order hot curries and meals near you.</Text>
-            </View>
-            <Image source={curryPic} style={styles.heroImage} resizeMode="cover" />
-          </View>
-        </LinearGradient>
+          <View style={styles.brandTag}><Text style={styles.brandTagText}>Fresh & Hot</Text></View>
+        </View>
 
         <View style={styles.body}>
+          <ImageBackground source={curryPic} style={styles.foodBanner} imageStyle={styles.foodBannerImg}>
+            <View style={styles.foodShade}>
+              <Text style={styles.foodKicker}>Ghar jaisa garma garam</Text>
+              <Text style={styles.foodTitle}>Dinner, sorted.</Text>
+              <Text style={styles.foodSub}>Fresh homestyle curries delivered to your door.</Text>
+            </View>
+          </ImageBackground>
+
           <View style={styles.card}>
-            <Text style={styles.cardTitle}>Get started</Text>
-            <Text style={styles.cardSub}>We'll send a one-time password to verify your number.</Text>
+            <Text style={styles.cardTitle}>Sign in to Curry4U</Text>
+            <Text style={styles.cardSub}>Enter your mobile number to get a one-time code.</Text>
 
             <Text style={styles.label}>Mobile number</Text>
             <View style={styles.inputRow}>
@@ -76,7 +71,7 @@ export default function RegisterScreen({ navigation }) {
 
             {error ? (
               <View style={styles.errorBox}>
-                <Ionicons name="alert-circle" size={16} color={colors.error} />
+                <Ionicons name="information-circle-outline" size={16} color={colors.error} />
                 <Text style={styles.error}>{error}</Text>
               </View>
             ) : null}
@@ -99,36 +94,36 @@ export default function RegisterScreen({ navigation }) {
 }
 
 const makeStyles = (colors) => StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.background },
-  header: { paddingHorizontal: 24, paddingBottom: 54 },
-  headerTop: { marginBottom: 24 },
-  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  brandBadge: { width: 54, height: 54, borderRadius: 16, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', padding: 6 },
-  brandLogo: { width: '100%', height: '100%' },
-  eyebrow: { fontSize: SIZES.base, fontWeight: '900', color: colors.white, letterSpacing: 0.2 },
-  headerSmall: { fontSize: SIZES.xs, color: colors.heroMid, marginTop: 2, fontWeight: '600' },
-  heroRow: { flexDirection: 'row', alignItems: 'center', gap: 16 },
-  headerTitle: { fontSize: 34, fontWeight: '900', color: colors.white, marginBottom: 10, letterSpacing: -0.5 },
-  headerSub: { fontSize: SIZES.base, color: colors.heroMid, lineHeight: 22, maxWidth: 260 },
-  heroImage: { width: 112, height: 112, borderRadius: 24, borderWidth: 2, borderColor: 'rgba(255,255,255,0.25)' },
-  body: { flex: 1, marginTop: -28, paddingHorizontal: 20, paddingBottom: 32 },
-  card: { backgroundColor: colors.surface, borderRadius: 28, padding: 24, borderWidth: 1, borderColor: colors.border, ...SHADOWS.md },
-  cardTitle: { fontSize: SIZES.xl, fontWeight: '800', color: colors.text, marginBottom: 6 },
-  cardSub: { fontSize: SIZES.sm, color: colors.textMid, lineHeight: 20, marginBottom: 24 },
-  label: { fontSize: SIZES.xs, fontWeight: '700', color: colors.textMid, marginBottom: 10, textTransform: 'uppercase', letterSpacing: 0.8 },
-  inputRow: { flexDirection: 'row', borderWidth: 1.5, borderColor: colors.border, borderRadius: 16, overflow: 'hidden', backgroundColor: colors.inputBg },
-  prefix: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.surfaceAlt, paddingHorizontal: 14, borderRightWidth: 1, borderRightColor: colors.border },
-  flag: { fontSize: 16 },
-  prefixText: { fontSize: SIZES.base, fontWeight: '700', color: colors.text },
-  input: { flex: 1, paddingHorizontal: 14, paddingVertical: 16, fontSize: SIZES.md, color: colors.text, fontWeight: '600' },
-  errorBox: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14, backgroundColor: colors.errorSoft, padding: 12, borderRadius: 12 },
+  container: { flex: 1, backgroundColor: colors.surface },
+  scroll: { flexGrow: 1 },
+  topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 20, paddingBottom: 12, borderBottomWidth: 1, borderBottomColor: colors.border },
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  brandLogo: { width: 32, height: 32 },
+  brandText: { fontSize: SIZES.md, fontWeight: '900', color: colors.text, letterSpacing: -0.3 },
+  brandTag: { backgroundColor: colors.primarySoft, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8 },
+  brandTagText: { fontSize: 10, fontWeight: '900', color: colors.primary, textTransform: 'uppercase', letterSpacing: 0.6 },
+  body: { padding: 20, paddingBottom: 32 },
+  foodBanner: { height: 168, borderRadius: 20, overflow: 'hidden', marginBottom: 20, justifyContent: 'flex-end' },
+  foodBannerImg: { borderRadius: 20 },
+  foodShade: { backgroundColor: 'rgba(17,24,39,0.62)', padding: 18 },
+  foodKicker: { fontSize: 10, fontWeight: '900', color: '#FECACA', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 5 },
+  foodTitle: { fontSize: 26, fontWeight: '900', color: colors.white, letterSpacing: -0.4, marginBottom: 4 },
+  foodSub: { fontSize: SIZES.sm, color: 'rgba(255,255,255,0.84)' },
+  card: { backgroundColor: colors.surface, borderRadius: 18, padding: 20, borderWidth: 1, borderColor: colors.border },
+  cardTitle: { fontSize: SIZES.xl, fontWeight: '900', color: colors.text, marginBottom: 6, letterSpacing: -0.3 },
+  cardSub: { fontSize: SIZES.sm, color: colors.textMid, lineHeight: 20, marginBottom: 22 },
+  label: { fontSize: 11, fontWeight: '800', color: colors.textMid, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.8 },
+  inputRow: { flexDirection: 'row', borderWidth: 1.5, borderColor: colors.border, borderRadius: 12, overflow: 'hidden', backgroundColor: colors.inputBg },
+  prefix: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.surfaceAlt, paddingHorizontal: 12, borderRightWidth: 1, borderRightColor: colors.border },
+  flag: { fontSize: 15 },
+  prefixText: { fontSize: SIZES.base, fontWeight: '800', color: colors.text },
+  input: { flex: 1, paddingHorizontal: 12, paddingVertical: 14, fontSize: SIZES.md, color: colors.text, fontWeight: '600' },
+  errorBox: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12, backgroundColor: colors.errorSoft, padding: 11, borderRadius: 10 },
   error: { flex: 1, fontSize: SIZES.sm, color: colors.error },
-  btn: { marginTop: 24 },
-  trustRow: { flexDirection: 'row', justifyContent: 'center', gap: 20, marginTop: 20 },
+  btn: { marginTop: 22 },
+  trustRow: { flexDirection: 'row', justifyContent: 'center', gap: 20, marginTop: 18 },
   trustItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  trustText: { fontSize: SIZES.xs, color: colors.textMid, fontWeight: '600' },
+  trustText: { fontSize: SIZES.xs, color: colors.textMid, fontWeight: '700' },
   terms: { textAlign: 'center', fontSize: SIZES.xs, color: colors.textLight, marginTop: 22, lineHeight: 18, paddingHorizontal: 16 },
-  link: { color: colors.primary, fontWeight: '700' },
+  link: { color: colors.primary, fontWeight: '800' },
 });
-
-
