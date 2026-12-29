@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Location from 'expo-location';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../utils/theme';
-import { SIZES } from '../../constants/theme';
+import { SIZES, SHADOWS } from '../../constants/theme';
 import Button from '../../components/common/Button';
 import MapLocationPicker from '../../components/common/MapLocationPicker';
 

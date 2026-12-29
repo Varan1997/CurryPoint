@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { orderAPI } from '../../services/api';
 import { getSocket } from '../../services/socket';
-import { SIZES } from '../../constants/theme';
+import { SIZES, SHADOWS } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
 import Header from '../../components/common/Header';
 import OrderStatusBadge from '../../components/order/OrderStatusBadge';

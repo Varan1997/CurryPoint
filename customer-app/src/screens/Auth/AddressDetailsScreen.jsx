@@ -9,7 +9,7 @@ import { customerAPI } from '../../services/api';
 import { setItem } from '../../utils/storage';
 import { STORAGE_KEYS } from '../../constants';
 import { useTheme } from '../../utils/theme';
-import { SIZES } from '../../constants/theme';
+import { SIZES, SHADOWS } from '../../constants/theme';
 import Button from '../../components/common/Button';
 
 export default function AddressDetailsScreen({ navigation, route }) {
