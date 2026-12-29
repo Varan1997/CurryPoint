@@ -15,7 +15,8 @@ const curryPic = require('../../../assets/images/curry1.jpg');
 const BRONZE_DEEP = '#2E2219';
 const TEAL = '#1DAAAA';
 const TEAL_LIGHT = '#8BE3E3';
-const CREAM = '#F7EDE5';
+const PAGE_BG = '#FF2052';
+const SOFT = '#F7EDE5';
 const INK = '#2E2219';
 const MUTED = '#6B5B4E';
 const LINE = '#E5D9CA';
@@ -140,7 +141,7 @@ export default function RegisterScreen({ navigation }) {
 }
 
 const makeStyles = (colors) => StyleSheet.create({
-  container: { flex: 1, backgroundColor: CREAM },
+  container: { flex: 1, backgroundColor: PAGE_BG },
   scroll: { flexGrow: 1 },
   hero: { paddingHorizontal: 20, paddingBottom: 44, backgroundColor: BRONZE_DEEP },
   heroImg: { resizeMode: 'cover' },
@@ -168,7 +169,7 @@ const makeStyles = (colors) => StyleSheet.create({
   sheetSub: { fontSize: SIZES.sm, color: MUTED, lineHeight: 20, marginBottom: 22 },
   label: { fontSize: 11, fontWeight: '800', color: MUTED, marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.8 },
   inputRow: { flexDirection: 'row', borderWidth: 1.5, borderColor: LINE, borderRadius: 12, overflow: 'hidden', backgroundColor: '#FFFEFC' },
-  prefix: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: CREAM, paddingHorizontal: 12, borderRightWidth: 1, borderRightColor: LINE },
+  prefix: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: SOFT, paddingHorizontal: 12, borderRightWidth: 1, borderRightColor: LINE },
   flag: { fontSize: 15 },
   prefixText: { fontSize: SIZES.base, fontWeight: '800', color: INK },
   input: { flex: 1, paddingHorizontal: 12, paddingVertical: 14, fontSize: SIZES.md, color: INK, fontWeight: '600' },
