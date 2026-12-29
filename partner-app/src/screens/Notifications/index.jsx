@@ -155,7 +155,7 @@ const makeStyles = (colors, isDark) => StyleSheet.create({
   body: { fontSize: SIZES.sm, color: colors.textMid, lineHeight: 18 },
   time: { fontSize: SIZES.xs, color: colors.textLight },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.primary, marginTop: 4 },
-  deleteAction: { width: 88, marginBottom: 10, marginLeft: 8, borderRadius: RADIUS.xl, backgroundColor: '#DC2626', alignItems: 'center', justifyContent: 'center', gap: 4 },
+  deleteAction: { width: 88, marginBottom: 10, marginLeft: 8, borderRadius: RADIUS.xl, backgroundColor: '#AC3234', alignItems: 'center', justifyContent: 'center', gap: 4 },
   deleteActionText: { color: '#FFFFFF', fontSize: SIZES.xs, fontWeight: '800' },
   empty: { alignItems: 'center', paddingTop: 80 },
   emptyEmoji: { fontSize: 56, marginBottom: 16 },

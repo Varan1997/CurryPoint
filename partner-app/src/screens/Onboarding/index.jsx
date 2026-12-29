@@ -16,28 +16,28 @@ const SLIDES = [
     emoji: '🛵',
     title: 'Deliver with\nCurry4U',
     subtitle: 'Join our delivery network and earn daily by delivering fresh meals to customers near you.',
-    bg: ['#DC2626', '#B91C1C'],
+    bg: ['#5F3CAD', '#4B2990'],
   },
   {
     id: '2',
     emoji: '📦',
     title: 'Claim Groups,\nStart Delivering',
     subtitle: 'Claim a delivery group, follow the route on the map, and deliver all orders in one trip.',
-    bg: ['#1F2937', '#111827'],
+    bg: ['#6C48BF', '#4B2990'],
   },
   {
     id: '3',
     emoji: '💰',
     title: 'Earn ₹7\nPer Delivery',
     subtitle: 'Every order you deliver adds to your wallet. Earnings credited daily by 7 AM.',
-    bg: ['#B91C1C', '#991B1B'],
+    bg: ['#5F3CAD', '#3E1F7A'],
   },
   {
     id: '4',
     emoji: '📍',
     title: 'Smart Route\nNavigation',
     subtitle: 'Get optimised routes with live map so you can reach every customer quickly and easily.',
-    bg: ['#374151', '#1F2937'],
+    bg: ['#7A5CC0', '#5F3CAD'],
   },
 ];
 
