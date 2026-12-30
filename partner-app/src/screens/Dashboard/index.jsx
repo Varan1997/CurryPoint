@@ -375,7 +375,7 @@ export default function DashboardScreen({ navigation }) {
           <View style={styles.guideCard}>
             <Image source={deliveryBg} style={styles.guideImage} resizeMode="cover" />
             <Text style={styles.guideStep}>3. Deliver</Text>
-            <Text style={styles.guideText}>Photo + GPS proof, earn ₹7</Text>
+            <Text style={styles.guideText}>Hand over, customer taps Taken</Text>
           </View>
         </View>
 

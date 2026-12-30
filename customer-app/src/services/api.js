@@ -131,8 +131,5 @@ export const customerAPI = {
 
 export const deliveryAPI = {
   getOrder: (orderId) => api.get(`/deliveries/${orderId}`),
-  markDelivered: (orderId, formData) => api.post(`/deliveries/${orderId}/mark-delivered`, formData, {
-    headers: { 'Content-Type': 'multipart/form-data' },
-  }),
   report: (params) => api.get('/deliveries/report', { params }),
 };

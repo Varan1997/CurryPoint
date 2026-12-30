@@ -1,9 +1,7 @@
 ﻿import React, { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator, Linking } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import * as ImagePicker from 'expo-image-picker';
-import * as Location from 'expo-location';
-import { deliveryAPI, groupAPI } from '../../services/api';
+import { deliveryAPI } from '../../services/api';
 import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
 import { openOrderInGoogleMaps } from '../../utils/googleMaps';
@@ -15,7 +13,6 @@ export default function OrderDetailsScreen({ navigation, route }) {
   const styles = makeStyles(colors);
   const { order, group } = route.params || {};
   const insets = useSafeAreaInsets();
-  const [delivering, setDelivering] = useState(false);
   const [currentOrder, setCurrentOrder] = useState(order);
 
   useEffect(() => {
@@ -54,44 +51,7 @@ export default function OrderDetailsScreen({ navigation, route }) {
     }
   };
 
-  const handleUploadProof = async () => {
-    const { status } = await ImagePicker.requestCameraPermissionsAsync();
-    if (status !== 'granted') { showPopup('Permission needed', 'Camera permission is required for delivery photo proof.', null, { tone: 'warning' }); return; }
 
-    const result = await ImagePicker.launchCameraAsync({ quality: 0.7, allowsEditing: false });
-    if (result.canceled) return;
-
-    const { status: locStatus } = await Location.requestForegroundPermissionsAsync();
-    if (locStatus !== 'granted') { showPopup('Permission needed', 'Location permission is required for delivery proof.', null, { tone: 'warning' }); return; }
-    const loc = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
-
-    setDelivering(true);
-    try {
-      const formData = new FormData();
-      formData.append('photo', { uri: result.assets[0].uri, type: 'image/jpeg', name: `delivery_${currentOrder._id}.jpg` });
-      formData.append('gpsLat', String(loc.coords.latitude));
-      formData.append('gpsLng', String(loc.coords.longitude));
-
-      const r = await deliveryAPI.markDelivered(currentOrder._id, formData);
-      const msg = r.data?.message || 'Proof saved. Waiting for customer to confirm receipt.';
-      showPopup('Proof saved', msg, [
-        {
-          text: 'OK',
-          onPress: async () => {
-            try {
-              const gr = await groupAPI.get(group?._id);
-              navigation.navigate('MainTabs', { screen: 'Map', params: { group: gr.data.data } });
-            } catch {
-              navigation.goBack();
-            }
-          },
-        },
-      ]);
-    } catch (err) {
-      console.warn('Mark delivered failed:', err?.message || err);
-    }
-    setDelivering(false);
-  };
 
   const o = currentOrder || {};
   const isDelivered = o.status === 'delivered';
@@ -188,17 +148,15 @@ export default function OrderDetailsScreen({ navigation, route }) {
 
         {!isDelivered && (
           <View style={styles.actions}>
-            <TouchableOpacity style={styles.callBtn} onPress={handleCall} disabled={delivering}>
+            <TouchableOpacity style={styles.callBtn} onPress={handleCall}>
               <Ionicons name="call" size={18} color={colors.white} />
               <Text style={styles.callBtnText}>Call customer</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.deliverBtn} onPress={handleUploadProof} disabled={delivering}>
-              {delivering ? <ActivityIndicator color={colors.white} /> : <Ionicons name="camera" size={20} color={colors.white} />}
-              <Text style={styles.deliverBtnText}>{delivering ? 'Submitting proof...' : 'Take photo proof'}</Text>
-            </TouchableOpacity>
-
-            <Text style={styles.proofNote}>Hand over the order, then take photo/GPS proof. The order becomes Delivered only after the customer taps "Taken" in their app.</Text>
+            <View style={styles.infoCard}>
+              <Ionicons name="information-circle-outline" size={22} color={colors.primary} />
+              <Text style={styles.infoCardText}>Hand over the order to the customer. The order becomes Delivered only after the customer taps "Taken" in their app.</Text>
+            </View>
           </View>
         )}
 
@@ -248,11 +206,10 @@ const makeStyles = (colors) => StyleSheet.create({
   totalLabel: { fontSize: SIZES.base, fontWeight: '700', color: colors.textMid },
   totalValue: { fontSize: SIZES.xl, fontWeight: '900', color: colors.primary },
   actions: { gap: 12, marginTop: 4 },
-  callBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, backgroundColor: colors.info, borderRadius: RADIUS.xl, padding: 16 },
-  callBtnText: { color: colors.white, fontWeight: '800', fontSize: SIZES.base },
-  deliverBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, backgroundColor: colors.success, borderRadius: RADIUS.xl, padding: 16, ...SHADOWS.sm },
-  deliverBtnText: { color: colors.white, fontWeight: '800', fontSize: SIZES.base },
-  proofNote: { fontSize: SIZES.xs, color: colors.textMid, lineHeight: 18, textAlign: 'center', paddingHorizontal: 8 },
+  callBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, backgroundColor: colors.primary, borderRadius: RADIUS.xl, padding: 16, ...SHADOWS.md },
+  callBtnText: { color: colors.white, fontWeight: '900', fontSize: SIZES.base },
+  infoCard: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: colors.primarySoft, borderRadius: RADIUS.xl, padding: 14, borderWidth: 1.5, borderColor: '#DCD5EE' },
+  infoCardText: { flex: 1, fontSize: SIZES.xs, color: colors.textMid, lineHeight: 18, fontWeight: '600' },
   deliveredCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: `${colors.success}12`, borderRadius: RADIUS.xl, padding: 16, borderWidth: 1, borderColor: `${colors.success}30` },
   deliveredTitle: { fontSize: SIZES.base, fontWeight: '800', color: colors.success },
   deliveredSub: { fontSize: SIZES.sm, color: colors.textMid, marginTop: 2, lineHeight: 20 },

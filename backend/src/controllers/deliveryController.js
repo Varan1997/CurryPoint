@@ -108,67 +108,7 @@ exports.report = async (req, res) => {
   }
 };
 
-// ─── Partner: Upload delivery proof (customer confirms receipt to complete) ───
-exports.markDelivered = async (req, res) => {
-  try {
-    const { orderId } = req.params;
-    const { gpsLat, gpsLng } = req.body;
-    const photoUrl = req.file ? req.file.path : null;
 
-    if (!photoUrl) return error(res, 'Delivery photograph is required', 400);
-    if (!gpsLat || !gpsLng) return error(res, 'GPS coordinates are required', 400);
-
-    const partner = await DeliveryPartner.findOne({ userId: req.user._id });
-    if (!partner || !partner.isActive) return error(res, 'Partner not found', 403);
-
-    const order = await Order.findById(orderId);
-    if (!order) return error(res, 'Order not found', 404);
-    if (![ORDER_STATUS.OUT_FOR_DELIVERY, ORDER_STATUS.DELIVERED].includes(order.status)) {
-      return error(res, 'Order is not out for delivery', 400);
-    }
-
-    // Verify partner owns the group
-    const group = await DeliveryGroup.findById(order.groupId);
-    if (!group || group.claimedBy.toString() !== partner._id.toString()) {
-      return error(res, 'You do not own this order', 403);
-    }
-
-    // Attach proof to the existing delivery record, or create a pending one.
-    // Order status becomes DELIVERED only when the customer taps "Taken".
-    const existingDelivery = await Delivery.findOne({ orderId });
-    const delivery = await Delivery.findOneAndUpdate(
-      { orderId },
-      {
-        orderId,
-        partnerId: partner._id,
-        groupId: group._id,
-        ...(existingDelivery ? {} : { status: 'pending', deliveredAt: null }),
-        proofPhotoUrl: photoUrl,
-        gpsLat: parseFloat(gpsLat),
-        gpsLng: parseFloat(gpsLng),
-      },
-      { upsert: true, new: true }
-    );
-
-    if (order.status === ORDER_STATUS.OUT_FOR_DELIVERY) {
-      await notificationService.sendToPartner(partner, 'DELIVERY_PROOF_UPLOADED', {
-        title: 'Delivery proof saved',
-        body: 'Waiting for the customer to tap "Taken" to complete this delivery.',
-        data: { orderId: orderId.toString(), groupId: group._id.toString() },
-      });
-    }
-
-    return success(
-      res,
-      delivery,
-      order.status === ORDER_STATUS.DELIVERED
-        ? 'Delivery proof added'
-        : 'Proof saved. Waiting for customer to confirm receipt.'
-    );
-  } catch (err) {
-    return error(res, err.message, 500);
-  }
-};
 
 // ─── Partner: Submit return request ───────────────────────────────────────────
 exports.submitReturnRequest = async (req, res) => {

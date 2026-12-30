@@ -78,10 +78,9 @@ export const groupAPI = {
 };
 
 export const deliveryAPI = {
-  getOrder:         (orderId)           => api.get(`/deliveries/${orderId}`),
-  markDelivered:    (orderId, formData) => api.post(`/deliveries/${orderId}/deliver`, formData, { headers: { 'Content-Type': 'multipart/form-data' } }),
-  submitReturn:     (data)              => api.post('/deliveries/return-request', data),
-  confirmReturn:    (formData)          => api.post('/deliveries/return-confirm', formData, { headers: { 'Content-Type': 'multipart/form-data' } }),
+  getOrder:         (orderId)  => api.get(`/deliveries/${orderId}`),
+  submitReturn:     (data)     => api.post('/deliveries/return-request', data),
+  confirmReturn:    (formData) => api.post('/deliveries/return-confirm', formData, { headers: { 'Content-Type': 'multipart/form-data' } }),
 };
 
 export const partnerAPI = {

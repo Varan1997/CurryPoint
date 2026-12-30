@@ -10,14 +10,6 @@ const upload = multer({ dest: 'uploads/' });
 // Admin routes
 router.get('/report', authenticate, authorize('admin'), deliveryController.report);
 
-// Partner routes
-router.post(
-  '/:orderId/deliver',
-  authenticate,
-  authorize('partner'),
-  upload.single('photo'),
-  deliveryController.markDelivered
-);
 
 router.post(
   '/return-request',
