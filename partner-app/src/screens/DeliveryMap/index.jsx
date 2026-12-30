@@ -320,6 +320,21 @@ export default function DeliveryMapScreen({ route, navigation }) {
         <Text style={styles.headerHint}>In-app map updates as you move. Use Navigate for Google Maps turn-by-turn.</Text>
       </View>
 
+      <View style={styles.mapModeRow}>
+        <TouchableOpacity style={[styles.modeBtn, styles.modeBtnPrimary]} onPress={() => setMapExpanded(true)}>
+          <Ionicons name="map-outline" size={16} color={colors.white} />
+          <Text style={styles.modeBtnPrimaryText}>App Map</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.modeBtn, styles.modeBtnSecondary, (!activeOrder || !!actionOrderId) && { opacity: 0.55 }]}
+          onPress={() => activeOrder && handleStart(activeOrder)}
+          disabled={!activeOrder || !!actionOrderId}
+        >
+          <Ionicons name="navigate-outline" size={16} color={colors.primary} />
+          <Text style={styles.modeBtnSecondaryText}>Google Map</Text>
+        </TouchableOpacity>
+      </View>
+
       <View style={styles.mapCard}>
         <WebView
           ref={webRef}
@@ -329,10 +344,6 @@ export default function DeliveryMapScreen({ route, navigation }) {
           javaScriptEnabled
           domStorageEnabled
         />
-        <TouchableOpacity style={styles.expandBtn} onPress={() => setMapExpanded(true)}>
-          <Ionicons name="expand-outline" size={16} color={colors.primary} />
-          <Text style={styles.expandBtnText}>Full map</Text>
-        </TouchableOpacity>
         <View style={styles.livePill}>
           <View style={styles.liveDot} />
           <Text style={styles.livePillText}>{myLocation ? 'Live location on' : 'Waiting for GPS...'}</Text>
@@ -458,10 +469,14 @@ const makeStyles = (colors) => StyleSheet.create({
   headerSub: { fontSize: SIZES.xs, color: colors.textMid, fontWeight: '700', marginTop: 4 },
   headerHint: { fontSize: 11, color: colors.textLight, fontWeight: '600', marginTop: 8 },
   refreshBtn: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#DCD5EE' },
+  mapModeRow: { flexDirection: 'row', gap: 10, paddingHorizontal: 12, paddingTop: 12 },
+  modeBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 12, borderRadius: RADIUS.lg, borderWidth: 1.5 },
+  modeBtnPrimary: { backgroundColor: colors.primary, borderColor: colors.primary, ...SHADOWS.sm },
+  modeBtnSecondary: { backgroundColor: colors.surface, borderColor: '#DCD5EE' },
+  modeBtnPrimaryText: { color: colors.white, fontSize: SIZES.sm, fontWeight: '900' },
+  modeBtnSecondaryText: { color: colors.primary, fontSize: SIZES.sm, fontWeight: '900' },
   mapCard: { height: 260, margin: 12, marginBottom: 0, borderRadius: RADIUS.xl, overflow: 'hidden', borderWidth: 1.5, borderColor: '#CFC6E6', backgroundColor: '#EAEFF7', ...SHADOWS.md },
   map: { flex: 1, backgroundColor: '#EAEFF7' },
-  expandBtn: { position: 'absolute', right: 10, top: 10, flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: colors.surface, paddingHorizontal: 10, paddingVertical: 7, borderRadius: RADIUS.full, borderWidth: 1, borderColor: '#DCD5EE', ...SHADOWS.sm },
-  expandBtnText: { fontSize: 11, fontWeight: '800', color: colors.primary },
   livePill: { position: 'absolute', left: 10, bottom: 10, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(255,255,255,0.94)', paddingHorizontal: 10, paddingVertical: 6, borderRadius: RADIUS.full },
   liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#3FA046' },
   livePillText: { fontSize: 10, fontWeight: '800', color: colors.textMid },
