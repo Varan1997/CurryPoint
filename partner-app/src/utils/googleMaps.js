@@ -81,15 +81,38 @@ export async function openGoogleMapsRoute(points) {
   }
 }
 
-// Open navigation from partner's current location to ONE order.
+// Open Swiggy-like turn-by-turn navigation from partner's current location to ONE customer.
 export async function openOrderInGoogleMaps(order) {
   const c = order?.deliveryLocation?.coordinates;
   if (!c || c.length < 2) return false;
-  const dest = { latitude: c[1], longitude: c[0] };
-  const current = await getCurrentLocation();
-  console.log('[GoogleMaps] start order nav', { current, dest, orderId: order?._id });
-  const points = current ? [current, dest] : [dest];
-  return openGoogleMapsRoute(points);
+  const lat = c[1];
+  const lng = c[0];
+
+  // Destination-only URL lets Google Maps use the device's real live location as origin.
+  const webUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${lat},${lng}`)}&travelmode=driving&dir_action=navigate`;
+  const androidNavUrl = `google.navigation:q=${lat},${lng}&mode=d`;
+
+  console.log('[GoogleMaps] start order nav (swiggy-like)', { dest: { lat, lng }, orderId: order?._id });
+  try {
+    if (Platform.OS === 'android') {
+      // Opens Google Maps navigation directly when available.
+      await Linking.openURL(androidNavUrl).catch(() => null);
+      // If the intent didn't throw but also didn't open on some devices, fall through is harmless;
+      // on most Android devices google.navigation opens directly.
+      return true;
+    }
+    await Linking.openURL(webUrl);
+    return true;
+  } catch (e) {
+    console.log('[GoogleMaps] native nav failed, falling back', e?.message);
+    try {
+      await Linking.openURL(webUrl);
+      return true;
+    } catch (err) {
+      console.log('[GoogleMaps] open failed', err?.message);
+      return false;
+    }
+  }
 }
 
 // Partner current location -> pickup (food point / BU) -> every order location -> Google Maps.
