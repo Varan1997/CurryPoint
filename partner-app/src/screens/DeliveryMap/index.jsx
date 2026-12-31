@@ -159,6 +159,7 @@ export default function DeliveryMapScreen({ route, navigation }) {
   const dispatch = useDispatch();
   const { partner } = useSelector((s) => s.auth);
   const paramGroup = route.params?.group;
+  const focusOrderId = route.params?.focusOrderId || null;
 
   const [group, setGroup] = useState(paramGroup || null);
   const [loading, setLoading] = useState(!paramGroup);
@@ -213,7 +214,10 @@ export default function DeliveryMapScreen({ route, navigation }) {
 
   const partnerMarker = myLocation ? { lat: myLocation.latitude, lng: myLocation.longitude } : null;
 
-  const destinationOrder = activeOrder || pendingOrders[0] || sortedOrders[0] || (group?.orders || []).find((o) => o?.deliveryLocation?.coordinates?.length >= 2) || null;
+  const focusedOrder = focusOrderId
+    ? sortedOrders.find((o) => String(o?._id) === String(focusOrderId)) || (Array.isArray(group?.orderIds) ? group.orderIds : []).find((o) => String(o?._id) === String(focusOrderId))
+    : null;
+  const destinationOrder = focusedOrder || activeOrder || pendingOrders[0] || sortedOrders[0] || (group?.orders || []).find((o) => o?.deliveryLocation?.coordinates?.length >= 2) || null;
 
   const destination = useMemo(() => {
     const c = destinationOrder?.deliveryLocation?.coordinates;
