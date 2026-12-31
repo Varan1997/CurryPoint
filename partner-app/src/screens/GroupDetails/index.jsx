@@ -129,7 +129,12 @@ export default function GroupDetailsScreen({ route, navigation }) {
           const meta = ORDER_META[order.status] || { label: order.status || 'pending', color: 'textMid' };
           const badgeColor = colors[meta.color] || colors.textMid;
           return (
-            <View key={order._id || index} style={styles.orderCard}>
+            <TouchableOpacity
+              key={order._id || index}
+              style={styles.orderCard}
+              activeOpacity={0.88}
+              onPress={() => navigation.navigate('OrderDetails', { order, group })}
+            >
               <View style={styles.orderTop}>
                 <View>
                   <Text style={styles.orderKicker}>STOP {index + 1}</Text>
@@ -164,9 +169,17 @@ export default function GroupDetailsScreen({ route, navigation }) {
 
               <View style={styles.orderBottom}>
                 <Text style={styles.orderTotalLabel}>Order amount</Text>
-                <Text style={styles.orderTotal}>₹{order.totalAmount || 0}</Text>
+                <Text style={styles.orderTotal}>?{order.totalAmount || 0}</Text>
               </View>
-            </View>
+
+              <View style={styles.cardActions}>
+                <View style={styles.cardActionHint}>
+                  <Ionicons name="map-outline" size={14} color={colors.primary} />
+                  <Text style={styles.cardActionHintText}>Tap for map & order details</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color={colors.primary} />
+              </View>
+            </TouchableOpacity>
           );
         }) : (
           <View style={styles.emptyCard}>
@@ -251,6 +264,9 @@ const makeStyles = (colors) => StyleSheet.create({
 
   emptyCard: { backgroundColor: colors.surface, borderRadius: 18, padding: 30, alignItems: 'center', gap: 10, borderWidth: 1.5, borderColor: '#CFC6E6', ...SHADOWS.md },
   emptyText: { fontSize: SIZES.base, fontWeight: '800', color: colors.textMid },
+  cardActions: { marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.border, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  cardActionHint: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  cardActionHintText: { fontSize: SIZES.xs, color: colors.primary, fontWeight: '800' },
 
   actionBar: { paddingHorizontal: 16, paddingTop: 12, backgroundColor: colors.surface, borderTopWidth: 1, borderTopColor: '#CFC6E6', ...SHADOWS.sm },
   primaryBtn: { backgroundColor: colors.primary, borderRadius: 14, paddingVertical: 15, alignItems: 'center', flexDirection: 'row', justifyContent: 'center', ...SHADOWS.md },

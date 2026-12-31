@@ -107,10 +107,16 @@ export default function OrderDetailsScreen({ navigation, route }) {
             <Text style={styles.coordsSmall}>{coords[1].toFixed(5)}, {coords[0].toFixed(5)}</Text>
           )}
           {!isDelivered && (
-            <TouchableOpacity style={styles.navBtn} onPress={() => openOrderInGoogleMaps(o)}>
-              <Ionicons name="navigate" size={16} color={colors.primary} />
-              <Text style={styles.navBtnText}>Navigate in Google Maps</Text>
-            </TouchableOpacity>
+            <View style={styles.mapActions}>
+              <TouchableOpacity style={styles.navBtn} onPress={() => navigation.navigate('MainTabs', { screen: 'Map', params: { group, focusOrderId: o?._id } })}>
+                <Ionicons name="map" size={16} color={colors.primary} />
+                <Text style={styles.navBtnText}>Open in App Map</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.navBtn} onPress={() => openOrderInGoogleMaps(o)}>
+                <Ionicons name="navigate" size={16} color={colors.primary} />
+                <Text style={styles.navBtnText}>Google Map</Text>
+              </TouchableOpacity>
+            </View>
           )}
         </View>
 
@@ -192,7 +198,8 @@ const makeStyles = (colors) => StyleSheet.create({
   muted: { fontSize: SIZES.sm, color: colors.textMid, lineHeight: 20 },
   address: { fontSize: SIZES.base, color: colors.text, lineHeight: 22, fontWeight: '500' },
   coordsSmall: { fontSize: SIZES.xs, color: colors.textMuted, marginTop: 8 },
-  navBtn: { marginTop: 14, alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: `${colors.primary}12`, paddingHorizontal: 14, paddingVertical: 10, borderRadius: RADIUS.lg },
+  mapActions: { flexDirection: 'row', gap: 10, marginTop: 14, flexWrap: 'wrap' },
+  navBtn: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: `${colors.primary}12`, paddingHorizontal: 14, paddingVertical: 10, borderRadius: RADIUS.lg, borderWidth: 1, borderColor: '#E3DCF2' },
   navBtnText: { color: colors.primary, fontWeight: '800', fontSize: SIZES.sm },
   itemsCount: { fontSize: SIZES.xs, color: colors.textMid, fontWeight: '700' },
   itemsBox: { backgroundColor: '#F4F0FB', borderRadius: RADIUS.lg, padding: 8, borderWidth: 1, borderColor: '#DCD5EE' },
