@@ -34,25 +34,15 @@ const buildMapHtml = ({ partner, destination, routeLine }) => {
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
-    html,body,#map{margin:0;padding:0;width:100%;height:100%;background:#EAEFF7;overflow:hidden}
+    html,body{margin:0;padding:0;width:100%;height:100%;background:#EAEFF7;overflow:hidden}
+    #map{margin:0;padding:0;width:100%;height:100%;background:#EAEFF7}
     .leaflet-control-attribution{font-size:9px}
     .me-pin{width:18px;height:18px;border-radius:9px;background:#5F3CAD;border:3px solid #fff;box-shadow:0 0 0 10px rgba(95,60,173,.18)}
     .dest-pin{width:34px;height:34px;border-radius:17px;background:#25252A;color:#fff;border:3px solid #fff;box-shadow:0 4px 10px rgba(37,37,42,.28);display:flex;align-items:center;justify-content:center;font:900 14px Arial,sans-serif}
-    .controls{position:absolute;right:12px;bottom:86px;z-index:9999;display:flex;flex-direction:column;gap:8px}
-    .btn{width:42px;height:42px;border-radius:12px;border:1px solid #DCD5EE;background:rgba(255,255,255,.96);box-shadow:0 4px 10px rgba(37,37,42,.12);display:flex;align-items:center;justify-content:center;font:900 16px Arial,sans-serif;color:#5F3CAD}
-    .btn.small{font-size:13px}
-    .btn.active{background:#5F3CAD;color:#fff}
-    .north{font-size:12px;line-height:1}
   </style>
 </head>
 <body>
   <div id="map"></div>
-  <div class="controls">
-    <div class="btn" id="rotateLeft" title="Rotate left">⟲</div>
-    <div class="btn north" id="resetNorth" title="Reset north">N</div>
-    <div class="btn" id="rotateRight" title="Rotate right">⟳</div>
-    <div class="btn small active" id="recenter" title="Follow">◎</div>
-  </div>
   <script>
     const partner = ${partnerJson};
     const destination = ${destinationJson};
@@ -64,20 +54,12 @@ const buildMapHtml = ({ partner, destination, routeLine }) => {
     let route = null;
     let follow = true;
     let bearing = 0;
+    let lastTouchAngle = null;
     const mapEl = document.getElementById('map');
-    const recenterBtn = document.getElementById('recenter');
-
-    function setFollow(v) {
-      follow = v;
-      recenterBtn.className = 'btn small ' + (follow ? 'active' : '');
-    }
 
     function applyBearing() {
       mapEl.style.transformOrigin = '50% 50%';
       mapEl.style.transform = 'rotate(' + bearing + 'deg)';
-      mapEl.style.width = '100%';
-      mapEl.style.height = '100%';
-      map.invalidateSize();
     }
 
     function fitClose() {
@@ -117,13 +99,27 @@ const buildMapHtml = ({ partner, destination, routeLine }) => {
       }
     }
 
-    // User takes control when they drag/zoom.
-    map.on('dragstart zoomstart', function() { setFollow(false); });
-
-    document.getElementById('rotateLeft').addEventListener('click', function() { bearing -= 30; applyBearing(); });
-    document.getElementById('rotateRight').addEventListener('click', function() { bearing += 30; applyBearing(); });
-    document.getElementById('resetNorth').addEventListener('click', function() { bearing = 0; applyBearing(); });
-    recenterBtn.addEventListener('click', function() { setFollow(true); fitClose(); });
+    // User hand control: drag to move, pinch to zoom, two-finger twist to rotate.
+    map.on('dragstart zoomstart', function() { follow = false; });
+    mapEl.addEventListener('touchstart', function(e) {
+      if (e.touches && e.touches.length === 2) {
+        follow = false;
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        lastTouchAngle = Math.atan2(dy, dx);
+      }
+    }, { passive: true });
+    mapEl.addEventListener('touchmove', function(e) {
+      if (e.touches && e.touches.length === 2 && lastTouchAngle != null) {
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const angle = Math.atan2(dy, dx);
+        const delta = (angle - lastTouchAngle) * 180 / Math.PI;
+        if (Math.abs(delta) < 30) { bearing += delta; applyBearing(); }
+        lastTouchAngle = angle;
+      }
+    }, { passive: true });
+    mapEl.addEventListener('touchend', function() { lastTouchAngle = null; }, { passive: true });
 
     setDestination(destination);
     setPartner(partner, true);
