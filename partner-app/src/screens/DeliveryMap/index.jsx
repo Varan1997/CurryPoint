@@ -396,6 +396,10 @@ export default function DeliveryMapScreen({ route, navigation }) {
           domStorageEnabled
           onLoadEnd={() => syncMap(webRef)}
         />
+        <TouchableOpacity style={styles.fullBtn} onPress={() => setMapExpanded(true)}>
+          <Ionicons name="expand-outline" size={16} color={colors.primary} />
+          <Text style={styles.fullBtnText}>Full screen</Text>
+        </TouchableOpacity>
         <View style={styles.livePill}>
           <View style={styles.liveDot} />
           <Text style={styles.livePillText}>{myLocation ? 'Live location on' : 'Waiting for GPS...'}</Text>
@@ -543,6 +547,8 @@ const makeStyles = (colors) => StyleSheet.create({
   modeBtnSecondaryText: { color: colors.primary, fontSize: SIZES.sm, fontWeight: '900' },
   mapCard: { height: 260, margin: 12, marginBottom: 0, borderRadius: RADIUS.xl, overflow: 'hidden', borderWidth: 1.5, borderColor: '#CFC6E6', backgroundColor: '#EAEFF7', ...SHADOWS.md },
   map: { flex: 1, backgroundColor: '#EAEFF7' },
+  fullBtn: { position: 'absolute', right: 10, top: 52, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(255,255,255,0.96)', paddingHorizontal: 10, paddingVertical: 8, borderRadius: RADIUS.full, borderWidth: 1, borderColor: '#DCD5EE', ...SHADOWS.sm },
+  fullBtnText: { fontSize: 10, fontWeight: '900', color: colors.primary },
   livePill: { position: 'absolute', left: 10, bottom: 10, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(255,255,255,0.94)', paddingHorizontal: 10, paddingVertical: 6, borderRadius: RADIUS.full },
   liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#3FA046' },
   livePillText: { fontSize: 10, fontWeight: '800', color: colors.textMid },
