@@ -31,12 +31,10 @@ const buildMapHtml = ({ partner, destination, routeLine }) => {
 <html>
 <head>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <style>
-    html,body{margin:0;padding:0;width:100%;height:100%;background:#EAEFF7;overflow:hidden}
-    #map{margin:0;padding:0;width:100%;height:100%;background:#EAEFF7}
-    .leaflet-control-attribution{font-size:9px}
+    html,body,#map{margin:0;padding:0;width:100%;height:100%;background:#EAEFF7;overflow:hidden}
     .me-pin{width:18px;height:18px;border-radius:9px;background:#5F3CAD;border:3px solid #fff;box-shadow:0 0 0 10px rgba(95,60,173,.18)}
     .dest-pin{width:34px;height:34px;border-radius:17px;background:#25252A;color:#fff;border:3px solid #fff;box-shadow:0 4px 10px rgba(37,37,42,.28);display:flex;align-items:center;justify-content:center;font:900 14px Arial,sans-serif}
   </style>
@@ -47,64 +45,101 @@ const buildMapHtml = ({ partner, destination, routeLine }) => {
     const partner = ${partnerJson};
     const destination = ${destinationJson};
     const routeLine = ${routeLineJson};
-    const map = L.map('map', { zoomControl: false, dragging: true, touchZoom: true, scrollWheelZoom: true, doubleClickZoom: true, inertia: true }).setView([17.385, 78.4867], 15);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
+    const map = new maplibregl.Map({
+      container: 'map',
+      style: {
+        version: 8,
+        sources: {
+          osm: { type: 'raster', tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'], tileSize: 256, attribution: '© OpenStreetMap' }
+        },
+        layers: [{ id: 'osm', type: 'raster', source: 'osm' }]
+      },
+      center: [78.4867, 17.385],
+      zoom: 14,
+      attributionControl: false
+    });
+    map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
+    // Hand gestures: drag pan + pinch zoom + two-finger rotate (built-in, correct direction)
+    map.dragRotate.enable();
+    map.touchZoomRotate.enable();
+    map.touchZoomRotate.enableRotation();
+
     let meMarker = null;
     let destMarker = null;
-    let route = null;
     let follow = true;
+
+    map.on('dragstart', () => { follow = false; });
+    map.on('rotatestart', () => { follow = false; });
+    map.on('zoomstart', (e) => { if (e.originalEvent) follow = false; });
 
     function fitClose() {
       const pts = [];
-      if (meMarker) pts.push(meMarker.getLatLng());
-      if (destMarker) pts.push(destMarker.getLatLng());
-      if (pts.length === 2) map.fitBounds(L.latLngBounds(pts), { padding: [50, 50], maxZoom: 17, animate: true });
-      else if (pts.length === 1) map.setView(pts[0], 16, { animate: true });
+      if (partner && Number.isFinite(partner.lng) && Number.isFinite(partner.lat)) pts.push([partner.lng, partner.lat]);
+      if (destination && destination.coordinates && destination.coordinates.length >= 2) pts.push([destination.coordinates[0], destination.coordinates[1]]);
+      // prefer actual marker positions if present
+      const boundsPts = [];
+      if (meMarker) { const p = meMarker.getLngLat(); boundsPts.push([p.lng, p.lat]); }
+      if (destMarker) { const p = destMarker.getLngLat(); boundsPts.push([p.lng, p.lat]); }
+      const use = boundsPts.length ? boundsPts : pts;
+      if (use.length >= 2) {
+        const b = new maplibregl.LngLatBounds(use[0], use[0]);
+        use.forEach(p => b.extend(p));
+        map.fitBounds(b, { padding: 60, maxZoom: 17, duration: 500 });
+      } else if (use.length === 1) {
+        map.easeTo({ center: use[0], zoom: 16, duration: 400 });
+      }
+    }
+
+    function ensureRouteSource() {
+      if (!map.getSource('route')) {
+        map.addSource('route', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'LineString', coordinates: [] } } });
+        map.addLayer({ id: 'route-casing', type: 'line', source: 'route', paint: { 'line-color': '#D7D0E8', 'line-width': 8, 'line-opacity': 0.95 } });
+        map.addLayer({ id: 'route-line', type: 'line', source: 'route', paint: { 'line-color': '#111827', 'line-width': 5, 'line-opacity': 1 } });
+      }
     }
 
     function drawRoute(line) {
-      if (route) { map.removeLayer(route); route = null; }
-      if (!line || line.length < 2) return;
-      const latlngs = line.map(p => [p[1], p[0]]);
-      L.polyline(latlngs, { color:'#D7D0E8', weight:8, opacity:0.95, lineCap:'round' }).addTo(map);
-      route = L.polyline(latlngs, { color:'#111827', weight:5, opacity:1, lineCap:'round' }).addTo(map);
+      ensureRouteSource();
+      const coords = Array.isArray(line) && line.length > 1 ? line : [];
+      map.getSource('route').setData({ type: 'Feature', geometry: { type: 'LineString', coordinates: coords } });
     }
 
     function setPartner(p, shouldFit) {
-      if (!p) return;
-      const latlng = [p.lat, p.lng];
+      if (!p || !Number.isFinite(p.lng) || !Number.isFinite(p.lat)) return;
+      const lngLat = [p.lng, p.lat];
       if (!meMarker) {
-        meMarker = L.marker(latlng, { icon: L.divIcon({ className:'', html:'<div class="me-pin"></div>', iconSize:[18,18], iconAnchor:[9,9] }) }).addTo(map).bindPopup('You');
+        const el = document.createElement('div'); el.className = 'me-pin';
+        meMarker = new maplibregl.Marker({ element: el, anchor: 'center' }).setLngLat(lngLat).addTo(map);
       } else {
-        meMarker.setLatLng(latlng);
+        meMarker.setLngLat(lngLat);
       }
       if (shouldFit && follow) fitClose();
     }
 
     function setDestination(d) {
       if (!d || !d.coordinates || d.coordinates.length < 2) return;
-      const latlng = [d.coordinates[1], d.coordinates[0]];
+      const lngLat = [Number(d.coordinates[0]), Number(d.coordinates[1])];
+      if (!Number.isFinite(lngLat[0]) || !Number.isFinite(lngLat[1])) return;
       if (!destMarker) {
-        destMarker = L.marker(latlng, { icon: L.divIcon({ className:'', html:'<div class="dest-pin">📍</div>', iconSize:[34,34], iconAnchor:[17,34] }) }).addTo(map).bindPopup(d.label || 'Customer location');
+        const el = document.createElement('div'); el.className = 'dest-pin'; el.textContent = '📍';
+        destMarker = new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat(lngLat).addTo(map);
       } else {
-        destMarker.setLatLng(latlng);
+        destMarker.setLngLat(lngLat);
       }
     }
 
-    // Hand control: drag to move map, pinch to zoom. No CSS rotation (keeps drag direction correct).
-    map.on('dragstart zoomstart', function() { follow = false; });
-
-    setDestination(destination);
-    setPartner(partner, true);
-    drawRoute(routeLine);
-    fitClose();
+    map.on('load', function() {
+      ensureRouteSource();
+      setDestination(destination);
+      setPartner(partner, true);
+      drawRoute(routeLine);
+      fitClose();
+    });
 
     function handleMessage(event) {
       try {
         const msg = JSON.parse(event.data);
-        if (msg.type === 'partner' && msg.payload) {
-          setPartner(msg.payload, true);
-        }
+        if (msg.type === 'partner' && msg.payload) setPartner(msg.payload, true);
         if (msg.type === 'route' && Array.isArray(msg.payload)) {
           drawRoute(msg.payload);
           if (follow) fitClose();
