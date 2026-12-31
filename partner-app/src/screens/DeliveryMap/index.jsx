@@ -47,20 +47,12 @@ const buildMapHtml = ({ partner, destination, routeLine }) => {
     const partner = ${partnerJson};
     const destination = ${destinationJson};
     const routeLine = ${routeLineJson};
-    const map = L.map('map', { zoomControl: false, dragging: true, touchZoom: true, scrollWheelZoom: true, doubleClickZoom: true }).setView([17.385, 78.4867], 15);
+    const map = L.map('map', { zoomControl: false, dragging: true, touchZoom: true, scrollWheelZoom: true, doubleClickZoom: true, inertia: true }).setView([17.385, 78.4867], 15);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
     let meMarker = null;
     let destMarker = null;
     let route = null;
     let follow = true;
-    let bearing = 0;
-    let lastTouchAngle = null;
-    const mapEl = document.getElementById('map');
-
-    function applyBearing() {
-      mapEl.style.transformOrigin = '50% 50%';
-      mapEl.style.transform = 'rotate(' + bearing + 'deg)';
-    }
 
     function fitClose() {
       const pts = [];
@@ -99,27 +91,8 @@ const buildMapHtml = ({ partner, destination, routeLine }) => {
       }
     }
 
-    // User hand control: drag to move, pinch to zoom, two-finger twist to rotate.
+    // Hand control: drag to move map, pinch to zoom. No CSS rotation (keeps drag direction correct).
     map.on('dragstart zoomstart', function() { follow = false; });
-    mapEl.addEventListener('touchstart', function(e) {
-      if (e.touches && e.touches.length === 2) {
-        follow = false;
-        const dx = e.touches[0].clientX - e.touches[1].clientX;
-        const dy = e.touches[0].clientY - e.touches[1].clientY;
-        lastTouchAngle = Math.atan2(dy, dx);
-      }
-    }, { passive: true });
-    mapEl.addEventListener('touchmove', function(e) {
-      if (e.touches && e.touches.length === 2 && lastTouchAngle != null) {
-        const dx = e.touches[0].clientX - e.touches[1].clientX;
-        const dy = e.touches[0].clientY - e.touches[1].clientY;
-        const angle = Math.atan2(dy, dx);
-        const delta = (angle - lastTouchAngle) * 180 / Math.PI;
-        if (Math.abs(delta) < 30) { bearing += delta; applyBearing(); }
-        lastTouchAngle = angle;
-      }
-    }, { passive: true });
-    mapEl.addEventListener('touchend', function() { lastTouchAngle = null; }, { passive: true });
 
     setDestination(destination);
     setPartner(partner, true);
