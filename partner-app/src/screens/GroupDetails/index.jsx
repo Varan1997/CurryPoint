@@ -164,6 +164,11 @@ export default function GroupDetailsScreen({ route, navigation }) {
             ? calculateDistance(myLocation.latitude, myLocation.longitude, Number(coords[1]), Number(coords[0]))
             : null;
           const distanceLabel = formatDistance(distance);
+          const isDelivered = order?.status === 'delivered';
+          const isCancelled = order?.status === 'cancelled';
+          const isReturned = String(order?.status || '').includes('returned');
+          const statusLabel = isDelivered ? 'Completed' : isCancelled ? 'Cancelled' : isReturned ? 'Returned' : 'Pending';
+          const statusColor = isDelivered ? colors.success : (isCancelled || isReturned) ? colors.error : colors.warning;
           return (
             <TouchableOpacity
               key={order._id || index}
@@ -178,6 +183,10 @@ export default function GroupDetailsScreen({ route, navigation }) {
                 <View style={{ flex: 1 }}>
                   <Text style={styles.orderKicker}>ORDER</Text>
                   <Text style={styles.orderNumber}>Order #{String(order._id || '').slice(-6).toUpperCase()}</Text>
+                  <View style={styles.statusRow}>
+                    <View style={[styles.statusDot, { backgroundColor: statusColor }]} />
+                    <Text style={[styles.statusText, { color: statusColor }]}>{statusLabel}</Text>
+                  </View>
                 </View>
                 <View style={styles.rightWrap}>
                   {distanceLabel ? (
@@ -255,6 +264,8 @@ const makeStyles = (colors) => StyleSheet.create({
   rightWrap: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   distancePill: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.primarySoft, paddingHorizontal: 8, paddingVertical: 5, borderRadius: 999, borderWidth: 1, borderColor: '#DCD5EE' },
   distanceText: { fontSize: 10, fontWeight: '900', color: colors.primary },
+  statusRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
+  statusText: { fontSize: 10, fontWeight: '800' },
   stopBadge: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#DCD5EE' },
   stopBadgeText: { fontSize: SIZES.sm, fontWeight: '900', color: colors.primary },
   orderTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8, marginBottom: 12 },
