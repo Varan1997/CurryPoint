@@ -154,7 +154,10 @@ export default function DeliveryMapScreen({ route, navigation }) {
   useEffect(() => { if (!paramGroup) fetchActiveGroup(); }, []);
 
   const sortedOrders = useMemo(() => {
-    const orders = [...(group?.orders || [])].filter((o) => o?.deliveryLocation?.coordinates?.length >= 2);
+    const source = Array.isArray(group?.orderIds) ? group.orderIds : (Array.isArray(group?.orders) ? group.orders : []);
+    const orders = source
+      .filter((o) => o && typeof o === 'object')
+      .filter((o) => o?.deliveryLocation?.coordinates?.length >= 2);
     if (!myLocation) return orders;
     return orders.sort((a, b) => {
       const aC = a.deliveryLocation.coordinates;
@@ -162,7 +165,7 @@ export default function DeliveryMapScreen({ route, navigation }) {
       return calculateDistance(myLocation.latitude, myLocation.longitude, aC[1], aC[0])
         - calculateDistance(myLocation.latitude, myLocation.longitude, bC[1], bC[0]);
     });
-  }, [group?.orders, myLocation?.latitude, myLocation?.longitude]);
+  }, [group?.orderIds, group?.orders, myLocation?.latitude, myLocation?.longitude]);
 
   const pendingOrders = sortedOrders.filter((o) => o.status !== 'delivered');
   const deliveredOrders = sortedOrders.filter((o) => o.status === 'delivered');
@@ -170,13 +173,17 @@ export default function DeliveryMapScreen({ route, navigation }) {
 
   const partnerMarker = myLocation ? { lat: myLocation.latitude, lng: myLocation.longitude } : null;
 
+  const destinationOrder = activeOrder || pendingOrders[0] || sortedOrders[0] || (group?.orders || []).find((o) => o?.deliveryLocation?.coordinates?.length >= 2) || null;
+
   const destination = useMemo(() => {
-    if (!activeOrder?.deliveryLocation?.coordinates?.length) return null;
+    const c = destinationOrder?.deliveryLocation?.coordinates;
+    if (!c || c.length < 2) return null;
     return {
-      coordinates: activeOrder.deliveryLocation.coordinates,
-      label: activeOrder.deliveryLocation?.addressLabel || activeOrder.customerId?.name || 'Customer location',
+      coordinates: [Number(c[0]), Number(c[1])],
+      label: destinationOrder?.deliveryLocation?.addressLabel || destinationOrder?.customerId?.name || 'Customer location',
+      name: destinationOrder?.customerId?.name || 'Customer',
     };
-  }, [activeOrder?._id, activeOrder?.deliveryLocation?.coordinates, activeOrder?.deliveryLocation?.addressLabel, activeOrder?.customerId?.name]);
+  }, [destinationOrder?._id, destinationOrder?.deliveryLocation?.coordinates, destinationOrder?.deliveryLocation?.addressLabel, destinationOrder?.customerId?.name]);
 
   const activeDistance = useMemo(() => {
     if (!partnerMarker || !destination?.coordinates || destination.coordinates.length < 2) return null;
@@ -313,6 +320,9 @@ export default function DeliveryMapScreen({ route, navigation }) {
             <Text style={styles.headerSub}>
               {allDone ? 'All delivered.' : `Next: Stop ${deliveredOrders.length + 1} of ${sortedOrders.length} • ${pendingOrders.length} left`}
             </Text>
+            {activeDistance != null && !allDone && (
+              <Text style={styles.distanceText}>Distance to customer: {formatDistance(activeDistance)}</Text>
+            )}
           </View>
           <TouchableOpacity style={styles.refreshBtn} onPress={fetchActiveGroup}>
             <Ionicons name="refresh" size={18} color={colors.primary} />
@@ -356,6 +366,14 @@ export default function DeliveryMapScreen({ route, navigation }) {
             {activeDistance != null ? formatDistance(activeDistance) : destination ? 'Calculating...' : 'No customer point'}
           </Text>
         </View>
+        {destination && (
+          <View style={styles.destBanner}>
+            <Ionicons name="location" size={13} color={colors.primary} />
+            <Text style={styles.destBannerText} numberOfLines={1}>
+              {destination.name} • {destination.label}
+            </Text>
+          </View>
+        )}
       </View>
 
       <View style={styles.listPanel}>
@@ -490,6 +508,8 @@ const makeStyles = (colors) => StyleSheet.create({
   livePillText: { fontSize: 10, fontWeight: '800', color: colors.textMid },
   distancePillMap: { position: 'absolute', right: 10, bottom: 10, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(255,255,255,0.94)', paddingHorizontal: 10, paddingVertical: 6, borderRadius: RADIUS.full },
   distancePillMapText: { fontSize: 10, fontWeight: '900', color: colors.primary },
+  destBanner: { position: 'absolute', left: 10, right: 10, top: 10, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(255,255,255,0.95)', paddingHorizontal: 10, paddingVertical: 8, borderRadius: RADIUS.lg, borderWidth: 1, borderColor: '#E3DCF2' },
+  destBannerText: { flex: 1, fontSize: 10, fontWeight: '800', color: colors.text },
   listPanel: { flex: 1, marginTop: 12 },
   listHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.surface, paddingHorizontal: 16, paddingVertical: 12, borderTopWidth: 1, borderBottomWidth: 1, borderColor: '#CFC6E6' },
   listTitle: { fontSize: SIZES.lg, fontWeight: '900', color: colors.text },
