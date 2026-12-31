@@ -34,30 +34,58 @@ const buildMapHtml = ({ partner, destination, routeLine }) => {
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
-    html,body,#map{margin:0;padding:0;width:100%;height:100%;background:#EAEFF7}
+    html,body,#map{margin:0;padding:0;width:100%;height:100%;background:#EAEFF7;overflow:hidden}
     .leaflet-control-attribution{font-size:9px}
     .me-pin{width:18px;height:18px;border-radius:9px;background:#5F3CAD;border:3px solid #fff;box-shadow:0 0 0 10px rgba(95,60,173,.18)}
     .dest-pin{width:34px;height:34px;border-radius:17px;background:#25252A;color:#fff;border:3px solid #fff;box-shadow:0 4px 10px rgba(37,37,42,.28);display:flex;align-items:center;justify-content:center;font:900 14px Arial,sans-serif}
+    .controls{position:absolute;right:12px;bottom:86px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+    .btn{width:42px;height:42px;border-radius:12px;border:1px solid #DCD5EE;background:rgba(255,255,255,.96);box-shadow:0 4px 10px rgba(37,37,42,.12);display:flex;align-items:center;justify-content:center;font:900 16px Arial,sans-serif;color:#5F3CAD}
+    .btn.small{font-size:13px}
+    .btn.active{background:#5F3CAD;color:#fff}
+    .north{font-size:12px;line-height:1}
   </style>
 </head>
 <body>
   <div id="map"></div>
+  <div class="controls">
+    <div class="btn" id="rotateLeft" title="Rotate left">⟲</div>
+    <div class="btn north" id="resetNorth" title="Reset north">N</div>
+    <div class="btn" id="rotateRight" title="Rotate right">⟳</div>
+    <div class="btn small active" id="recenter" title="Follow">◎</div>
+  </div>
   <script>
     const partner = ${partnerJson};
     const destination = ${destinationJson};
     const routeLine = ${routeLineJson};
-    const map = L.map('map', { zoomControl: false }).setView([17.385, 78.4867], 15);
+    const map = L.map('map', { zoomControl: false, dragging: true, touchZoom: true, scrollWheelZoom: true, doubleClickZoom: true }).setView([17.385, 78.4867], 15);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
     let meMarker = null;
     let destMarker = null;
     let route = null;
+    let follow = true;
+    let bearing = 0;
+    const mapEl = document.getElementById('map');
+    const recenterBtn = document.getElementById('recenter');
+
+    function setFollow(v) {
+      follow = v;
+      recenterBtn.className = 'btn small ' + (follow ? 'active' : '');
+    }
+
+    function applyBearing() {
+      mapEl.style.transformOrigin = '50% 50%';
+      mapEl.style.transform = 'rotate(' + bearing + 'deg)';
+      mapEl.style.width = '100%';
+      mapEl.style.height = '100%';
+      map.invalidateSize();
+    }
 
     function fitClose() {
       const pts = [];
       if (meMarker) pts.push(meMarker.getLatLng());
       if (destMarker) pts.push(destMarker.getLatLng());
-      if (pts.length === 2) map.fitBounds(L.latLngBounds(pts), { padding: [50, 50], maxZoom: 17 });
-      else if (pts.length === 1) map.setView(pts[0], 16);
+      if (pts.length === 2) map.fitBounds(L.latLngBounds(pts), { padding: [50, 50], maxZoom: 17, animate: true });
+      else if (pts.length === 1) map.setView(pts[0], 16, { animate: true });
     }
 
     function drawRoute(line) {
@@ -76,7 +104,7 @@ const buildMapHtml = ({ partner, destination, routeLine }) => {
       } else {
         meMarker.setLatLng(latlng);
       }
-      if (shouldFit) fitClose();
+      if (shouldFit && follow) fitClose();
     }
 
     function setDestination(d) {
@@ -89,6 +117,14 @@ const buildMapHtml = ({ partner, destination, routeLine }) => {
       }
     }
 
+    // User takes control when they drag/zoom.
+    map.on('dragstart zoomstart', function() { setFollow(false); });
+
+    document.getElementById('rotateLeft').addEventListener('click', function() { bearing -= 30; applyBearing(); });
+    document.getElementById('rotateRight').addEventListener('click', function() { bearing += 30; applyBearing(); });
+    document.getElementById('resetNorth').addEventListener('click', function() { bearing = 0; applyBearing(); });
+    recenterBtn.addEventListener('click', function() { setFollow(true); fitClose(); });
+
     setDestination(destination);
     setPartner(partner, true);
     drawRoute(routeLine);
@@ -98,11 +134,11 @@ const buildMapHtml = ({ partner, destination, routeLine }) => {
       try {
         const msg = JSON.parse(event.data);
         if (msg.type === 'partner' && msg.payload) {
-          setPartner(msg.payload, true); // move marker + keep map close
+          setPartner(msg.payload, true);
         }
         if (msg.type === 'route' && Array.isArray(msg.payload)) {
           drawRoute(msg.payload);
-          fitClose();
+          if (follow) fitClose();
         }
       } catch (e) {}
     }
