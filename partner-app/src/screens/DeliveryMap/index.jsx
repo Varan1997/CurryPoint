@@ -23,12 +23,10 @@ const calculateDistance = (lat1, lon1, lat2, lon2) => {
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 };
 
-const buildMapHtml = ({ partner, stops, activeOrderId, pickup, routeLine }) => {
+const buildMapHtml = ({ partner, destination, routeLine }) => {
   const partnerJson = JSON.stringify(partner || null);
-  const stopsJson = JSON.stringify(stops || []);
+  const destinationJson = JSON.stringify(destination || null);
   const routeLineJson = JSON.stringify(routeLine || []);
-  const activeJson = JSON.stringify(activeOrderId || null);
-  const pickupJson = JSON.stringify(pickup || null);
   return `<!DOCTYPE html>
 <html>
 <head>
@@ -38,26 +36,29 @@ const buildMapHtml = ({ partner, stops, activeOrderId, pickup, routeLine }) => {
   <style>
     html,body,#map{margin:0;padding:0;width:100%;height:100%;background:#EAEFF7}
     .leaflet-control-attribution{font-size:9px}
-    .num-pin{width:30px;height:30px;border-radius:15px;background:#5F3CAD;color:#fff;border:3px solid #fff;box-shadow:0 4px 10px rgba(37,37,42,.28);display:flex;align-items:center;justify-content:center;font:900 12px Arial,sans-serif}
-    .num-pin.done{background:#3FA046}
-    .num-pin.active{background:#4B2990;transform:scale(1.1)}
-    .me-pin{width:18px;height:18px;border-radius:9px;background:#5F3CAD;border:3px solid #fff;box-shadow:0 0 0 8px rgba(95,60,173,.18)}
-    .pickup-pin{width:28px;height:28px;border-radius:14px;background:#25252A;color:#fff;border:3px solid #fff;box-shadow:0 4px 10px rgba(37,37,42,.28);display:flex;align-items:center;justify-content:center;font:900 13px Arial,sans-serif}
+    .me-pin{width:18px;height:18px;border-radius:9px;background:#5F3CAD;border:3px solid #fff;box-shadow:0 0 0 10px rgba(95,60,173,.18)}
+    .dest-pin{width:34px;height:34px;border-radius:17px;background:#25252A;color:#fff;border:3px solid #fff;box-shadow:0 4px 10px rgba(37,37,42,.28);display:flex;align-items:center;justify-content:center;font:900 14px Arial,sans-serif}
   </style>
 </head>
 <body>
   <div id="map"></div>
   <script>
     const partner = ${partnerJson};
-    const stops = ${stopsJson};
+    const destination = ${destinationJson};
     const routeLine = ${routeLineJson};
-    const activeOrderId = ${activeJson};
-    const pickup = ${pickupJson};
-    const map = L.map('map', { zoomControl: false }).setView([17.385, 78.4867], 13);
+    const map = L.map('map', { zoomControl: false }).setView([17.385, 78.4867], 15);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
-    const bounds = [];
     let meMarker = null;
+    let destMarker = null;
     let route = null;
+
+    function fitClose() {
+      const pts = [];
+      if (meMarker) pts.push(meMarker.getLatLng());
+      if (destMarker) pts.push(destMarker.getLatLng());
+      if (pts.length === 2) map.fitBounds(L.latLngBounds(pts), { padding: [50, 50], maxZoom: 17 });
+      else if (pts.length === 1) map.setView(pts[0], 16);
+    }
 
     function drawRoute(line) {
       if (route) { map.removeLayer(route); route = null; }
@@ -65,53 +66,43 @@ const buildMapHtml = ({ partner, stops, activeOrderId, pickup, routeLine }) => {
       const latlngs = line.map(p => [p[1], p[0]]);
       L.polyline(latlngs, { color:'#D7D0E8', weight:8, opacity:0.95, lineCap:'round' }).addTo(map);
       route = L.polyline(latlngs, { color:'#111827', weight:5, opacity:1, lineCap:'round' }).addTo(map);
-      latlngs.forEach(p => bounds.push(p));
     }
 
-    function setPartner(p) {
+    function setPartner(p, shouldFit) {
       if (!p) return;
       const latlng = [p.lat, p.lng];
       if (!meMarker) {
-        meMarker = L.marker(latlng, { icon: L.divIcon({ className:'', html:'<div class="me-pin"></div>', iconSize:[18,18], iconAnchor:[9,9] }) }).addTo(map).bindPopup('You (delivery partner)');
-        bounds.push(latlng);
-        if (bounds.length === 1) map.setView(latlng, 15);
+        meMarker = L.marker(latlng, { icon: L.divIcon({ className:'', html:'<div class="me-pin"></div>', iconSize:[18,18], iconAnchor:[9,9] }) }).addTo(map).bindPopup('You');
       } else {
         meMarker.setLatLng(latlng);
       }
+      if (shouldFit) fitClose();
     }
 
-    if (pickup && pickup.coordinates && pickup.coordinates.length >= 2) {
-      const latlng = [pickup.coordinates[1], pickup.coordinates[0]];
-      L.marker(latlng, { icon: L.divIcon({ className:'', html:'<div class="pickup-pin">P</div>', iconSize:[28,28], iconAnchor:[14,14] }) }).addTo(map).bindPopup(pickup.label || 'Pickup');
-      bounds.push(latlng);
+    function setDestination(d) {
+      if (!d || !d.coordinates || d.coordinates.length < 2) return;
+      const latlng = [d.coordinates[1], d.coordinates[0]];
+      if (!destMarker) {
+        destMarker = L.marker(latlng, { icon: L.divIcon({ className:'', html:'<div class="dest-pin">📍</div>', iconSize:[34,34], iconAnchor:[17,34] }) }).addTo(map).bindPopup(d.label || 'Customer location');
+      } else {
+        destMarker.setLatLng(latlng);
+      }
     }
 
-    stops.forEach((s, idx) => {
-      if (!s.coordinates || s.coordinates.length < 2) return;
-      const latlng = [s.coordinates[1], s.coordinates[0]];
-      const done = s.status === 'delivered';
-      const active = s.id === activeOrderId;
-      const cls = done ? 'num-pin done' : active ? 'num-pin active' : 'num-pin';
-      const label = done ? '✓' : String(idx + 1);
-      L.marker(latlng, { icon: L.divIcon({ className:'', html:'<div class="'+cls+'">'+label+'</div>', iconSize:[30,30], iconAnchor:[15,15] }) })
-        .addTo(map).bindPopup((active ? 'Next: ' : done ? 'Delivered: ' : 'Stop '+(idx+1)+': ') + (s.customerName || 'Customer'));
-      bounds.push(latlng);
-    });
-
-    setPartner(partner);
+    setDestination(destination);
+    setPartner(partner, true);
     drawRoute(routeLine);
-
-    if (bounds.length > 1) map.fitBounds(bounds, { padding:[36,36], maxZoom:16 });
-    else if (bounds.length === 1) map.setView(bounds[0], 15);
+    fitClose();
 
     function handleMessage(event) {
       try {
         const msg = JSON.parse(event.data);
         if (msg.type === 'partner' && msg.payload) {
-          setPartner(msg.payload); // moves marker automatically
+          setPartner(msg.payload, true); // move marker + keep map close
         }
         if (msg.type === 'route' && Array.isArray(msg.payload)) {
           drawRoute(msg.payload);
+          fitClose();
         }
       } catch (e) {}
     }
@@ -160,12 +151,6 @@ export default function DeliveryMapScreen({ route, navigation }) {
 
   useEffect(() => { if (!paramGroup) fetchActiveGroup(); }, []);
 
-  const pickup = useMemo(() => {
-    const c = group?.pickupLocation?.coordinates;
-    if (!c || c.length < 2) return null;
-    return { coordinates: c, label: group?.pickupLocation?.label || group?.foodPoint || 'Pickup' };
-  }, [group?.pickupLocation?.coordinates, group?.pickupLocation?.label, group?.foodPoint]);
-
   const sortedOrders = useMemo(() => {
     const orders = [...(group?.orders || [])].filter((o) => o?.deliveryLocation?.coordinates?.length >= 2);
     if (!myLocation) return orders;
@@ -181,22 +166,21 @@ export default function DeliveryMapScreen({ route, navigation }) {
   const deliveredOrders = sortedOrders.filter((o) => o.status === 'delivered');
   const activeOrder = pendingOrders[0] || null;
 
-  const stopMarkers = useMemo(() => sortedOrders.map((o) => ({
-    id: o._id,
-    coordinates: o.deliveryLocation?.coordinates,
-    status: o.status,
-    customerName: o.customerId?.name || 'Customer',
-  })), [sortedOrders]);
-
   const partnerMarker = myLocation ? { lat: myLocation.latitude, lng: myLocation.longitude } : null;
+
+  const destination = useMemo(() => {
+    if (!activeOrder?.deliveryLocation?.coordinates?.length) return null;
+    return {
+      coordinates: activeOrder.deliveryLocation.coordinates,
+      label: activeOrder.deliveryLocation?.addressLabel || activeOrder.customerId?.name || 'Customer location',
+    };
+  }, [activeOrder?._id, activeOrder?.deliveryLocation?.coordinates, activeOrder?.deliveryLocation?.addressLabel, activeOrder?.customerId?.name]);
 
   const mapHtml = useMemo(() => buildMapHtml({
     partner: partnerMarker,
-    stops: stopMarkers,
-    activeOrderId: activeOrder?._id || null,
-    pickup,
+    destination,
     routeLine,
-  }), [partnerMarker?.lat, partnerMarker?.lng, stopMarkers, activeOrder?._id, pickup?.coordinates?.[0], pickup?.coordinates?.[1], routeLine]);
+  }), [partnerMarker?.lat, partnerMarker?.lng, destination?.coordinates?.[0], destination?.coordinates?.[1], destination?.label, routeLine]);
 
   // Push live partner location to both WebViews (automatic movement)
   useEffect(() => {
@@ -206,22 +190,19 @@ export default function DeliveryMapScreen({ route, navigation }) {
     fullWebRef.current?.postMessage(msg);
   }, [partnerMarker?.lat, partnerMarker?.lng]);
 
-  // Fetch OSRM road route (pickup/partner -> stops in order)
+  // Fetch OSRM road route: partner current location -> active customer only
   useEffect(() => {
-    const origin = partnerMarker
-      ? [partnerMarker.lng, partnerMarker.lat]
-      : (pickup?.coordinates?.length >= 2 ? pickup.coordinates : null);
-    const stopCoords = sortedOrders.map((o) => o?.deliveryLocation?.coordinates).filter((c) => c?.length >= 2);
-    if (!origin || stopCoords.length === 0) { setRouteLine([]); return; }
-    const points = [origin, ...stopCoords];
-    const key = points.map((p) => `${p[0].toFixed(4)},${p[1].toFixed(4)}`).join('|');
+    if (!partnerMarker || !destination?.coordinates?.length) { setRouteLine([]); return; }
+    const origin = [partnerMarker.lng, partnerMarker.lat];
+    const dest = destination.coordinates;
+    const key = `${origin[0].toFixed(5)},${origin[1].toFixed(5)}|${dest[0].toFixed(5)},${dest[1].toFixed(5)}`;
     if (key === lastRouteKeyRef.current) return;
     lastRouteKeyRef.current = key;
 
     let cancelled = false;
     (async () => {
       try {
-        const coordStr = points.map((p) => `${p[0]},${p[1]}`).join(';');
+        const coordStr = `${origin[0]},${origin[1]};${dest[0]},${dest[1]}`;
         const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${coordStr}?overview=full&geometries=geojson`);
         const json = await res.json();
         const line = json?.routes?.[0]?.geometry?.coordinates;
@@ -236,7 +217,7 @@ export default function DeliveryMapScreen({ route, navigation }) {
       }
     })();
     return () => { cancelled = true; };
-  }, [partnerMarker?.lat, partnerMarker?.lng, pickup?.coordinates?.[0], pickup?.coordinates?.[1], sortedOrders.map((o) => o._id).join(',')]);
+  }, [partnerMarker?.lat, partnerMarker?.lng, destination?.coordinates?.[0], destination?.coordinates?.[1]]);
 
   useEffect(() => {
     let mounted = true;
@@ -317,7 +298,7 @@ export default function DeliveryMapScreen({ route, navigation }) {
             <Ionicons name="refresh" size={18} color={colors.primary} />
           </TouchableOpacity>
         </View>
-        <Text style={styles.headerHint}>In-app map updates as you move. Use Navigate for Google Maps turn-by-turn.</Text>
+        <Text style={styles.headerHint}>Only you and the current customer are shown. The line updates as you move.</Text>
       </View>
 
       <View style={styles.mapModeRow}>
