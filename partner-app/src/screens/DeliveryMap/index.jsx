@@ -131,6 +131,8 @@ export default function DeliveryMapScreen({ route, navigation }) {
   const webRef = useRef(null);
   const fullWebRef = useRef(null);
   const lastRouteKeyRef = useRef('');
+  const latestPartnerRef = useRef(null);
+  const latestRouteRef = useRef([]);
 
   usePartnerLocationPublisher(group?._id);
 
@@ -176,18 +178,36 @@ export default function DeliveryMapScreen({ route, navigation }) {
     };
   }, [activeOrder?._id, activeOrder?.deliveryLocation?.coordinates, activeOrder?.deliveryLocation?.addressLabel, activeOrder?.customerId?.name]);
 
+  const activeDistance = useMemo(() => {
+    if (!partnerMarker || !destination?.coordinates || destination.coordinates.length < 2) return null;
+    return calculateDistance(partnerMarker.lat, partnerMarker.lng, Number(destination.coordinates[1]), Number(destination.coordinates[0]));
+  }, [partnerMarker?.lat, partnerMarker?.lng, destination?.coordinates?.[0], destination?.coordinates?.[1]]);
+
+  // Keep map HTML stable (destination only). Live partner/route are pushed via postMessage.
   const mapHtml = useMemo(() => buildMapHtml({
     partner: partnerMarker,
     destination,
-    routeLine,
-  }), [partnerMarker?.lat, partnerMarker?.lng, destination?.coordinates?.[0], destination?.coordinates?.[1], destination?.label, routeLine]);
+    routeLine: [],
+  }), [destination?.coordinates?.[0], destination?.coordinates?.[1], destination?.label]);
+
+  useEffect(() => { latestPartnerRef.current = partnerMarker; }, [partnerMarker?.lat, partnerMarker?.lng]);
+  useEffect(() => { latestRouteRef.current = routeLine; }, [routeLine]);
+
+  const pushToMap = (ref, payload) => {
+    const msg = JSON.stringify(payload);
+    ref?.current?.postMessage(msg);
+  };
+  const syncMap = (ref) => {
+    if (latestPartnerRef.current) pushToMap(ref, { type: 'partner', payload: latestPartnerRef.current });
+    if (latestRouteRef.current?.length > 1) pushToMap(ref, { type: 'route', payload: latestRouteRef.current });
+  };
 
   // Push live partner location to both WebViews (automatic movement)
   useEffect(() => {
     if (!partnerMarker) return;
-    const msg = JSON.stringify({ type: 'partner', payload: partnerMarker });
-    webRef.current?.postMessage(msg);
-    fullWebRef.current?.postMessage(msg);
+    const payload = { type: 'partner', payload: partnerMarker };
+    pushToMap(webRef, payload);
+    pushToMap(fullWebRef, payload);
   }, [partnerMarker?.lat, partnerMarker?.lng]);
 
   // Fetch OSRM road route: partner current location -> active customer only
@@ -208,9 +228,9 @@ export default function DeliveryMapScreen({ route, navigation }) {
         const line = json?.routes?.[0]?.geometry?.coordinates;
         if (!cancelled && Array.isArray(line) && line.length > 1) {
           setRouteLine(line);
-          const msg = JSON.stringify({ type: 'route', payload: line });
-          webRef.current?.postMessage(msg);
-          fullWebRef.current?.postMessage(msg);
+          const payload = { type: 'route', payload: line };
+          pushToMap(webRef, payload);
+          pushToMap(fullWebRef, payload);
         }
       } catch (e) {
         // keep previous line silently
@@ -324,10 +344,17 @@ export default function DeliveryMapScreen({ route, navigation }) {
           style={styles.map}
           javaScriptEnabled
           domStorageEnabled
+          onLoadEnd={() => syncMap(webRef)}
         />
         <View style={styles.livePill}>
           <View style={styles.liveDot} />
           <Text style={styles.livePillText}>{myLocation ? 'Live location on' : 'Waiting for GPS...'}</Text>
+        </View>
+        <View style={styles.distancePillMap}>
+          <Ionicons name="navigate" size={12} color={colors.primary} />
+          <Text style={styles.distancePillMapText}>
+            {activeDistance != null ? formatDistance(activeDistance) : destination ? 'Calculating...' : 'No customer point'}
+          </Text>
         </View>
       </View>
 
@@ -427,7 +454,7 @@ export default function DeliveryMapScreen({ route, navigation }) {
               <Ionicons name="close" size={20} color={colors.text} />
             </TouchableOpacity>
           </View>
-          <WebView ref={fullWebRef} originWhitelist={['*']} source={{ html: mapHtml }} style={styles.modalMap} javaScriptEnabled domStorageEnabled />
+          <WebView ref={fullWebRef} originWhitelist={['*']} source={{ html: mapHtml }} style={styles.modalMap} javaScriptEnabled domStorageEnabled onLoadEnd={() => syncMap(fullWebRef)} />
         </View>
       </Modal>
     </View>
@@ -461,6 +488,8 @@ const makeStyles = (colors) => StyleSheet.create({
   livePill: { position: 'absolute', left: 10, bottom: 10, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(255,255,255,0.94)', paddingHorizontal: 10, paddingVertical: 6, borderRadius: RADIUS.full },
   liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: '#3FA046' },
   livePillText: { fontSize: 10, fontWeight: '800', color: colors.textMid },
+  distancePillMap: { position: 'absolute', right: 10, bottom: 10, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(255,255,255,0.94)', paddingHorizontal: 10, paddingVertical: 6, borderRadius: RADIUS.full },
+  distancePillMapText: { fontSize: 10, fontWeight: '900', color: colors.primary },
   listPanel: { flex: 1, marginTop: 12 },
   listHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.surface, paddingHorizontal: 16, paddingVertical: 12, borderTopWidth: 1, borderBottomWidth: 1, borderColor: '#CFC6E6' },
   listTitle: { fontSize: SIZES.lg, fontWeight: '900', color: colors.text },
