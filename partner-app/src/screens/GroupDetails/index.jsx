@@ -103,6 +103,11 @@ export default function GroupDetailsScreen({ route, navigation }) {
   const deliveredCount = orderList.filter((o) => o.status === 'delivered').length;
   const statusLabel = GROUP_LABELS[group.status] || String(group.status || '').replace(/_/g, ' ');
 
+  const handleStart = () => {
+    console.log('[GroupDetails] Start -> Map', group?._id, group?.status);
+    navigation.navigate('MainTabs', { screen: 'Map', params: { group } });
+  };
+
   return (
     <View style={styles.container}>
       {/* App bar */}
@@ -182,7 +187,13 @@ export default function GroupDetailsScreen({ route, navigation }) {
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.orderKicker}>ORDER</Text>
-                  <Text style={styles.orderNumber}>Order #{String(order._id || '').slice(-6).toUpperCase()}</Text>
+                  <TouchableOpacity
+                    activeOpacity={0.7}
+                    hitSlop={{ top: 6, bottom: 6, left: 4, right: 10 }}
+                    onPress={(e) => { e?.stopPropagation?.(); handleStart(); }}
+                  >
+                    <Text style={styles.orderNumber}>Order #{String(order._id || '').slice(-6).toUpperCase()}</Text>
+                  </TouchableOpacity>
                   <View style={styles.statusRow}>
                     <View style={[styles.statusDot, { backgroundColor: statusColor }]} />
                     <Text style={[styles.statusText, { color: statusColor }]}>{statusLabel}</Text>
@@ -214,10 +225,7 @@ export default function GroupDetailsScreen({ route, navigation }) {
         <View style={[styles.actionBar, { paddingBottom: insets.bottom + 12 }]}>
           <TouchableOpacity
             style={styles.primaryBtn}
-            onPress={() => {
-              console.log('[GroupDetails] Start -> Map', group?._id, group?.status);
-              navigation.navigate('MainTabs', { screen: 'Map', params: { group } });
-            }}
+            onPress={handleStart}
           >
             <Ionicons name="navigate" size={18} color={colors.white} style={{ marginRight: 8 }} />
             <Text style={styles.primaryBtnText}>{group.status === 'available' ? 'Start Delivering' : 'Start'}</Text>
