@@ -126,8 +126,6 @@ export default function GroupDetailsScreen({ route, navigation }) {
         </View>
 
         {orderList.length > 0 ? orderList.map((order, index) => {
-          const meta = ORDER_META[order.status] || { label: order.status || 'pending', color: 'textMid' };
-          const badgeColor = colors[meta.color] || colors.textMid;
           return (
             <TouchableOpacity
               key={order._id || index}
@@ -135,49 +133,15 @@ export default function GroupDetailsScreen({ route, navigation }) {
               activeOpacity={0.88}
               onPress={() => navigation.navigate('OrderDetails', { order, group })}
             >
-              <View style={styles.orderTop}>
-                <View>
-                  <Text style={styles.orderKicker}>STOP {index + 1}</Text>
+              <View style={styles.orderRow}>
+                <View style={styles.stopBadge}>
+                  <Text style={styles.stopBadgeText}>{index + 1}</Text>
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.orderKicker}>ORDER</Text>
                   <Text style={styles.orderNumber}>Order #{String(order._id || '').slice(-6).toUpperCase()}</Text>
                 </View>
-                <View style={[styles.statusBadge, { backgroundColor: badgeColor + '1F' }]}>
-                  <View style={[styles.statusDot, { backgroundColor: badgeColor }]} />
-                  <Text style={[styles.statusBadgeText, { color: badgeColor }]}>{meta.label}</Text>
-                </View>
-              </View>
-
-              {/* Highlighted items */}
-              <View style={styles.itemsBox}>
-                <Text style={styles.itemsBoxLabel}>ITEMS</Text>
-                {(order.items || []).map((item, idx) => (
-                  <View key={idx} style={[styles.itemChip, idx === (order.items?.length || 0) - 1 && { marginBottom: 0 }]}>
-                    <View style={styles.itemQty}><Text style={styles.itemQtyText}>×{item.quantity || 1}</Text></View>
-                    <Text style={styles.itemName} numberOfLines={2}>{item.name || 'Item'}</Text>
-                    <Text style={styles.itemPrice}>₹{Number(item.price || 0) * Number(item.quantity || 1)}</Text>
-                  </View>
-                ))}
-              </View>
-
-              <View style={styles.infoRow}>
-                <Ionicons name="person-outline" size={14} color={colors.primary} />
-                <Text style={styles.infoText} numberOfLines={1}>{order.customerId?.name || 'Unknown customer'}</Text>
-              </View>
-              <View style={styles.infoRow}>
-                <Ionicons name="location-outline" size={14} color={colors.primary} />
-                <Text style={styles.infoText} numberOfLines={2}>{order.deliveryLocation?.addressLabel || 'Delivery location'}</Text>
-              </View>
-
-              <View style={styles.orderBottom}>
-                <Text style={styles.orderTotalLabel}>Order amount</Text>
-                <Text style={styles.orderTotal}>?{order.totalAmount || 0}</Text>
-              </View>
-
-              <View style={styles.cardActions}>
-                <View style={styles.cardActionHint}>
-                  <Ionicons name="map-outline" size={14} color={colors.primary} />
-                  <Text style={styles.cardActionHintText}>Tap for map & order details</Text>
-                </View>
-                <Ionicons name="chevron-forward" size={18} color={colors.primary} />
+                <Ionicons name="chevron-forward" size={20} color={colors.primary} />
               </View>
             </TouchableOpacity>
           );
@@ -240,7 +204,10 @@ const makeStyles = (colors) => StyleSheet.create({
   sectionCount: { backgroundColor: colors.surface, borderRadius: 8, paddingHorizontal: 9, paddingVertical: 4, borderWidth: 1, borderColor: '#CFC6E6' },
   sectionCountText: { fontSize: 10, fontWeight: '800', color: colors.primary },
 
-  orderCard: { backgroundColor: colors.surface, borderRadius: 18, padding: 16, marginBottom: 14, borderWidth: 1.5, borderColor: '#CFC6E6', ...SHADOWS.md },
+  orderCard: { backgroundColor: colors.surface, borderRadius: 16, padding: 14, marginBottom: 10, borderWidth: 1.5, borderColor: '#CFC6E6', ...SHADOWS.sm },
+  orderRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  stopBadge: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#DCD5EE' },
+  stopBadgeText: { fontSize: SIZES.sm, fontWeight: '900', color: colors.primary },
   orderTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8, marginBottom: 12 },
   orderKicker: { fontSize: 9, fontWeight: '900', color: colors.textLight, letterSpacing: 1, marginBottom: 3 },
   orderNumber: { fontSize: SIZES.base, fontWeight: '900', color: colors.text },
