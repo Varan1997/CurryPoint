@@ -57,6 +57,7 @@ export default function App() {
                   <Route path="/schedules"       element={<Schedules />} />
                   <Route path="/orders"          element={<Orders />} />
                   <Route path="/groups"          element={<Groups />} />
+                  <Route path="/deliveries"      element={<Deliveries />} />
                   <Route path="/returns"         element={<Returns />} />
                   <Route path="/payments"        element={<Payments />} />
                   <Route path="/wallets"         element={<Wallets />} />

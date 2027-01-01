@@ -241,6 +241,13 @@ export default function DeliveryMapScreen({ route, navigation }) {
       || null)
     : null;
   const destinationOrder = focusedOrder || activeOrder || pendingOrders[0] || sortedOrders[0] || allOrders.find((o) => o?.deliveryLocation?.coordinates?.length >= 2) || null;
+
+  useEffect(() => {
+    if (!focusOrderId || loading) return;
+    if (focusedOrder && focusedOrder.status === 'delivered') {
+      showPopup('Already delivered', 'Customer already marked this order as Taken. This order is closed.', [{ text: 'OK', onPress: () => navigation.goBack() }], { tone: 'success', icon: 'checkmark-circle-outline' });
+    }
+  }, [focusOrderId, focusedOrder?.status, loading]);
   const visibleOrders = focusOrderId ? (focusedOrder ? [focusedOrder] : []) : sortedOrders;
 
   const destination = useMemo(() => {

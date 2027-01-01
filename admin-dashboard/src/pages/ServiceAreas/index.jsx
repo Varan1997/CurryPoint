@@ -8,6 +8,7 @@ import { serviceAreaAPI, buAPI } from '../../services/api';
 import Badge from '../../components/ui/Badge';
 import { Eye, EyeOff, CheckCircle, XCircle, Info, Loader2, Search, Maximize2, Minimize2 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { SearchInput, Pagination } from '../../components/ui/ListControls';
 
 const SAVED_AREA_COLOR = '#16a34a'; // same color for all saved service areas
 const DEFAULT_CENTER_OBJ = { lat: 17.4947, lng: 78.3996 }; // KPHB fallback
@@ -63,6 +64,10 @@ function FitToArea({ center }) {
 export default function ServiceAreas() {
   const [bus, setBUs] = useState([]);
   const [areas, setAreas] = useState([]);
+  const [listQ, setListQ] = useState('');
+  const [listStatus, setListStatus] = useState('');
+  const [listPage, setListPage] = useState(1);
+  const [listPageSize, setListPageSize] = useState(10);
 
   // BU selection
   const [selectedBUId, setSelectedBUId] = useState('');
@@ -389,15 +394,14 @@ export default function ServiceAreas() {
   /* ═══════════════════════════════ RENDER ═══════════════════════════════════ */
   return (
     <div
-      className={`flex flex-col gap-0 bg-white ${isFullScreen ? 'fixed inset-0 z-[1200]' : ''}`}
-      style={isFullScreen ? undefined : { height: 'calc(100vh - 112px)' }}
+      className={`flex flex-col gap-0 bg-white min-w-0 ${isFullScreen ? 'fixed inset-0 z-[1200]' : 'h-[calc(100dvh-132px)] sm:h-[calc(100vh-112px)]'}`}
     >
 
       {/* ── TOP BAR ──────────────────────────────────────────────────────── */}
-      <div className="bg-white border-b border-slate-100 px-5 py-3 flex items-center gap-3 flex-wrap shrink-0">
+      <div className="bg-white border-b border-slate-100 px-3 sm:px-5 py-3 flex items-center gap-2 sm:gap-3 flex-wrap shrink-0">
 
         {/* BU select */}
-        <div className="relative min-w-72">
+        <div className="relative w-full sm:w-auto sm:min-w-64 lg:min-w-72">
           <select
             value={selectedBUId}
             onChange={e => setSelectedBUId(e.target.value)}
@@ -420,7 +424,7 @@ export default function ServiceAreas() {
         </div>
 
         {/* Map search */}
-        <div className="relative min-w-80">
+        <div className="relative w-full sm:w-auto sm:min-w-72 lg:min-w-80 flex-1 sm:flex-none">
           <div className="flex items-center gap-2 h-10 px-3 rounded-xl border border-slate-200 bg-white focus-within:border-orange-400 transition-all">
             <Search size={15} className="text-slate-400 shrink-0"/>
             <input
@@ -660,17 +664,38 @@ export default function ServiceAreas() {
       )}
 
       {/* ── LIST VIEW ────────────────────────────────────────────────────── */}
-      {tab === 'list' && (
+      {tab === 'list' && (() => {
+        const needle = listQ.trim().toLowerCase();
+        const filtered = areas.filter((a) => {
+          if (listStatus === 'active' && !a.isEnabled) return false;
+          if (listStatus === 'inactive' && a.isEnabled) return false;
+          if (!needle) return true;
+          return [a.businessUnit?.name, a.type, a.radiusMeters, a.polygon?.length].some((v) => String(v ?? '').toLowerCase().includes(needle));
+        });
+        const total = filtered.length;
+        const totalPages = Math.max(1, Math.ceil(total / listPageSize));
+        const safePage = Math.min(listPage, totalPages);
+        const paged = filtered.slice((safePage - 1) * listPageSize, safePage * listPageSize);
+        return (
         <div className="flex-1 overflow-y-auto bg-white">
-          {areas.length === 0 ? (
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between p-4 border-b border-slate-100">
+            <div className="flex flex-col sm:flex-row gap-2 sm:items-center flex-1">
+              <SearchInput value={listQ} onChange={(v) => { setListQ(v); setListPage(1); }} placeholder="Search business unit / type..." className="sm:w-72" />
+              <select value={listStatus} onChange={(e) => { setListStatus(e.target.value); setListPage(1); }} className="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                <option value="">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option>
+              </select>
+            </div>
+            <p className="text-xs text-slate-400">{total} saved service area{total !== 1 ? 's' : ''}</p>
+          </div>
+          {paged.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-64 gap-2">
               <p className="text-slate-400 text-sm font-medium">No service areas saved yet</p>
               <p className="text-slate-400 text-xs">Switch to 🗺 Map tab → select a BU → draw → save</p>
             </div>
           ) : (
             <div className="divide-y divide-slate-50">
-              {areas.map((area, i) => (
-                <div key={area._id} className="flex items-center gap-4 px-5 py-4 hover:bg-slate-50 transition-colors">
+              {paged.map((area, i) => (
+                <div key={area._id} className="flex items-center flex-wrap gap-2 sm:gap-4 px-3 sm:px-5 py-3 sm:py-4 hover:bg-slate-50 transition-colors">
                   <div className="w-3 h-3 rounded-full shrink-0 border-2"
                     style={{ background: SAVED_AREA_COLOR + '25',
                              borderColor: SAVED_AREA_COLOR }}/>
@@ -704,8 +729,12 @@ export default function ServiceAreas() {
               ))}
             </div>
           )}
+          <div className="px-4 pb-4">
+            <Pagination page={safePage} totalPages={totalPages} total={total} pageSize={listPageSize} onPageChange={setListPage} onPageSizeChange={setListPageSize} />
+          </div>
         </div>
-      )}
+        );
+      })()}
 
     </div>
   );

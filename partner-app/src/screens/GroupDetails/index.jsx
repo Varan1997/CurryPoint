@@ -1,7 +1,8 @@
-﻿import React, { useEffect, useState } from 'react';
+﻿import React, { useCallback, useEffect, useState } from 'react';
 import * as Location from 'expo-location';
 import { View, Text, StyleSheet, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useFocusEffect } from '@react-navigation/native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { groupAPI } from '../../services/api';
@@ -51,10 +52,11 @@ export default function GroupDetailsScreen({ route, navigation }) {
   const { groupId } = route.params;
   const [group, setGroup] = useState(null);
   const [loading, setLoading] = useState(true);
+  const loadedOnceRef = React.useRef(false);
   const [myLocation, setMyLocation] = useState(null);
   const insets = useSafeAreaInsets();
 
-  useEffect(() => { loadGroupDetails(); }, [groupId]);
+  useFocusEffect(useCallback(() => { loadGroupDetails(); }, [groupId]));
 
   useEffect(() => {
     let mounted = true;
@@ -71,16 +73,22 @@ export default function GroupDetailsScreen({ route, navigation }) {
   }, []);
 
   const loadGroupDetails = async () => {
-    setLoading(true);
     try {
+      if (!loadedOnceRef.current) setLoading(true);
       const response = await groupAPI.get(groupId);
       setGroup(response.data.data);
+      loadedOnceRef.current = true;
     } catch (err) {
       console.warn('Load group details failed:', err?.message || err);
-      navigation.goBack();
+      if (!loadedOnceRef.current) navigation.goBack();
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
+
+  useFocusEffect(useCallback(() => {
+    loadGroupDetails();
+  }, [groupId]));
 
   if (loading) {
     return (
@@ -103,9 +111,11 @@ export default function GroupDetailsScreen({ route, navigation }) {
   const deliveredCount = orderList.filter((o) => o.status === 'delivered').length;
   const statusLabel = GROUP_LABELS[group.status] || String(group.status || '').replace(/_/g, ' ');
 
-  const handleStart = (focusOrderId) => {
+  const handleStart = (order) => {
+    const focusOrderId = order?._id || null;
+    if (order?.status === 'delivered') return;
     console.log('[GroupDetails] Start -> DeliveryMap', group?._id, group?.status, 'focusOrderId', focusOrderId || null);
-    navigation.navigate('DeliveryMap', { group, focusOrderId: focusOrderId || null });
+    navigation.navigate('DeliveryMap', { group, focusOrderId });
   };
 
   return (
@@ -177,22 +187,24 @@ export default function GroupDetailsScreen({ route, navigation }) {
           return (
             <TouchableOpacity
               key={order._id || index}
-              style={styles.orderCard}
-              activeOpacity={0.88}
-              onPress={() => handleStart(order?._id)}
+              style={[styles.orderCard, isDelivered && styles.orderCardDone]}
+              activeOpacity={isDelivered ? 1 : 0.88}
+              disabled={isDelivered}
+              onPress={() => { if (!isDelivered) handleStart(order); }}
             >
               <View style={styles.orderRow}>
-                <View style={styles.stopBadge}>
-                  <Text style={styles.stopBadgeText}>{index + 1}</Text>
+                <View style={[styles.stopBadge, isDelivered && { backgroundColor: '#EAF7EC', borderColor: '#CFE8D3' }]}>
+                  {isDelivered ? <Ionicons name="checkmark" size={18} color={colors.success} /> : <Text style={styles.stopBadgeText}>{index + 1}</Text>}
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.orderKicker}>ORDER</Text>
                   <TouchableOpacity
-                    activeOpacity={0.7}
+                    activeOpacity={isDelivered ? 1 : 0.7}
+                    disabled={isDelivered}
                     hitSlop={{ top: 6, bottom: 6, left: 4, right: 10 }}
-                    onPress={(e) => { e?.stopPropagation?.(); handleStart(order?._id); }}
+                    onPress={(e) => { e?.stopPropagation?.(); if (!isDelivered) handleStart(order); }}
                   >
-                    <Text style={styles.orderNumber}>Order #{String(order._id || '').slice(-6).toUpperCase()}</Text>
+                    <Text style={[styles.orderNumber, isDelivered && { color: colors.textMid }]}>Order #{String(order._id || '').slice(-6).toUpperCase()}</Text>
                   </TouchableOpacity>
                   <View style={styles.statusRow}>
                     <View style={[styles.statusDot, { backgroundColor: statusColor }]} />
@@ -206,7 +218,11 @@ export default function GroupDetailsScreen({ route, navigation }) {
                       <Text style={styles.distanceText}>{distanceLabel}</Text>
                     </View>
                   ) : null}
-                  <Ionicons name="chevron-forward" size={20} color={colors.primary} />
+                  {isDelivered ? (
+                    <View style={styles.donePill}><Text style={styles.donePillText}>Taken</Text></View>
+                  ) : (
+                    <Ionicons name="chevron-forward" size={20} color={colors.primary} />
+                  )}
                 </View>
               </View>
             </TouchableOpacity>
@@ -256,6 +272,9 @@ const makeStyles = (colors) => StyleSheet.create({
   sectionCountText: { fontSize: 10, fontWeight: '800', color: colors.primary },
 
   orderCard: { backgroundColor: colors.surface, borderRadius: 16, padding: 14, marginBottom: 10, borderWidth: 1.5, borderColor: '#CFC6E6', ...SHADOWS.sm },
+  orderCardDone: { opacity: 0.92 },
+  donePill: { backgroundColor: '#EAF7EC', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6, borderWidth: 1, borderColor: '#CFE8D3' },
+  donePillText: { fontSize: 10, fontWeight: '900', color: colors.success },
   orderRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   rightWrap: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   distancePill: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.primarySoft, paddingHorizontal: 8, paddingVertical: 5, borderRadius: 999, borderWidth: 1, borderColor: '#DCD5EE' },

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { reportAPI } from '../../services/api';
 import Table from '../../components/ui/Table';
+import PaginatedTable from '../../components/ui/PaginatedTable';
 import Button from '../../components/ui/Button';
 import Modal from '../../components/ui/Modal';
 import Input, { Select } from '../../components/ui/Input';
@@ -53,7 +54,11 @@ export default function Expenses() {
         <Button onClick={() => setModal(true)}><Plus size={16} /> Add Expense</Button>
       </div>
       <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
-        <Table columns={columns} data={expenses} loading={loading} />
+        <PaginatedTable
+  columns={columns} data={expenses} loading={loading}
+  searchPlaceholder="Search description / category / amount..."
+  filters={[{ key: 'category', label: 'All categories', accessor: (r) => r.category }]}
+        />
       </div>
       <Modal isOpen={modal} onClose={() => setModal(false)} title="Record Expense">
         <div className="space-y-4">

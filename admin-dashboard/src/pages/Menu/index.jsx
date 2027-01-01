@@ -6,6 +6,7 @@ import Input, { Select } from '../../components/ui/Input';
 import Badge from '../../components/ui/Badge';
 import { Plus, Send, Pencil, Trash2, RefreshCw, UtensilsCrossed, Store } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { SearchInput, Pagination } from '../../components/ui/ListControls';
 
 const emptyItem = { name: '', category: '', description: '', sellingPrice: '', portionSize: '', isVeg: 'true', imageUrl: '' };
 
@@ -58,6 +59,10 @@ const compressImageFile = (file, maxWidth = 900, quality = 0.78) =>
 export default function MenuPage() {
   const [bus, setBUs] = useState([]);
   const [menus, setMenus] = useState([]);
+  const [listQ, setListQ] = useState('');
+  const [listBU, setListBU] = useState('');
+  const [listPage, setListPage] = useState(1);
+  const [listPageSize, setListPageSize] = useState(10);
   const [loadingMenus, setLoadingMenus] = useState(false);
   const [form, setForm] = useState({ name: '', businessUnit: '' });
   const [menuId, setMenuId] = useState(null);
@@ -336,6 +341,17 @@ export default function MenuPage() {
     }
   };
 
+  const filteredMenus = menus.filter((m) => {
+    const q = listQ.trim().toLowerCase();
+    if (listBU && String(m.businessUnit?._id || m.businessUnit) !== listBU) return false;
+    if (!q) return true;
+    return [m.name, m.businessUnit?.name, (m.items || []).map((it) => it.name).join(' ')].some((v) => String(v ?? '').toLowerCase().includes(q));
+  });
+  const listTotal = filteredMenus.length;
+  const listTotalPages = Math.max(1, Math.ceil(listTotal / listPageSize));
+  const safeListPage = Math.min(listPage, listTotalPages);
+  const pagedMenus = filteredMenus.slice((safeListPage - 1) * listPageSize, safeListPage * listPageSize);
+
   return (
     <div className="space-y-5">
       <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5">
@@ -371,12 +387,19 @@ export default function MenuPage() {
         {/* LEFT: created menus list */}
         <div className="xl:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col">
           <div className="px-5 py-4 border-b border-slate-100 bg-slate-50/70">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
               <div>
                 <h3 className="font-semibold text-slate-800 text-sm">Created Menus (BU-wise)</h3>
                 <p className="text-xs text-slate-500 mt-1">Click a menu row to open its items</p>
               </div>
               <span className="text-xs font-medium text-slate-500 bg-white border border-slate-200 rounded-full px-2.5 py-1">{menus.length}</span>
+            </div>
+            <div className="flex flex-col gap-2 mt-3 sm:flex-row sm:items-center">
+              <SearchInput value={listQ} onChange={(v) => { setListQ(v); setListPage(1); }} placeholder="Search menu / BU..." className="flex-1" />
+              <select value={listBU} onChange={(e) => { setListBU(e.target.value); setListPage(1); }} className="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+                <option value="">All BUs</option>
+                {bus.map((b) => <option key={b._id} value={b._id}>{b.name}</option>)}
+              </select>
             </div>
           </div>
 
@@ -384,7 +407,7 @@ export default function MenuPage() {
             {loadingMenus && menus.length === 0 && (
               <p className="text-sm text-slate-400 p-3">Loading menus...</p>
             )}
-            {!loadingMenus && menus.length === 0 && (
+            {!loadingMenus && filteredMenus.length === 0 && (
               <div className="p-8 text-center text-slate-400">
                 <Store size={28} className="mx-auto mb-2 opacity-50" />
                 <p className="text-sm font-medium text-slate-500">No menus created yet</p>
@@ -392,7 +415,7 @@ export default function MenuPage() {
               </div>
             )}
 
-            {menus.map((m) => {
+            {pagedMenus.map((m) => {
               const active = m._id === menuId;
               return (
                 <button
@@ -416,6 +439,9 @@ export default function MenuPage() {
                 </button>
               );
             })}
+            <div className="pt-2">
+              <Pagination page={safeListPage} totalPages={listTotalPages} total={listTotal} pageSize={listPageSize} onPageChange={setListPage} onPageSizeChange={setListPageSize} />
+            </div>
           </div>
         </div>
 

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { buAPI } from '../../services/api';
 import Table from '../../components/ui/Table';
+import PaginatedTable from '../../components/ui/PaginatedTable';
 import Badge from '../../components/ui/Badge';
 import { Plus, Edit2, Power, Search, MapPin, Loader2, AlertCircle, CheckCircle2 } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -231,7 +232,7 @@ export default function BusinessUnits() {
     <div className="space-y-5">
 
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3 flex-wrap">
         <p className="text-sm text-slate-500">
           {items.length} business unit{items.length !== 1 ? 's' : ''} configured
         </p>
@@ -245,7 +246,10 @@ export default function BusinessUnits() {
 
       {/* Table */}
       <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
-        <Table columns={columns} data={items} loading={loading}/>
+        <PaginatedTable
+  columns={columns} data={items} loading={loading}
+  searchPlaceholder="Search business unit / pincode / area..."
+        />
       </div>
 
       {/* ══════════ MODAL ══════════ */}

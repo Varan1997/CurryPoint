@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { foodPointAPI, buAPI } from '../../services/api';
 import Table from '../../components/ui/Table';
+import PaginatedTable from '../../components/ui/PaginatedTable';
 import Badge from '../../components/ui/Badge';
 import { Plus, Edit2, Power, MapPin, AlertCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -162,7 +163,7 @@ export default function FoodPoints() {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3 flex-wrap">
         <p className="text-sm text-slate-500">{items.length} food point{items.length !== 1 ? 's' : ''}</p>
         <button onClick={openCreate}
           className="flex items-center gap-2 px-4 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-semibold transition-all shadow-sm shadow-orange-200">
@@ -171,7 +172,10 @@ export default function FoodPoints() {
       </div>
 
       <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
-        <Table columns={columns} data={items} loading={loading}/>
+        <PaginatedTable
+  columns={columns} data={items} loading={loading}
+  searchPlaceholder="Search food point / BU / address..."
+        />
       </div>
 
       {/* Modal */}

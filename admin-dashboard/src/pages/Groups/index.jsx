@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { groupAPI } from '../../services/api';
 import Table from '../../components/ui/Table';
+import PaginatedTable from '../../components/ui/PaginatedTable';
 import Badge, { statusColor } from '../../components/ui/Badge';
 import Modal from '../../components/ui/Modal';
 import Button from '../../components/ui/Button';
@@ -61,7 +62,11 @@ export default function Groups() {
     <div className="space-y-5">
       <p className="text-sm text-slate-500">{groups.length} group{groups.length !== 1 ? 's' : ''}</p>
       <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
-        <Table columns={columns} data={groups} loading={loading} />
+        <PaginatedTable
+  columns={columns} data={groups} loading={loading}
+  searchPlaceholder="Search group / BU / food point / partner..."
+  filters={[{ key: 'status', label: 'All statuses', accessor: (r) => r.status }]}
+        />
       </div>
 
       <Modal isOpen={!!selected} onClose={close} title={selected ? `Group #${String(selected._id).slice(-6).toUpperCase()}` : 'Group'}>
@@ -79,33 +84,54 @@ export default function Groups() {
 
             <div>
               <p className="text-sm font-semibold text-slate-800 mb-2">Orders / items in this group ({orders.length})</p>
-              <div className="space-y-3 max-h-[420px] overflow-auto pr-1">
-                {orders.length === 0 && <p className="text-sm text-slate-400">No orders found.</p>}
-                {orders.map((o) => (
-                  <div key={o._id} className="border border-slate-100 rounded-xl p-3 bg-slate-50">
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <p className="font-mono text-xs text-slate-500">#{String(o._id).slice(-6).toUpperCase()}</p>
-                        <p className="text-sm font-semibold text-slate-800">{o.customerId?.name || 'Customer'}</p>
-                        <p className="text-xs text-slate-500">{o.customerId?.mobile || ''}</p>
-                        {o.deliveryLocation?.addressLabel ? <p className="text-xs text-slate-500 mt-1">{o.deliveryLocation.addressLabel}</p> : null}
-                      </div>
-                      <div className="text-right">
-                        <Badge color={statusColor(o.status)}>{String(o.status || '').replace(/_/g, ' ')}</Badge>
-                        <p className="text-sm font-semibold text-slate-800 mt-2">Rs. {o.totalAmount ?? 0}</p>
-                      </div>
-                    </div>
-                    <div className="mt-3 space-y-1">
-                      {(o.items || []).map((it, idx) => (
-                        <div key={it._id || idx} className="flex items-center justify-between text-sm">
-                          <span className="text-slate-700">{it.name || it.menuItem?.name || 'Item'}</span>
-                          <span className="font-medium text-slate-900">{it.quantity ?? 0}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <div className="bg-white border border-slate-100 rounded-xl overflow-auto max-h-[420px]">
+                {orders.length === 0 ? <p className="text-sm text-slate-400 p-3">No orders found.</p> : (
+                  <table className="w-full text-sm min-w-[760px]">
+                    <thead className="bg-slate-50 text-slate-500 sticky top-0">
+                      <tr>
+                        <th className="text-left font-semibold px-3 py-2">Order</th>
+                        <th className="text-left font-semibold px-3 py-2">Customer</th>
+                        <th className="text-left font-semibold px-3 py-2">Address</th>
+                        <th className="text-left font-semibold px-3 py-2">Items</th>
+                        <th className="text-left font-semibold px-3 py-2">Qty</th>
+                        <th className="text-left font-semibold px-3 py-2">Amount</th>
+                        <th className="text-left font-semibold px-3 py-2">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {orders.map((o) => {
+                        const items = o.items || [];
+                        return (
+                          <tr key={o._id} className="border-t border-slate-100 align-top">
+                            <td className="px-3 py-2 font-mono text-xs text-slate-500">#{String(o._id).slice(-6).toUpperCase()}</td>
+                            <td className="px-3 py-2">
+                              <p className="font-medium text-slate-800">{o.customerId?.name || 'Customer'}</p>
+                              <p className="text-xs text-slate-500">{o.customerId?.mobile || ''}</p>
+                            </td>
+                            <td className="px-3 py-2 text-slate-600 max-w-[220px]">{o.deliveryLocation?.addressLabel || '-'}</td>
+                            <td className="px-3 py-2">
+                              <div className="space-y-1">
+                                {items.length === 0 ? <span className="text-slate-400">-</span> : items.map((it, idx) => (
+                                  <div key={it._id || idx} className="text-slate-700">{it.name || it.menuItem?.name || 'Item'}</div>
+                                ))}
+                              </div>
+                            </td>
+                            <td className="px-3 py-2">
+                              <div className="space-y-1">
+                                {items.length === 0 ? <span className="text-slate-400">-</span> : items.map((it, idx) => (
+                                  <div key={it._id || idx} className="font-medium text-slate-900">{it.quantity ?? 0}</div>
+                                ))}
+                              </div>
+                            </td>
+                            <td className="px-3 py-2 font-semibold text-slate-800">Rs. {o.totalAmount ?? 0}</td>
+                            <td className="px-3 py-2"><Badge color={statusColor(o.status)}>{String(o.status || '').replace(/_/g, ' ')}</Badge></td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                )}
+            </div>
             </div>
           </div>
         )}

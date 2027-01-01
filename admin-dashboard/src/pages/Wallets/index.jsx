@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import api, { settingsAPI } from '../../services/api';
 import Table from '../../components/ui/Table';
+import PaginatedTable from '../../components/ui/PaginatedTable';
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
 import toast from 'react-hot-toast';
@@ -79,7 +80,10 @@ export default function Wallets() {
 
       <p className="text-sm text-slate-500">{wallets.length} wallet{wallets.length !== 1 ? 's' : ''}</p>
       <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
-        <Table columns={columns} data={wallets} loading={loading} emptyMessage="No wallet data yet." />
+        <PaginatedTable
+  columns={columns} data={wallets} loading={loading} emptyMessage="No wallet data yet."
+  searchPlaceholder="Search partner / mobile..."
+        />
       </div>
     </div>
   );

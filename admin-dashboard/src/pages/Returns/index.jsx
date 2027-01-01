@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { groupAPI } from '../../services/api';
 import Table from '../../components/ui/Table';
+import PaginatedTable from '../../components/ui/PaginatedTable';
 import Badge, { statusColor } from '../../components/ui/Badge';
 import { format } from 'date-fns';
 
@@ -33,7 +34,11 @@ export default function Returns() {
     <div className="space-y-5">
       <p className="text-sm text-slate-500">{groups.length} return group{groups.length !== 1 ? 's' : ''}</p>
       <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
-        <Table columns={columns} data={groups} loading={loading} emptyMessage="No returned groups." />
+        <PaginatedTable
+  columns={columns} data={groups} loading={loading} emptyMessage="No returned groups."
+  searchPlaceholder="Search group / BU / partner / status..."
+  filters={[{ key: 'status', label: 'All statuses', accessor: (r) => r.status }]}
+        />
       </div>
     </div>
   );

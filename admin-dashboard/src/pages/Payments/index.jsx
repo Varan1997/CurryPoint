@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { paymentAPI } from '../../services/api';
 import Table from '../../components/ui/Table';
+import PaginatedTable from '../../components/ui/PaginatedTable';
 import Badge, { statusColor } from '../../components/ui/Badge';
 import { format } from 'date-fns';
 
@@ -31,7 +32,7 @@ export default function Payments() {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
         {['', 'pending', 'success', 'failed'].map((s) => (
           <button
             key={s}
@@ -44,7 +45,11 @@ export default function Payments() {
         <span className="text-sm text-slate-500 ml-2">{payments.length} records</span>
       </div>
       <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
-        <Table columns={columns} data={payments} loading={loading} />
+        <PaginatedTable
+  columns={columns} data={payments} loading={loading}
+  searchPlaceholder="Search gateway order / provider / amount..."
+  filters={[{ key: 'status', label: 'All statuses', accessor: (r) => r.status }]}
+        />
       </div>
     </div>
   );

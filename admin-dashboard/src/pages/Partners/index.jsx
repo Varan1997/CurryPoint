@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { partnerAPI, buAPI, deliveryAPI } from '../../services/api';
 import Table from '../../components/ui/Table';
+import PaginatedTable from '../../components/ui/PaginatedTable';
 import Button from '../../components/ui/Button';
 import Modal from '../../components/ui/Modal';
 import Input, { Select } from '../../components/ui/Input';
@@ -101,12 +102,16 @@ export default function Partners() {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3 flex-wrap">
         <p className="text-sm text-slate-500">{partners.length} partner{partners.length !== 1 ? 's' : ''}</p>
         <Button onClick={() => setModal(true)}><Plus size={16} /> Add Partner</Button>
       </div>
       <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
-        <Table columns={columns} data={partners} loading={loading} />
+        <PaginatedTable
+  columns={columns} data={partners} loading={loading}
+  searchPlaceholder="Search name / mobile / Aadhaar / DL..."
+  filters={[{ key: 'active', label: 'All statuses', accessor: (r) => r.isActive ? "Active" : "Inactive" }]}
+        />
       </div>
 
       <Modal isOpen={modal} onClose={() => setModal(false)} title="Create Partner Account (2FA Registration)">

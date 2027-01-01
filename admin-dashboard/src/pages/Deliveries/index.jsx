@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { deliveryAPI, partnerAPI } from '../../services/api';
 import Table from '../../components/ui/Table';
+import PaginatedTable from '../../components/ui/PaginatedTable';
 import Badge, { statusColor } from '../../components/ui/Badge';
 import { format } from 'date-fns';
 
@@ -68,7 +69,11 @@ export default function Deliveries() {
       </div>
 
       <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
-        <Table columns={columns} data={rows} loading={loading} emptyMessage="No delivery records found." />
+        <PaginatedTable
+  columns={columns} data={rows} loading={loading} emptyMessage="No delivery records found."
+  searchPlaceholder="Search partner / customer / order / items..."
+  filters={[{ key: 'status', label: 'All statuses', accessor: (r) => r.status }]}
+        />
       </div>
     </div>
   );

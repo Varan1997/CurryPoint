@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import api from '../../services/api';
 import Table from '../../components/ui/Table';
+import PaginatedTable from '../../components/ui/PaginatedTable';
 import { format } from 'date-fns';
 
 export default function AuditLogs() {
@@ -29,7 +30,11 @@ export default function AuditLogs() {
     <div className="space-y-5">
       <p className="text-sm text-slate-500">{logs.length} log entries</p>
       <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
-        <Table columns={columns} data={logs} loading={loading} emptyMessage="No audit logs." />
+        <PaginatedTable
+  columns={columns} data={logs} loading={loading} emptyMessage="No audit logs."
+  searchPlaceholder="Search user / role / action / resource..."
+  filters={[{ key: 'role', label: 'All roles', accessor: (r) => r.role }, { key: 'action', label: 'All actions', accessor: (r) => r.action }]}
+        />
       </div>
     </div>
   );

@@ -1,4 +1,4 @@
-export default function Table({ columns, data, loading, emptyMessage = 'No data found.' }) {
+export default function Table({ columns = [], data = [], loading, emptyMessage = 'No data found.' }) {
   if (loading) {
     return (
       <div className="flex justify-center py-16">
@@ -8,8 +8,8 @@ export default function Table({ columns, data, loading, emptyMessage = 'No data 
   }
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-slate-100">
-      <table className="w-full text-sm">
+    <div className="table-scroll overflow-x-auto max-w-full rounded-xl border border-slate-100">
+      <table className="w-full text-sm min-w-[520px]">
         <thead>
           <tr className="bg-slate-50 border-b border-slate-100">
             {columns.map((col) => (

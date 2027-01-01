@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { orderAPI } from '../../services/api';
 import Table from '../../components/ui/Table';
+import PaginatedTable from '../../components/ui/PaginatedTable';
 import Badge, { statusColor } from '../../components/ui/Badge';
 import { format } from 'date-fns';
 
@@ -35,7 +36,7 @@ export default function Orders() {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 flex-wrap">
         <select
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
@@ -49,7 +50,11 @@ export default function Orders() {
         <span className="text-sm text-slate-500">{orders.length} orders</span>
       </div>
       <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
-        <Table columns={columns} data={orders} loading={loading} emptyMessage="No orders found." />
+        <PaginatedTable
+  columns={columns} data={orders} loading={loading} emptyMessage="No orders found."
+  searchPlaceholder="Search order / customer / BU / amount..."
+  filters={[{ key: 'status', label: 'All statuses', accessor: (r) => r.status }]}
+        />
       </div>
     </div>
   );

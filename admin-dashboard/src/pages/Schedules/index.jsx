@@ -1,6 +1,7 @@
 ﻿import { useEffect, useState } from 'react';
 import { scheduleAPI, buAPI } from '../../services/api';
 import Table from '../../components/ui/Table';
+import PaginatedTable from '../../components/ui/PaginatedTable';
 import Button from '../../components/ui/Button';
 import Modal from '../../components/ui/Modal';
 import Input, { Select } from '../../components/ui/Input';
@@ -228,9 +229,9 @@ export default function Schedules() {
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl font-bold text-slate-900 mb-1">Booking Schedules</h2>
+      <div className="flex items-center justify-between gap-3 flex-wrap">
+        <div className="min-w-0">
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mb-1">Booking Schedules</h2>
           <p className="text-sm text-slate-500">Create as draft. Opens/closes automatically by time.</p>
         </div>
         <Button onClick={() => { resetForm(); setModal(true); }} className="bg-blue-600 hover:bg-blue-700 text-white">
@@ -280,7 +281,10 @@ export default function Schedules() {
             {filteredSchedules.length} schedule{filteredSchedules.length !== 1 ? 's' : ''}{filterBU ? ' (filtered)' : ''}
           </p>
         </div>
-        <Table columns={columns} data={filteredSchedules} loading={loading} />
+        <PaginatedTable
+  columns={columns} data={filteredSchedules} loading={loading}
+  searchPlaceholder="Search schedule / BU / status..."
+        />
       </div>
 
       <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">

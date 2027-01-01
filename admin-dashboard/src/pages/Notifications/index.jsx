@@ -28,7 +28,7 @@ export default function Notifications() {
 
   return (
     <div className="space-y-5 max-w-3xl">
-      <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+      <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sm:p-6">
         <div className="flex items-center gap-3 mb-5">
           <div className="w-11 h-11 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center">
             <BellRing size={20} />
@@ -64,7 +64,7 @@ export default function Notifications() {
             <div className="mt-1 text-xs text-slate-400 text-right">{body.length}/500</div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 flex-wrap">
             <button
               type="submit"
               disabled={sending}

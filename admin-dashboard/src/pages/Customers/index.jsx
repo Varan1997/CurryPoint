@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import api from '../../services/api';
 import Table from '../../components/ui/Table';
+import PaginatedTable from '../../components/ui/PaginatedTable';
 import Badge from '../../components/ui/Badge';
 
 export default function Customers() {
@@ -32,7 +33,10 @@ export default function Customers() {
     <div className="space-y-5">
       <p className="text-sm text-slate-500">{customers.length} customer{customers.length !== 1 ? 's' : ''} registered</p>
       <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
-        <Table columns={columns} data={customers} loading={loading} emptyMessage="No customers yet." />
+        <PaginatedTable
+  columns={columns} data={customers} loading={loading} emptyMessage="No customers yet."
+  searchPlaceholder="Search name / mobile / PIN / BU..."
+        />
       </div>
     </div>
   );
