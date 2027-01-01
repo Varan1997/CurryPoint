@@ -103,9 +103,9 @@ export default function GroupDetailsScreen({ route, navigation }) {
   const deliveredCount = orderList.filter((o) => o.status === 'delivered').length;
   const statusLabel = GROUP_LABELS[group.status] || String(group.status || '').replace(/_/g, ' ');
 
-  const handleStart = () => {
-    console.log('[GroupDetails] Start -> Map', group?._id, group?.status);
-    navigation.navigate('MainTabs', { screen: 'Map', params: { group } });
+  const handleStart = (focusOrderId) => {
+    console.log('[GroupDetails] Start -> DeliveryMap', group?._id, group?.status, 'focusOrderId', focusOrderId || null);
+    navigation.navigate('DeliveryMap', { group, focusOrderId: focusOrderId || null });
   };
 
   return (
@@ -179,7 +179,7 @@ export default function GroupDetailsScreen({ route, navigation }) {
               key={order._id || index}
               style={styles.orderCard}
               activeOpacity={0.88}
-              onPress={() => navigation.navigate('OrderDetails', { order, group })}
+              onPress={() => handleStart(order?._id)}
             >
               <View style={styles.orderRow}>
                 <View style={styles.stopBadge}>
@@ -190,7 +190,7 @@ export default function GroupDetailsScreen({ route, navigation }) {
                   <TouchableOpacity
                     activeOpacity={0.7}
                     hitSlop={{ top: 6, bottom: 6, left: 4, right: 10 }}
-                    onPress={(e) => { e?.stopPropagation?.(); handleStart(); }}
+                    onPress={(e) => { e?.stopPropagation?.(); handleStart(order?._id); }}
                   >
                     <Text style={styles.orderNumber}>Order #{String(order._id || '').slice(-6).toUpperCase()}</Text>
                   </TouchableOpacity>
@@ -220,18 +220,6 @@ export default function GroupDetailsScreen({ route, navigation }) {
 
         <View style={{ height: 8 }} />
       </ScrollView>
-
-      {['available', 'claimed', 'in_progress', 'returned_available'].includes(group.status) && (
-        <View style={[styles.actionBar, { paddingBottom: insets.bottom + 12 }]}>
-          <TouchableOpacity
-            style={styles.primaryBtn}
-            onPress={handleStart}
-          >
-            <Ionicons name="navigate" size={18} color={colors.white} style={{ marginRight: 8 }} />
-            <Text style={styles.primaryBtnText}>{group.status === 'available' ? 'Start Delivering' : 'Start'}</Text>
-          </TouchableOpacity>
-        </View>
-      )}
     </View>
   );
 }

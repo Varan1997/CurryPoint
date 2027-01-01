@@ -1,6 +1,6 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useCallback, useState } from 'react';
 import {
-  View, Text, StyleSheet, ScrollView, TouchableOpacity, RefreshControl, Image, ImageBackground, Animated,
+  View, Text, StyleSheet, ScrollView, TouchableOpacity, RefreshControl, Image,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
@@ -10,13 +10,11 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { logoutPartner } from '../../store/slices/authSlice';
 import { toggleTheme } from '../../store/slices/themeSlice';
 import { groupAPI, partnerAPI, notificationAPI } from '../../services/api';
-import { SIZES, RADIUS, SHADOWS } from '../../constants/theme';
+import { SHADOWS } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
 import ConfirmModal from '../../components/common/ConfirmModal';
 
 const logo = require('../../../assets/images/curry4u_scooter_transparent.png');
-const deliveryBg = require('../../../assets/images/delivery-bg.jpg');
-const mealPic = require('../../../assets/images/curry3.jpg');
 
 const timeGreeting = () => {
   const h = new Date().getHours();
@@ -25,31 +23,21 @@ const timeGreeting = () => {
   return 'Good evening';
 };
 
+const statusLabel = (v) => String(v || '').replace(/_/g, ' ').trim() || 'active';
+
 export default function DashboardScreen({ navigation }) {
   const { colors, isDark } = useTheme();
   const styles = makeStyles(colors);
-  const { partner } = useSelector((s) => s.auth);
+  const { partner } = useSelector((st) => st.auth);
   const dispatch = useDispatch();
   const insets = useSafeAreaInsets();
+
   const [wallet, setWallet] = useState(null);
   const [activeGroup, setActiveGroup] = useState(null);
   const [availableGroups, setAvailableGroups] = useState([]);
   const [refreshing, setRefreshing] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
   const [logoutVisible, setLogoutVisible] = useState(false);
-  const [actionsOpen, setActionsOpen] = useState(false);
-  const actionsAnim = useRef(new Animated.Value(0)).current;
-
-  const toggleActions = () => {
-    const next = !actionsOpen;
-    setActionsOpen(next);
-    Animated.spring(actionsAnim, {
-      toValue: next ? 1 : 0,
-      useNativeDriver: true,
-      tension: 70,
-      friction: 10,
-    }).start();
-  };
 
   const load = async () => {
     try {
@@ -58,14 +46,17 @@ export default function DashboardScreen({ navigation }) {
         groupAPI.getActiveGroup(),
         groupAPI.listAvailable(),
       ]);
-      setWallet(wr.data.data.wallet);
-      setActiveGroup(ag.data.data);
-      setAvailableGroups(gr.data.data || []);
+      setWallet(wr.data?.data?.wallet || null);
+      setActiveGroup(ag.data?.data || null);
+      setAvailableGroups(Array.isArray(gr.data?.data) ? gr.data.data : []);
     } catch {}
   };
 
   const loadUnread = useCallback(async () => {
-    try { const r = await notificationAPI.unreadCount(); setUnreadCount(Number(r.data?.data?.count || 0)); } catch {}
+    try {
+      const r = await notificationAPI.unreadCount();
+      setUnreadCount(Number(r.data?.data?.count || 0));
+    } catch {}
   }, []);
 
   useFocusEffect(useCallback(() => {
@@ -73,11 +64,12 @@ export default function DashboardScreen({ navigation }) {
     loadUnread();
     const t = setInterval(loadUnread, 20000);
     return () => clearInterval(t);
-  }, [load, loadUnread]));
+  }, [loadUnread]));
 
   const onRefresh = async () => {
     setRefreshing(true);
     await load();
+    await loadUnread();
     setRefreshing(false);
   };
 
@@ -88,305 +80,142 @@ export default function DashboardScreen({ navigation }) {
     rootNav.reset({ index: 0, routes: [{ name: 'Login' }] });
   };
 
-  const totalDeliveries = wallet?.totalDeliveries ?? 0;
-  const earnedToday    = wallet?.earnedToday ?? 0;
-  const balance        = wallet?.balance ?? 0;
-  const thisWeek       = wallet?.earnedThisWeek ?? 0;
-  const firstName      = partner?.name?.split(' ')[0] || 'Partner';
-  const unitName       = partner?.businessUnit?.name || 'Curry4U Kitchen';
-  const verified       = partner?.verificationStatus === 'verified';
+  const earnedToday = wallet?.earnedToday ?? 0;
+  const firstName = partner?.name?.split(' ')?.[0] || 'Partner';
+  const unitName = partner?.businessUnit?.name || 'Curry4U';
+  const verified = partner?.verificationStatus === 'verified';
 
   return (
     <>
       <ScrollView
         style={styles.container}
-        contentContainerStyle={[styles.content, { paddingTop: insets.top + 16, paddingBottom: 40 }]}
+        contentContainerStyle={{ paddingTop: insets.top + 14, paddingBottom: 36, paddingHorizontal: 16 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} />}
         showsVerticalScrollIndicator={false}
       >
-        {/* Header — logo with white background + customer app toggle */}
-        <View style={styles.greetRow}>
+        <View style={styles.topBar}>
           <View style={styles.brandRow}>
             <View style={styles.logoWrap}>
               <Image source={logo} style={styles.logo} resizeMode="contain" />
             </View>
-            <View style={styles.brandTextWrap}>
-              <Text style={styles.appTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>Curry4U Delivery</Text>
-              <Text style={styles.greetSmall} numberOfLines={1}>{timeGreeting()}, {firstName}</Text>
-            </View>
-          </View>
-
-          <View style={styles.headerActions}>
-            <Animated.View
-              pointerEvents={actionsOpen ? 'auto' : 'none'}
-              style={[
-                styles.actionsReveal,
-                {
-                  opacity: actionsAnim,
-                  transform: [
-                    { translateX: actionsAnim.interpolate({ inputRange: [0, 1], outputRange: [18, 0] }) },
-                    { scale: actionsAnim.interpolate({ inputRange: [0, 1], outputRange: [0.92, 1] }) },
-                  ],
-                },
-              ]}
-            >
-              <TouchableOpacity onPress={() => { dispatch(toggleTheme()); }} style={styles.iconBtn}>
-                <Ionicons name={isDark ? 'sunny-outline' : 'moon-outline'} size={20} color={colors.text} />
-              </TouchableOpacity>
-              <TouchableOpacity onPress={() => { toggleActions(); navigation.navigate('Notifications'); }} style={styles.iconBtn}>
-                <Ionicons name="notifications-outline" size={20} color={colors.text} />
-                {unreadCount > 0 && (
-                  <View style={styles.notifBadge}>
-                    <Text style={styles.notifBadgeText}>{unreadCount > 99 ? '99+' : unreadCount}</Text>
-                  </View>
-                )}
-              </TouchableOpacity>
-              <TouchableOpacity onPress={() => { toggleActions(); navigation.navigate('Support'); }} style={styles.iconBtn}>
-                <Ionicons name="help-circle-outline" size={20} color={colors.text} />
-              </TouchableOpacity>
-              <TouchableOpacity onPress={() => { toggleActions(); setLogoutVisible(true); }} style={styles.iconBtn}>
-                <Ionicons name="log-out-outline" size={20} color={colors.text} />
-              </TouchableOpacity>
-            </Animated.View>
-            <TouchableOpacity onPress={toggleActions} style={[styles.iconBtn, styles.menuBtn, actionsOpen && styles.menuBtnActive]}>
-              <Ionicons name={actionsOpen ? 'close' : 'grid-outline'} size={20} color={actionsOpen ? colors.white : colors.primary} />
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* Delivery hero banner */}
-        <ImageBackground source={deliveryBg} style={styles.heroBanner} imageStyle={styles.heroBgImage}>
-          <LinearGradient colors={['rgba(31,41,55,0.55)', 'rgba(153,27,27,0.92)']} style={styles.heroOverlay}>
-            <View style={styles.heroTop}>
-              <View style={styles.heroLogoBox}>
-                <Image source={logo} style={styles.heroLogo} resizeMode="contain" />
-              </View>
-              <View style={styles.heroBadge}>
-                <Text style={styles.heroBadgeText}>DELIVERY PARTNER</Text>
-              </View>
-            </View>
-            <Text style={styles.heroTitle} numberOfLines={2}>
-              {activeGroup ? `On the road, ${firstName}!` : `Ready to ride, ${firstName}?`}
-            </Text>
-            <Text style={styles.heroSub} numberOfLines={2}>
-              {unitName} · Earn ₹7 for every completed delivery
-            </Text>
-            <TouchableOpacity
-              style={styles.heroCta}
-              onPress={() => activeGroup
-                ? navigation.navigate('GroupDetails', { groupId: activeGroup._id })
-                : navigation.navigate('Groups')}
-            >
-              <Ionicons name={activeGroup ? 'navigate' : 'bicycle-outline'} size={16} color={colors.white} />
-              <Text style={styles.heroCtaText}>{activeGroup ? 'Continue Delivery' : 'Claim a Group'}</Text>
-            </TouchableOpacity>
-          </LinearGradient>
-        </ImageBackground>
-
-        {/* Partner duty card */}
-        <View style={styles.dutyCard}>
-          <View style={styles.dutyIconWrap}>
-            <Ionicons name="bicycle" size={22} color={colors.primary} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.dutyName}>{partner?.name || 'Delivery Partner'}</Text>
-            <Text style={styles.dutySub} numberOfLines={1}>{unitName}</Text>
-          </View>
-          <View style={[styles.dutyStatus, { backgroundColor: verified ? colors.successSoft : colors.primarySoft }]}>
-            <View style={[styles.dutyDot, { backgroundColor: verified ? colors.success : colors.primary }]} />
-            <Text style={[styles.dutyStatusText, { color: verified ? colors.success : colors.primary }]}>
-              {verified ? 'Verified' : 'On duty'}
-            </Text>
-          </View>
-        </View>
-
-        {/* Wallet card — same data, clean white look */}
-        <View style={styles.walletCard}>
-          <View style={styles.walletTop}>
             <View style={{ flex: 1 }}>
-              <View style={styles.walletLabelRow}>
-                <View style={styles.walletIconChip}>
-                  <Ionicons name="wallet-outline" size={15} color={colors.primary} />
-                </View>
-                <Text style={styles.walletLabel}>Wallet Balance</Text>
-              </View>
-              <Text style={styles.walletAmount}>₹{balance}</Text>
-              <Text style={styles.walletNote}>Credited by 7 AM every morning</Text>
+              <Text style={styles.greetText}>{timeGreeting()}</Text>
+              <Text style={styles.brandName}>{firstName}</Text>
+              <Text style={styles.unitText}>{unitName}</Text>
             </View>
-            <TouchableOpacity
-              style={styles.walletIconBtn}
-              onPress={() => navigation.navigate('Wallet')}
-            >
-              <Text style={styles.walletIconLbl}>View</Text>
-              <Ionicons name="chevron-forward" size={14} color={colors.white} />
+          </View>
+          <View style={styles.topActions}>
+            <TouchableOpacity style={styles.iconBtn} onPress={() => dispatch(toggleTheme())}>
+              <Ionicons name={isDark ? 'sunny-outline' : 'moon-outline'} size={20} color={colors.text} />
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.iconBtn} onPress={() => navigation.navigate('Notifications')}>
+              <Ionicons name="notifications-outline" size={20} color={colors.text} />
+              {unreadCount > 0 && <View style={styles.badgeDot} />}
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.iconBtn} onPress={() => setLogoutVisible(true)}>
+              <Ionicons name="log-out-outline" size={20} color={colors.text} />
             </TouchableOpacity>
           </View>
-
-          <View style={styles.walletDivider} />
-
-          <View style={styles.walletStats}>
-            <View style={styles.walletStat}>
-              <Text style={styles.walletStatVal}>₹{earnedToday}</Text>
-              <Text style={styles.walletStatLbl}>Today</Text>
-            </View>
-            <View style={styles.walletStatDivider} />
-            <View style={styles.walletStat}>
-              <Text style={styles.walletStatVal}>₹{thisWeek}</Text>
-              <Text style={styles.walletStatLbl}>This Week</Text>
-            </View>
-            <View style={styles.walletStatDivider} />
-            <View style={styles.walletStat}>
-              <Text style={styles.walletStatVal}>{totalDeliveries}</Text>
-              <Text style={styles.walletStatLbl}>Deliveries</Text>
-            </View>
-          </View>
         </View>
 
-        {/* ── Stats grid ── */}
-        <View style={styles.statsGrid}>
-          <View style={[styles.statBox, { backgroundColor: colors.primarySoft }]}>
-            <Ionicons name="bicycle" size={22} color={colors.primary} />
-            <Text style={[styles.statVal, { color: colors.primary }]}>{totalDeliveries}</Text>
-            <Text style={styles.statLbl}>Total{'\n'}Deliveries</Text>
+        <LinearGradient colors={[colors.primary, colors.primaryDark || '#4B2990']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.heroCard}>
+          <View style={styles.heroTop}>
+            <View>
+              <Text style={styles.heroLabel}>Today's earnings</Text>
+              <Text style={styles.heroBalance}>Rs.{earnedToday}</Text>
+            </View>
+            <View style={styles.heroStatus}>
+              <View style={[styles.heroDot, { backgroundColor: verified ? '#86EFAC' : '#FDE68A' }]} />
+              <Text style={styles.heroStatusText}>{verified ? 'Verified' : 'Active'}</Text>
+            </View>
           </View>
-          <View style={[styles.statBox, { backgroundColor: `${colors.success}18` }]}>
-            <Ionicons name="trending-up" size={22} color={colors.success} />
-            <Text style={[styles.statVal, { color: colors.success }]}>₹{earnedToday}</Text>
-            <Text style={styles.statLbl}>Earned{'\n'}Today</Text>
-          </View>
-          <View style={[styles.statBox, { backgroundColor: `${colors.warning}18` }]}>
-            <Ionicons name="layers" size={22} color={colors.warning} />
-            <Text style={[styles.statVal, { color: colors.warning }]}>{availableGroups.length}</Text>
-            <Text style={styles.statLbl}>Available{'\n'}Groups</Text>
-          </View>
-          <View style={[styles.statBox, { backgroundColor: `${colors.secondary}18` }]}>
-            <Ionicons name="star" size={22} color={colors.secondary} />
-            <Text style={[styles.statVal, { color: colors.secondary }]}>₹7</Text>
-            <Text style={styles.statLbl}>Per{'\n'}Delivery</Text>
-          </View>
+
+          <Text style={styles.heroHint}>{activeGroup ? 'You have an active delivery right now.' : 'Ready to pick up your next delivery group.'}</Text>
+
+          <TouchableOpacity
+            style={styles.heroBtn}
+            activeOpacity={0.9}
+            onPress={() => activeGroup ? navigation.navigate('GroupDetails', { groupId: activeGroup._id }) : navigation.navigate('Groups')}
+          >
+            <Ionicons name={activeGroup ? 'navigate' : 'bicycle-outline'} size={18} color={colors.primary} />
+            <Text style={styles.heroBtnText}>{activeGroup ? 'Continue active delivery' : 'Find available groups'}</Text>
+            <Ionicons name="arrow-forward" size={16} color={colors.primary} />
+          </TouchableOpacity>
+        </LinearGradient>
+
+        <View style={styles.sectionRow}>
+          <Text style={styles.sectionTitle}>Current delivery</Text>
+          {activeGroup ? <View style={styles.livePill}><View style={styles.liveDot} /><Text style={styles.livePillText}>Active</Text></View> : null}
         </View>
 
-        {/* ── Active delivery / claim group ── */}
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Current Delivery</Text>
-          {activeGroup && (
-            <View style={styles.livePill}>
-              <View style={styles.liveDot} />
-              <Text style={styles.livePillText}>ACTIVE</Text>
+        <TouchableOpacity
+          style={styles.currentCard}
+          activeOpacity={activeGroup ? 0.88 : 1}
+          onPress={() => activeGroup ? navigation.navigate('GroupDetails', { groupId: activeGroup._id }) : null}
+        >
+          <LinearGradient
+            colors={['#F6F2FC', '#FFFFFF']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.currentCardInner}
+          >
+            <View style={styles.currentCardDecor} />
+            <View style={styles.activeRow}>
+              <View style={[styles.activeIcon, !activeGroup && styles.activeIconMuted]}>
+                <Ionicons name={activeGroup ? 'cube-outline' : 'bicycle-outline'} size={22} color={activeGroup ? colors.primary : colors.textMid} />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.activeTitle}>{activeGroup ? `Group #${String(activeGroup._id || '').slice(-6).toUpperCase()}` : 'No active delivery'}</Text>
+                <Text style={styles.activeSub}>
+                  {activeGroup
+                    ? `${activeGroup.orderCount || activeGroup.orders?.length || 0} orders ? ${statusLabel(activeGroup.status)}`
+                    : (availableGroups.length > 0
+                      ? `${availableGroups.length} group${availableGroups.length > 1 ? 's' : ''} ready to claim`
+                      : 'New groups will appear here')}
+                </Text>
+              </View>
+              {activeGroup ? <Ionicons name="chevron-forward" size={20} color={colors.textLight} /> : null}
             </View>
+          </LinearGradient>
+        </TouchableOpacity>
+
+
+        <View style={styles.sectionRow}>
+          <Text style={styles.sectionTitle}>Available groups</Text>
+          <TouchableOpacity onPress={() => navigation.navigate('Groups')}>
+            <Text style={styles.seeAll}>See all</Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={styles.surfaceCard}>
+          {availableGroups.length === 0 ? (
+            <View style={styles.emptyList}>
+              <Ionicons name="cube-outline" size={28} color={colors.textLight} />
+              <Text style={styles.emptyListTitle}>No groups right now</Text>
+              <Text style={styles.emptyListSub}>Pull down to refresh for new orders.</Text>
+            </View>
+          ) : (
+            availableGroups.slice(0, 4).map((g, idx) => (
+              <TouchableOpacity
+                key={g._id || idx}
+                style={[styles.groupRow, idx < Math.min(availableGroups.length, 4) - 1 && styles.groupRowBorder]}
+                activeOpacity={0.75}
+                onPress={() => navigation.navigate('Groups')}
+              >
+                <View style={styles.groupIcon}>
+                  <Ionicons name="location-outline" size={18} color={colors.primary} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.groupTitle} numberOfLines={1}>{g.name || `Group #${String(g._id || '').slice(-6).toUpperCase()}`}</Text>
+                  <Text style={styles.groupSub}>{g.orders?.length || g.orderCount || 0} orders · {g.businessUnit?.name || 'Ready for pickup'}</Text>
+                </View>
+                <Ionicons name="chevron-forward" size={18} color={colors.textLight} />
+              </TouchableOpacity>
+            ))
           )}
         </View>
 
-        {activeGroup ? (
-          <TouchableOpacity
-            style={styles.activeCard}
-            onPress={() => navigation.navigate('GroupDetails', { groupId: activeGroup._id })}
-            activeOpacity={0.88}
-          >
-            <LinearGradient colors={[colors.primary, colors.primaryDark]} style={styles.activeIconWrap}>
-              <Ionicons name="navigate" size={24} color={colors.white} />
-            </LinearGradient>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.activeName}>Group #{activeGroup._id.slice(-6).toUpperCase()}</Text>
-              <Text style={styles.activeSub}>{activeGroup.orderCount} orders · {String(activeGroup.status || '').replace(/_/g, ' ')}</Text>
-              <Text style={styles.activeTip}>Tap to view route and deliveries</Text>
-            </View>
-            <View style={styles.continueBtn}>
-              <Text style={styles.continueBtnText}>Continue</Text>
-              <Ionicons name="chevron-forward" size={14} color={colors.white} />
-            </View>
-          </TouchableOpacity>
-        ) : (
-          <TouchableOpacity
-            style={styles.claimCard}
-            onPress={() => navigation.navigate('Groups')}
-            activeOpacity={0.88}
-          >
-            <View style={styles.claimIconWrap}>
-              <Ionicons name="bicycle-outline" size={28} color={colors.primary} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.claimTitle}>No active delivery</Text>
-              <Text style={styles.claimSub}>
-                {availableGroups.length > 0
-                  ? `${availableGroups.length} group${availableGroups.length > 1 ? 's' : ''} available — tap to claim`
-                  : 'Check Groups tab for available orders'}
-              </Text>
-            </View>
-            <Ionicons name="chevron-forward" size={20} color={colors.primary} />
-          </TouchableOpacity>
-        )}
-
-        {/* ── Available groups ── */}
-        <View style={[styles.sectionHeader, { marginTop: 24 }]}>
-          <Text style={styles.sectionTitle}>Available Groups</Text>
-          <View style={styles.countPill}>
-            <Text style={styles.countPillText}>{availableGroups.length}</Text>
-          </View>
-        </View>
-
-        {availableGroups.length === 0 ? (
-          <View style={styles.emptyCard}>
-            <Ionicons name="cube-outline" size={32} color={colors.textLight} />
-            <Text style={styles.emptyTitle}>No groups available</Text>
-            <Text style={styles.emptySub}>New delivery groups will appear here. Pull down to refresh.</Text>
-          </View>
-        ) : (
-          availableGroups.map((g) => (
-            <TouchableOpacity
-              key={g._id}
-              style={styles.groupCard}
-              onPress={() => navigation.navigate('Groups')}
-              activeOpacity={0.88}
-            >
-              <View style={styles.groupIconWrap}>
-                <Ionicons name="location" size={20} color={colors.primary} />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.groupName}>{g.name || `Group #${g._id.slice(-6).toUpperCase()}`}</Text>
-                <Text style={styles.groupSub}>
-                  {g.orders?.length || g.orderCount || 0} orders · {g.businessUnit?.name || 'Ready for pickup'}
-                </Text>
-              </View>
-              <View style={styles.claimBadge}>
-                <Text style={styles.claimBadgeText}>Claim</Text>
-              </View>
-            </TouchableOpacity>
-          ))
-        )}
-
-        {/* ── Delivery guide with images ── */}
-        <View style={[styles.sectionHeader, { marginTop: 24 }]}>
-          <Text style={styles.sectionTitle}>Your Delivery Flow</Text>
-        </View>
-        <View style={styles.guideRow}>
-          <View style={styles.guideCard}>
-            <Image source={mealPic} style={styles.guideImage} resizeMode="cover" />
-            <Text style={styles.guideStep}>1. Pick up</Text>
-            <Text style={styles.guideText}>Hot meals from the kitchen</Text>
-          </View>
-          <View style={styles.guideCard}>
-            <View style={styles.guideImageBox}>
-              <Image source={logo} style={styles.guideLogo} resizeMode="contain" />
-            </View>
-            <Text style={styles.guideStep}>2. Call & ride</Text>
-            <Text style={styles.guideText}>Direct phone call to customer</Text>
-          </View>
-          <View style={styles.guideCard}>
-            <Image source={deliveryBg} style={styles.guideImage} resizeMode="cover" />
-            <Text style={styles.guideStep}>3. Deliver</Text>
-            <Text style={styles.guideText}>Hand over, customer taps Taken</Text>
-          </View>
-        </View>
-
-        {/* ── Earning info banner ── */}
-        <View style={styles.infoBanner}>
-          <Ionicons name="information-circle-outline" size={18} color={colors.primary} />
-          <Text style={styles.infoText}>
-            You earn <Text style={styles.infoHighlight}>₹7 per delivery</Text>. Wallet is credited every morning by 7 AM for the previous day's completed deliveries.
-          </Text>
-        </View>
-
+        <Text style={styles.footerNote}>Per-delivery rate is set by admin. Wallet credited by 7 AM for previous day&apos;s deliveries.</Text>
       </ScrollView>
 
       <ConfirmModal
@@ -405,118 +234,55 @@ export default function DashboardScreen({ navigation }) {
 }
 
 const makeStyles = (colors) => StyleSheet.create({
-  container:       { flex: 1, backgroundColor: colors.background },
-  content:         { paddingHorizontal: 20 },
+  container: { flex: 1, backgroundColor: '#F5F7FA' },
+  topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 18 },
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 },
+  logoWrap: { width: 48, height: 48, borderRadius: 14, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', padding: 5, borderWidth: 1, borderColor: '#ECE7F3', ...SHADOWS.sm },
+  logo: { width: '100%', height: '100%' },
+  greetText: { fontSize: 12, color: colors.textMid, fontWeight: '600', marginBottom: 2 },
+  brandName: { fontSize: 22, fontWeight: '900', color: colors.text, letterSpacing: -0.3 },
+  unitText: { fontSize: 11, color: colors.textLight, fontWeight: '700', marginTop: 2 },
+  topActions: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
+  iconBtn: { width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#ECE7F3' },
+  badgeDot: { position: 'absolute', top: 8, right: 8, width: 8, height: 8, borderRadius: 4, backgroundColor: colors.primary, borderWidth: 1.5, borderColor: '#FFFFFF' },
 
-  // Header — matches customer app icon buttons
-  greetRow:        { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 16 },
-  brandRow:        { flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1, minWidth: 0 },
-  brandTextWrap:   { flex: 1, minWidth: 0 },
-  logoWrap:        { width: 48, height: 48, borderRadius: 12, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', padding: 5, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
-  logo:            { width: '100%', height: '100%' },
-  appTitle:        { fontSize: 20, fontWeight: '900', color: colors.text, letterSpacing: -0.2 },
-  greetSmall:      { fontSize: SIZES.xs, color: colors.textMid, fontWeight: '600', marginTop: 3 },
-  greeting:        { fontSize: SIZES.xl, fontWeight: '900', color: colors.text },
-  headerActions:   { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 0 },
-  actionsReveal:   { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  menuBtn:         { backgroundColor: colors.primarySoft, borderColor: `${colors.primary}33` },
-  menuBtnActive:   { backgroundColor: colors.primary, borderColor: colors.primary },
-  iconBtn:         { width: 42, height: 42, borderRadius: 21, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm },
-  notifBadge:      { position: 'absolute', top: -4, right: -4, minWidth: 18, height: 18, borderRadius: 9, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, borderWidth: 2, borderColor: colors.surface },
-  notifBadgeText:  { color: '#FFFFFF', fontSize: 9, fontWeight: '900', lineHeight: 11 },
+  heroCard: { borderRadius: 24, padding: 20, marginBottom: 22, ...SHADOWS.md },
+  heroTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 },
+  heroLabel: { fontSize: 13, color: 'rgba(255,255,255,0.82)', fontWeight: '600', marginBottom: 4 },
+  heroBalance: { fontSize: 36, fontWeight: '900', color: '#FFFFFF', letterSpacing: -0.5 },
+  heroStatus: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: 'rgba(255,255,255,0.14)', paddingHorizontal: 10, paddingVertical: 7, borderRadius: 999 },
+  heroDot: { width: 7, height: 7, borderRadius: 4 },
+  heroStatusText: { color: '#FFFFFF', fontSize: 11, fontWeight: '800' },
+  heroHint: { marginTop: 14, fontSize: 12, color: 'rgba(255,255,255,0.8)', fontWeight: '600', lineHeight: 18 },
+  heroBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: '#FFFFFF', borderRadius: 14, paddingVertical: 14, paddingHorizontal: 16 },
+  heroBtnText: { color: colors.primary, fontSize: 14, fontWeight: '900', flex: 1 },
 
-  // Delivery hero
-  heroBanner:      { width: '100%', height: 210, borderRadius: RADIUS.xl, overflow: 'hidden', marginBottom: 14, ...SHADOWS.md },
-  heroBgImage:     { borderRadius: RADIUS.xl, resizeMode: 'cover' },
-  heroOverlay:     { flex: 1, borderRadius: RADIUS.xl, padding: 18, justifyContent: 'flex-end' },
-  heroTop:         { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', position: 'absolute', top: 16, left: 18, right: 18 },
-  heroLogoBox:     { width: 44, height: 44, borderRadius: 12, backgroundColor: '#FFFFFF', padding: 4 },
-  heroLogo:        { width: '100%', height: '100%' },
-  heroBadge:       { backgroundColor: 'rgba(255,255,255,0.18)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.3)', paddingHorizontal: 10, paddingVertical: 5, borderRadius: RADIUS.full },
-  heroBadgeText:   { color: '#FFFFFF', fontSize: 9, fontWeight: '900', letterSpacing: 0.8 },
-  heroTitle:       { fontSize: 24, fontWeight: '900', color: '#FFFFFF', marginBottom: 4, letterSpacing: -0.4 },
-  heroSub:         { fontSize: SIZES.sm, color: 'rgba(255,255,255,0.85)', marginBottom: 12 },
-  heroCta:         { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.primary, paddingHorizontal: 14, paddingVertical: 9, borderRadius: RADIUS.full },
-  heroCtaText:     { color: colors.white, fontSize: SIZES.xs, fontWeight: '800' },
+  sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, marginTop: 2 },
+  sectionTitle: { fontSize: 17, fontWeight: '900', color: colors.text },
+  seeAll: { fontSize: 13, fontWeight: '800', color: colors.primary },
+  livePill: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#EEF8F0', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999 },
+  liveDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#3FA046' },
+  livePillText: { fontSize: 11, fontWeight: '800', color: '#2E7D32' },
 
-  // Partner duty card
-  dutyCard:        { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 16, padding: 12, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm, marginBottom: 18 },
-  dutyIconWrap:    { width: 42, height: 42, borderRadius: 13, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  dutyName:        { fontSize: SIZES.base, fontWeight: '800', color: colors.text },
-  dutySub:         { fontSize: SIZES.xs, color: colors.textMid, marginTop: 2 },
-  dutyStatus:      { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 6, borderRadius: RADIUS.full },
-  dutyDot:         { width: 6, height: 6, borderRadius: 3 },
-  dutyStatusText:  { fontSize: 10, fontWeight: '800' },
+  surfaceCard: { backgroundColor: '#FFFFFF', borderRadius: 20, borderWidth: 1, borderColor: '#ECE7F3', overflow: 'hidden', marginBottom: 20, ...SHADOWS.sm },
+  currentCard: { borderRadius: 20, borderWidth: 1, borderColor: '#DDD1EE', overflow: 'hidden', marginBottom: 20, ...SHADOWS.sm },
+  currentCardInner: { padding: 0, position: 'relative', overflow: 'hidden' },
+  currentCardDecor: { position: 'absolute', right: -20, top: -20, width: 110, height: 110, borderRadius: 55, backgroundColor: 'rgba(95,60,173,0.08)' },
+  activeRow: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 16 },
+  activeIcon: { width: 48, height: 48, borderRadius: 14, backgroundColor: '#F3EEFB', alignItems: 'center', justifyContent: 'center' },
+  activeIconMuted: { backgroundColor: '#F6F7F9' },
+  activeTitle: { fontSize: 16, fontWeight: '800', color: colors.text, marginBottom: 3 },
+  activeSub: { fontSize: 12, color: colors.textMid, fontWeight: '600', lineHeight: 18, textTransform: 'capitalize' },
 
-  // Wallet card
-  walletCard:      { backgroundColor: colors.surface, borderRadius: 22, padding: 18, marginBottom: 20, borderWidth: 1, borderColor: colors.border, borderLeftWidth: 4, borderLeftColor: colors.primary, ...SHADOWS.sm },
-  walletTop:       { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 },
-  walletLabelRow:  { flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 4 },
-  walletIconChip:  { width: 24, height: 24, borderRadius: 8, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  walletLabel:     { fontSize: SIZES.sm, color: colors.textMid, fontWeight: '700' },
-  walletAmount:    { fontSize: 40, fontWeight: '900', color: colors.primary, letterSpacing: -1 },
-  walletNote:      { fontSize: 11, color: colors.textLight, marginTop: 4, fontWeight: '500' },
-  walletIconBtn:   { flexDirection: 'row', alignItems: 'center', gap: 2, backgroundColor: colors.primary, borderRadius: RADIUS.full, paddingHorizontal: 12, paddingVertical: 9, marginTop: 4 },
-  walletIconLbl:   { fontSize: SIZES.xs, color: colors.white, fontWeight: '800' },
-  walletDivider:   { height: 1, backgroundColor: colors.border, marginVertical: 14 },
-  walletStats:     { flexDirection: 'row', alignItems: 'center' },
-  walletStat:      { flex: 1, alignItems: 'center' },
-  walletStatVal:   { fontSize: SIZES.lg, fontWeight: '900', color: colors.text },
-  walletStatLbl:   { fontSize: 10, color: colors.textMid, marginTop: 3, fontWeight: '600' },
-  walletStatDivider: { width: 1, height: 26, backgroundColor: colors.border },
+  groupRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 14 },
+  groupRowBorder: { borderBottomWidth: 1, borderBottomColor: '#F0EDF5' },
+  groupIcon: { width: 38, height: 38, borderRadius: 12, backgroundColor: '#F3EEFB', alignItems: 'center', justifyContent: 'center' },
+  groupTitle: { fontSize: 14, fontWeight: '800', color: colors.text, marginBottom: 3 },
+  groupSub: { fontSize: 12, color: colors.textMid, fontWeight: '600' },
 
-  // Stats grid
-  statsGrid:       { flexDirection: 'row', gap: 10, marginBottom: 24 },
-  statBox:         { flex: 1, borderRadius: 16, padding: 14, alignItems: 'center', gap: 6 },
-  statVal:         { fontSize: SIZES.lg, fontWeight: '900' },
-  statLbl:         { fontSize: 10, color: colors.textMid, fontWeight: '600', textAlign: 'center', lineHeight: 14 },
+  emptyList: { paddingVertical: 28, paddingHorizontal: 20, alignItems: 'center' },
+  emptyListTitle: { fontSize: 15, fontWeight: '800', color: colors.text, marginTop: 8, marginBottom: 4 },
+  emptyListSub: { fontSize: 12, color: colors.textMid, fontWeight: '600', textAlign: 'center' },
 
-  // Section header
-  sectionHeader:   { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
-  sectionTitle:    { fontSize: SIZES.md, fontWeight: '900', color: colors.text },
-  livePill:        { flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: `${colors.primary}18`, paddingHorizontal: 10, paddingVertical: 5, borderRadius: RADIUS.full },
-  liveDot:         { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.primary },
-  livePillText:    { color: colors.primary, fontSize: 10, fontWeight: '900', letterSpacing: 0.5 },
-
-  // Active delivery card
-  activeCard:      { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.surface, borderRadius: 20, padding: 16, borderWidth: 1.5, borderColor: colors.primary, ...SHADOWS.md, marginBottom: 4 },
-  activeIconWrap:  { width: 50, height: 50, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  activeName:      { fontSize: SIZES.base, fontWeight: '800', color: colors.text, marginBottom: 2 },
-  activeSub:       { fontSize: SIZES.xs, color: colors.textMid, marginBottom: 2 },
-  activeTip:       { fontSize: 10, color: colors.primary, fontWeight: '600' },
-  continueBtn:     { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.primary, paddingHorizontal: 10, paddingVertical: 8, borderRadius: RADIUS.md },
-  continueBtnText: { color: colors.white, fontWeight: '800', fontSize: SIZES.xs },
-
-  // Claim card
-  claimCard:       { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.surface, borderRadius: 20, padding: 16, borderWidth: 1.5, borderColor: '#CFC6E6', ...SHADOWS.md },
-  claimIconWrap:   { width: 50, height: 50, borderRadius: 16, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  claimTitle:      { fontSize: SIZES.base, fontWeight: '800', color: colors.text, marginBottom: 3 },
-  claimSub:        { fontSize: SIZES.xs, color: colors.textMid, lineHeight: 18 },
-
-  // Available groups
-  countPill:       { minWidth: 28, paddingHorizontal: 10, height: 28, borderRadius: 14, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  countPillText:   { color: colors.primary, fontWeight: '900', fontSize: SIZES.xs },
-  groupCard:       { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: colors.surface, borderRadius: 18, padding: 16, borderWidth: 1.5, borderColor: '#CFC6E6', ...SHADOWS.md, marginBottom: 12 },
-  groupIconWrap:   { width: 44, height: 44, borderRadius: 14, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  groupName:       { fontSize: SIZES.base, fontWeight: '800', color: colors.text, marginBottom: 3 },
-  groupSub:        { fontSize: SIZES.xs, color: colors.textMid },
-  claimBadge:      { backgroundColor: colors.primary, paddingHorizontal: 14, paddingVertical: 8, borderRadius: RADIUS.full },
-  claimBadgeText:  { color: colors.white, fontWeight: '800', fontSize: SIZES.xs },
-  emptyCard:       { backgroundColor: colors.surface, borderRadius: 18, padding: 28, alignItems: 'center', gap: 10, borderWidth: 1.5, borderColor: '#CFC6E6', ...SHADOWS.md, marginBottom: 16 },
-  emptyTitle:      { fontSize: SIZES.base, fontWeight: '800', color: colors.text },
-  emptySub:        { fontSize: SIZES.sm, color: colors.textLight, textAlign: 'center', lineHeight: 20 },
-
-  // Delivery flow with images
-  guideRow:        { flexDirection: 'row', gap: 8, marginBottom: 20 },
-  guideCard:       { flex: 1, backgroundColor: colors.surface, borderRadius: 16, padding: 8, borderWidth: 1, borderColor: colors.border, ...SHADOWS.sm, alignItems: 'center' },
-  guideImage:      { width: '100%', height: 66, borderRadius: 10, marginBottom: 8 },
-  guideImageBox:   { width: '100%', height: 66, borderRadius: 10, marginBottom: 8, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', padding: 6 },
-  guideLogo:       { width: '100%', height: '100%' },
-  guideStep:       { fontSize: 11, fontWeight: '900', color: colors.text, textAlign: 'center', marginBottom: 3 },
-  guideText:       { fontSize: 9, color: colors.textMid, textAlign: 'center', lineHeight: 13 },
-
-  // Info banner
-  infoBanner:      { flexDirection: 'row', alignItems: 'flex-start', gap: 10, backgroundColor: colors.primarySoft, borderRadius: 16, padding: 14 },
-  infoText:        { flex: 1, fontSize: SIZES.xs, color: colors.textMid, lineHeight: 18 },
-  infoHighlight:   { color: colors.primary, fontWeight: '800' },
+  footerNote: { marginTop: -4, fontSize: 11, color: colors.textLight, fontWeight: '600', textAlign: 'center', lineHeight: 17, paddingHorizontal: 10 },
 });

@@ -138,3 +138,9 @@ export const notificationAPI = {
   broadcast: (data) => api.post('/notifications/broadcast', data),
 };
 
+// Settings
+export const settingsAPI = {
+  getPartnerEarning: () => api.get('/settings/partner-earning'),
+  updatePartnerEarning: (amount) => api.put('/settings/partner-earning', { amount }),
+};
+

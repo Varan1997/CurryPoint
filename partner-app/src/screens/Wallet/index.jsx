@@ -33,10 +33,10 @@ export default function WalletScreen() {
         <Text style={styles.balanceNote}>Credited by 7 AM every morning for previous day's deliveries</Text>
       </View>
 
-      <View style={styles.earnInfo}>
+            <View style={styles.earnInfo}>
         <View style={styles.earnItem}>
-          <Text style={styles.earnNum}>₹7</Text>
-          <Text style={styles.earnLabel}>Per delivery</Text>
+          <Text style={styles.earnNum}>{data.earningPerOrder != null ? `Rs.${data.earningPerOrder}` : (data.transactions?.[0]?.amount != null ? `Rs.${data.transactions[0].amount}` : 'Rs.?')}</Text>
+          <Text style={styles.earnLabel}>Per delivery (admin rate)</Text>
         </View>
         <View style={styles.earnDivider} />
         <View style={styles.earnItem}>

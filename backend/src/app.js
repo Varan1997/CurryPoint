@@ -106,6 +106,7 @@ app.use('/api/v1/customers', require('./routes/customerRoutes'));
 app.use('/api/v1/wallets', require('./routes/walletRoutes'));
 app.use('/api/v1/expenses', require('./routes/expenseRoutes'));
 app.use('/api/v1/audit-logs', require('./routes/auditLogRoutes'));
+app.use('/api/v1/settings', require('./routes/settingsRoutes'));
 
 // ── Health Check ────────────────────────────────────────────────
 

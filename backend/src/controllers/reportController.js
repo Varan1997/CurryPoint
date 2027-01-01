@@ -133,21 +133,31 @@ exports.profitLoss = async (req, res) => {
 };
 
 // ─── Partner report ────────────────────────────────────────────────────────────
+// Partner report
 exports.partners = async (req, res) => {
   try {
     const { from, to } = req.query;
     const filter = { status: 'delivered' };
-    if (from || to) filter.createdAt = {};
-    if (from) filter.createdAt.$gte = new Date(from);
-    if (to) filter.createdAt.$lte = new Date(to);
+    if (from || to) filter.deliveredAt = {};
+    if (from) filter.deliveredAt.$gte = new Date(from);
+    if (to) filter.deliveredAt.$lte = new Date(to);
 
     const partnerStats = await Delivery.aggregate([
       { $match: filter },
       {
+        $lookup: {
+          from: 'wallettransactions',
+          localField: 'orderId',
+          foreignField: 'orderId',
+          as: 'tx',
+        },
+      },
+      { $addFields: { creditTx: { $first: '$tx' } } },
+      {
         $group: {
           _id: '$partnerId',
           deliveredOrders: { $sum: 1 },
-          totalEarned: { $sum: 7 },
+          totalEarned: { $sum: { $ifNull: ['$creditTx.amount', 0] } },
         },
       },
       {
@@ -159,6 +169,7 @@ exports.partners = async (req, res) => {
         },
       },
       { $unwind: '$partner' },
+      { $sort: { deliveredOrders: -1 } },
     ]);
 
     return success(res, partnerStats);
@@ -167,7 +178,7 @@ exports.partners = async (req, res) => {
   }
 };
 
-// ─── Add expense ───────────────────────────────────────────────────────────────
+// Add expense
 exports.addExpense = async (req, res) => {
   try {
     const expense = await Expense.create({ ...req.body, enteredBy: req.user._id });

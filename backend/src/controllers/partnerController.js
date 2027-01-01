@@ -128,6 +128,7 @@ exports.respondAvailability = async (req, res) => {
 };
 
 // ─── Partner: Wallet ───────────────────────────────────────────────────────────
+// Partner: Wallet
 exports.getWallet = async (req, res) => {
   try {
     const partner = await DeliveryPartner.findOne({ userId: req.user._id });
@@ -138,14 +139,15 @@ exports.getWallet = async (req, res) => {
       .populate('orderId')
       .sort({ createdAt: -1 })
       .limit(50);
+    const earningPerOrder = await getPartnerEarningRate();
 
-    return success(res, { wallet, transactions });
+    return success(res, { wallet, transactions, earningPerOrder });
   } catch (err) {
     return error(res, err.message, 500);
   }
 };
 
-// ─── Admin: Partner availability report ───────────────────────────────────────
+// Admin: Partner availability report
 exports.availabilityReport = async (req, res) => {
   try {
     const { scheduleId } = req.query;

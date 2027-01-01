@@ -4,9 +4,11 @@ const Wallet = require('../models/Wallet');
 const WalletTransaction = require('../models/WalletTransaction');
 const { PARTNER_EARNING_PER_ORDER } = require('../config/constants');
 const notificationService = require('./notificationService');
+const { getPartnerEarningRate } = require('./appSettingService');
 
 /**
- * Credit ₹7 for each delivered order from yesterday that has not yet been credited.
+ * Credit per-delivery earnings for each delivered order from yesterday that has not yet been credited.
+ * Rate is configured by admin (settings), fallback to PARTNER_EARNING_PER_ORDER constant.
  * Called by a daily cron job at the configured morning time.
  */
 const creditDailyEarnings = async () => {
@@ -16,6 +18,10 @@ const creditDailyEarnings = async () => {
   yesterday.setDate(yesterday.getDate() - 1);
   const dateFrom = new Date(yesterday.toISOString().split('T')[0] + 'T00:00:00.000Z');
   const dateTo = new Date(yesterday.toISOString().split('T')[0] + 'T23:59:59.999Z');
+  const earningAmount = await getPartnerEarningRate();
+  const amount = Number.isFinite(Number(earningAmount)) && Number(earningAmount) >= 0
+    ? Number(earningAmount)
+    : Number(PARTNER_EARNING_PER_ORDER) || 0;
 
   // Find all deliveries from yesterday that have not been credited yet
   const deliveries = await Delivery.find({
@@ -41,31 +47,31 @@ const creditDailyEarnings = async () => {
         walletId: wallet._id,
         partnerId: partner._id,
         orderId: delivery.orderId,
-        amount: PARTNER_EARNING_PER_ORDER,
+        amount,
         type: 'credit',
         description: `Delivery earning for order ${delivery.orderId}`,
         creditedAt: new Date(),
       });
 
       await Wallet.findByIdAndUpdate(wallet._id, {
-        $inc: { balance: PARTNER_EARNING_PER_ORDER },
+        $inc: { balance: amount },
       });
       await notificationService.sendToPartner(partner, 'WALLET_CREDITED', {
         title: 'Earning credited',
-        body: `Rs ${PARTNER_EARNING_PER_ORDER} added to your wallet for a delivered order.`,
+        body: `Rs ${amount} added to your wallet for a delivered order.`,
         data: { orderId: delivery.orderId.toString() },
       });
       credited++;
     } catch (err) {
       if (err.code === 11000) {
-        // Duplicate key — already credited, skip
+        // Duplicate key - already credited, skip
         continue;
       }
       console.error(`[WalletService] Credit failed for order ${delivery.orderId}:`, err.message);
     }
   }
 
-  console.log(`[WalletService] Credited earnings for ${credited} deliveries.`);
+  console.log(`[WalletService] Credited earnings for ${credited} deliveries at Rs ${amount} each.`);
 };
 
 module.exports = { creditDailyEarnings };

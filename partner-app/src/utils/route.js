@@ -1,6 +1,6 @@
 // Public OSRM routing server — no API key needed.
 // Returns a real road-following polyline between the given points.
-const ROUTE_API = 'https://router.project-osrm.org/route/v1/driving';
+const ROUTE_API = 'https://routing.openstreetmap.de/routed-bike/route/v1/driving';
 
 function straightDistance(a, b) {
   const R = 6371000;

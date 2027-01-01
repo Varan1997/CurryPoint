@@ -125,6 +125,7 @@ export default function AppNavigator() {
         <Stack.Screen name="MainTabs"       component={MainTabs} />
         <Stack.Screen name="OrderDetails"   component={OrderDetailsScreen} />
         <Stack.Screen name="GroupDetails"   component={GroupDetailsScreen} />
+        <Stack.Screen name="DeliveryMap"    component={DeliveryMapScreen} />
         <Stack.Screen name="Calling"        component={CallingScreen} options={{ gestureEnabled: false, animation: 'slide_from_bottom' }} />
         <Stack.Screen name="ReturnRequest"  component={ReturnRequestScreen} />
         <Stack.Screen name="Notifications"  component={NotificationsScreen} options={{ animation: 'slide_from_bottom' }} />

@@ -108,7 +108,7 @@ export default function OrderDetailsScreen({ navigation, route }) {
           )}
           {!isDelivered && (
             <View style={styles.mapActions}>
-              <TouchableOpacity style={styles.navBtn} onPress={() => navigation.navigate('MainTabs', { screen: 'Map', params: { group, focusOrderId: o?._id } })}>
+              <TouchableOpacity style={styles.navBtn} onPress={() => navigation.navigate('DeliveryMap', { group, focusOrderId: o?._id })}>
                 <Ionicons name="map" size={16} color={colors.primary} />
                 <Text style={styles.navBtnText}>Open in App Map</Text>
               </TouchableOpacity>
