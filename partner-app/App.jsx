@@ -52,8 +52,8 @@ async function ensureNotificationSoundSetup() {
   }
 }
 
-// True edge-to-edge on Android: draw app content behind the system bars,
-// with a transparent nav bar so no colored strip/gap appears at the bottom.
+// Edge-to-edge: navigation bar transparent, app draws behind system bars.
+// edgeToEdgeEnabled in app.json handles this at build time for APKs.
 async function ensureFullScreen() {
   if (Platform.OS !== 'android') return;
   try {
@@ -61,7 +61,6 @@ async function ensureFullScreen() {
     await NavigationBar.setPositionAsync('absolute');
     await NavigationBar.setBackgroundColorAsync('#00000000');
     await NavigationBar.setBorderColorAsync('#00000000');
-    await NavigationBar.setButtonStyleAsync('dark');
     await NavigationBar.setVisibilityAsync('visible');
   } catch {}
 }

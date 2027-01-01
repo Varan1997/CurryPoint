@@ -26,6 +26,7 @@
         "backgroundColor": "#FFFFFF"
       },
       "package": "com.dinnerdelivery.partner",
+      "edgeToEdgeEnabled": true,
       "minSdkVersion": 24,
       "permissions": [
         "ACCESS_FINE_LOCATION",

@@ -48,7 +48,9 @@ export default function OrderConfirmationScreen({ navigation, route }) {
             <View style={styles.divider} />
             <View style={styles.row}><Text style={styles.label}>Items</Text><Text style={styles.value}>{order?.items?.length}</Text></View>
             <View style={styles.divider} />
-            <View style={styles.row}><Text style={styles.label}>Delivery to</Text><Text style={styles.value}>Your location</Text></View>
+            <View style={styles.row}><Text style={styles.label}>Delivery to</Text><Text style={styles.value} numberOfLines={2}>
+              {order?.deliveryAddress?.addressLine || order?.deliveryAddress?.formattedAddress || 'Your location'}
+            </Text></View>
           </View>
 
           <View style={styles.note}>
