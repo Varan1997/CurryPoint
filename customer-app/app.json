@@ -50,7 +50,7 @@
         "expo-navigation-bar",
         {
           "position": "absolute",
-          "backgroundColor": "#FFFFFF",
+          "backgroundColor": "#00000000",
           "barStyle": "dark"
         }
       ],
@@ -92,7 +92,7 @@
     },
     "androidStatusBar": {
       "translucent": true,
-      "backgroundColor": "#FFFFFF",
+      "backgroundColor": "#00000000",
       "barStyle": "dark-content"
     },
     "owner": "currypoint"

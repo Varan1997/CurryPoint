@@ -4,7 +4,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { SIZES } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
 
-const logo = require('../../../assets/images/curry4u_scooter_white_square.png');
+const logo = require('../../../assets/images/curry4u_partner_icon_safe.png');
 
 export default function SplashScreen() {
   const { colors } = useTheme();
@@ -32,8 +32,8 @@ export default function SplashScreen() {
 
 const makeStyles = (colors) => StyleSheet.create({
   container: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16 },
-  logoBox: { width: 124, height: 124, borderRadius: 32, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 16 }, shadowOpacity: 0.2, shadowRadius: 24, elevation: 16, padding: 8, overflow: 'hidden' },
+  logoBox: { width: 124, height: 124, borderRadius: 32, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 16 }, shadowOpacity: 0.2, shadowRadius: 24, elevation: 16, padding: 10 },
   logoImage: { width: '100%', height: '100%' },
-  appName: { fontSize: SIZES.xxxl, fontWeight: '800', color: colors.white, textAlign: 'center', paddingHorizontal: 24 },
+  appName: { fontSize: SIZES.xl, fontWeight: '800', color: colors.white, textAlign: 'center', paddingHorizontal: 24 },
   tagline: { fontSize: SIZES.base, color: 'rgba(255,255,255,0.82)', textAlign: 'center', paddingHorizontal: 24 },
 });

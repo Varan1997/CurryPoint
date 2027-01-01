@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>3 Stops – Numbered Route Map</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:Inter,Segoe UI,sans-serif; background:#0f172a; color:#e2e8f0; }
+  .wrap { display:flex; height:100vh; min-height:560px; }
+  .map { position:relative; flex:1; overflow:hidden;
+    background:radial-gradient(circle at 30% 30%,#1e293b 0 11%,transparent 11.5%),
+               radial-gradient(circle at 70% 40%,#1e293b 0 9%,transparent 9.5%),
+               linear-gradient(135deg,#0b1220,#172033); }
+  .map::before { content:""; position:absolute; inset:0;
+    background-image:linear-gradient(#33415533 1px,transparent 1px),linear-gradient(90deg,#33415533 1px,transparent 1px);
+    background-size:48px 48px; }
+  svg.route { position:absolute; inset:0; width:100%; height:100%; }
+  .pin { position:absolute; width:56px; height:56px; border-radius:50%; border:4px solid #fff;
+    display:flex; align-items:center; justify-content:center; font-weight:900; font-size:22px; color:#fff;
+    box-shadow:0 8px 24px #0009; cursor:pointer; transform:translate(-50%,-50%); transition:.18s; }
+  .pin:hover,.pin.active { transform:translate(-50%,-50%) scale(1.18); z-index:5; }
+  .pin.p1 { background:#6366f1; }
+  .pin.p2 { background:#0ea5e9; }
+  .pin.p3 { background:#f59e0b; }
+  .label { position:absolute; transform:translate(-50%,36px); font-size:12px; color:#cbd5e1; white-space:nowrap; }
+  .hint { position:absolute; left:18px; top:18px; background:#0f172add; border:1px solid #334155;
+    padding:10px 14px; border-radius:12px; font-size:13px; color:#94a3b8; }
+  .panel { width:370px; background:#111c2e; border-left:1px solid #334155; padding:24px; overflow:auto; }
+  .panel h1 { font-size:18px; margin:0 0 4px; }
+  .sub { font-size:12px; color:#94a3b8; margin-bottom:22px; }
+  .card { background:#17253a; border:1px solid #334155; border-radius:16px; padding:16px; margin-bottom:14px; }
+  .card.hidden { display:none; }
+  .badge { display:inline-block; width:26px; height:26px; border-radius:50%; color:#fff; font-size:13px;
+    font-weight:900; text-align:center; line-height:26px; margin-right:8px; }
+  .b1{background:#6366f1}.b2{background:#0ea5e9}.b3{background:#f59e0b}
+  .name { display:inline-block; font-size:16px; font-weight:800; vertical-align:middle; }
+  .addr { font-size:13px; color:#cbd5e1; line-height:1.5; margin-top:10px; }
+  .meta { font-size:12px; color:#94a3b8; margin-top:8px; }
+  .coords { font-size:11px; color:#64748b; margin-top:6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="map">
+    <div class="hint">1 → 2 → 3 · Pin meeda hover/tap → right side lo details</div>
+    <svg class="route" viewBox="0 0 1000 700" preserveAspectRatio="none">
+      <polyline points="300,210 480,385 680,266" fill="none" stroke="#818cf8" stroke-width="6"
+        stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+    </svg>
+
+    <div class="pin p1" style="left:30%;top:30%" data-key="s1">1</div>
+    <div class="label" style="left:30%;top:30%">Raichandani Mall</div>
+
+    <div class="pin p2" style="left:48%;top:55%" data-key="s2">2</div>
+    <div class="label" style="left:48%;top:55%">Asian Cine Planet</div>
+
+    <div class="pin p3" style="left:68%;top:38%" data-key="s3">3</div>
+    <div class="label" style="left:68%;top:38%">Pearson School</div>
+  </div>
+
+  <aside class="panel">
+    <h1>3-stop route</h1>
+    <div class="sub">Kompally, Hyderabad · Google Maps: 4.4 km · ~15 min</div>
+
+    <div class="card" id="s1">
+      <span class="badge b1">1</span><span class="name">Raichandani Mall</span>
+      <div class="addr">Ruby Block, Brundavan Colony, Kompally, Secunderabad, Telangana 500100</div>
+      <div class="meta">Starting point</div>
+      <div class="coords">17.5310155, 78.4888688</div>
+    </div>
+
+    <div class="card hidden" id="s2">
+      <span class="badge b2">2</span><span class="name">Asian Cineplanet Multiplex</span>
+      <div class="addr">Satyam Enclave, Medchal Road, Kompally, Hyderabad, Telangana 500100</div>
+      <div class="meta">Stop 2 (waypoint)</div>
+      <div class="coords">17.5294089, 78.4857913</div>
+    </div>
+
+    <div class="card hidden" id="s3">
+      <span class="badge b3">3</span><span class="name">Pearson School Kompally</span>
+      <div class="addr">Survey No 149, 150, Lane adjacent to Cine Planet, Kompally, Hyderabad 500100</div>
+      <div class="meta">Final destination</div>
+      <div class="coords">17.5369086, 78.4806597</div>
+    </div>
+  </aside>
+</div>
+
+<script>
+  const pins = document.querySelectorAll('.pin');
+  const cards = document.querySelectorAll('.card');
+  function show(key) {
+    cards.forEach(c => c.classList.add('hidden'));
+    pins.forEach(p => p.classList.toggle('active', p.dataset.key === key));
+    document.getElementById(key)?.classList.remove('hidden');
+  }
+  pins.forEach(p => {
+    p.addEventListener('mouseenter', () => show(p.dataset.key));
+    p.addEventListener('click', () => show(p.dataset.key));
+  });
+</script>
+</body>
+</html>

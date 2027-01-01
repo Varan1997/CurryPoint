@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Partner Delivery Flow (Understanding)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Inter, Segoe UI, Arial, sans-serif; background: #0b1220; color: #e5eefb; padding: 24px; }
+    h1 { margin: 0 0 8px; font-size: 28px; }
+    .sub { color: #9fb0ca; margin-bottom: 24px; line-height: 1.5; }
+    .flow { display: grid; grid-template-columns: repeat(4, minmax(240px, 1fr)); gap: 18px; align-items: stretch; }
+    .step { background: #121c2f; border: 1px solid #24324a; border-radius: 18px; padding: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+    .num { width: 32px; height: 32px; border-radius: 999px; background: #6366f1; display:flex; align-items:center; justify-content:center; font-weight: 800; margin-bottom: 12px; }
+    .title { font-size: 16px; font-weight: 800; margin-bottom: 10px; }
+    .phone { background: #f8fafc; color: #0f172a; border-radius: 18px; padding: 14px; min-height: 420px; border: 6px solid #1f2b40; }
+    .bar { font-size: 12px; font-weight: 700; color: #475569; margin-bottom: 12px; display:flex; justify-content:space-between; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 12px; margin-bottom: 10px; }
+    .card.active { border: 2px solid #6366f1; box-shadow: 0 0 0 3px #6366f122; }
+    .card.done { background: #f0fdf4; border-color: #86efac; opacity: .95; }
+    .row { display:flex; justify-content:space-between; align-items:center; gap: 8px; }
+    .name { font-weight: 800; font-size: 14px; }
+    .meta { font-size: 12px; color: #64748b; margin-top: 4px; line-height: 1.45; }
+    .badge { font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 999px; white-space: nowrap; }
+    .b-next { background: #eef2ff; color: #4f46e5; }
+    .b-progress { background: #fff7ed; color: #c2410c; }
+    .b-done { background: #dcfce7; color: #15803d; }
+    .btn { margin-top: 10px; display:block; width:100%; text-align:center; padding: 10px 12px; border-radius: 10px; font-weight: 800; font-size: 13px; }
+    .btn-start { background: #6366f1; color: #fff; }
+    .btn-delivered { background: #16a34a; color: #fff; }
+    .btn-disabled { background: #e2e8f0; color: #94a3b8; }
+    .note { margin-top: 12px; font-size: 12px; color: #9fb0ca; line-height: 1.55; }
+    .arrow { color: #7c8ba5; font-size: 13px; margin-top: 10px; text-align: center; }
+    .mapfake { background: #dbeafe; border-radius: 12px; height: 170px; position: relative; overflow:hidden; border:1px solid #bfdbfe; margin-bottom: 10px; }
+    .road { position:absolute; left: 20px; top: 85px; width: 85%; height: 0; border-top: 5px dashed #2563eb; transform: rotate(-10deg); }
+    .pin { position:absolute; width: 34px; height:34px; border-radius: 50%; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; border:3px solid #fff; box-shadow:0 4px 10px rgba(0,0,0,.2); }
+    .p-you { left: 16px; top: 100px; background:#ef4444; font-size:11px; }
+    .p1 { left: 120px; top: 72px; background:#6366f1; }
+    .p2 { left: 220px; top: 48px; background:#94a3b8; }
+    .legend { font-size: 11px; color:#334155; padding: 8px 10px; background:#eff6ff; border-radius:10px; }
+    @media (max-width: 1100px) { .flow { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <h1>Partner Delivery Flow — Naaku ardham ayyindi</h1>
+  <div class="sub">
+    One-by-one flow (anni okesari kaadu). Partner group claim chesinappudu direct delivery page ki vellali.
+    Top order first. <b>Start</b> → Google Maps (partner current location nunchi). Deliver ayyaka <b>Delivered</b> → next order active.
+  </div>
+
+  <div class="flow">
+    <div class="step">
+      <div class="num">1</div>
+      <div class="title">Partner group claim chestadu</div>
+      <div class="phone">
+        <div class="bar"><span>Available Groups</span><span>Partner</span></div>
+        <div class="card active">
+          <div class="row"><div class="name">Group #CB495</div><span class="badge b-next">2 orders</span></div>
+          <div class="meta">Pickup: Food Point<br/>Stops: 2 delivery locations</div>
+          <div class="btn btn-start">Claim Group</div>
+        </div>
+        <div class="card">
+          <div class="row"><div class="name">Group #A102</div><span class="badge b-next">1 order</span></div>
+          <div class="meta">Another group...</div>
+        </div>
+      </div>
+      <div class="note">Claim success ayyaka ventane <b>Delivery/Maps page</b> ki navigate avvali.</div>
+    </div>
+
+    <div class="step">
+      <div class="num">2</div>
+      <div class="title">Delivery page — top order active</div>
+      <div class="phone">
+        <div class="bar"><span>Deliveries</span><span>1/2 pending</span></div>
+        <div class="card active">
+          <div class="row"><div class="name">1. Varan</div><span class="badge b-next">NEXT</span></div>
+          <div class="meta">Order #CB436 • 500 m from you<br/>Flat 32, Bolarum, Secunderabad<br/>2 items • ₹2</div>
+          <div class="btn btn-start">Start (Navigate)</div>
+        </div>
+        <div class="card">
+          <div class="row"><div class="name">2. Muthyalu</div><span class="badge" style="background:#f1f5f9;color:#64748b;">WAITING</span></div>
+          <div class="meta">Order #CB456 • 1.1 km from you<br/>ASR Life Space, Bolarum</div>
+          <div class="btn btn-disabled">Locked (next)</div>
+        </div>
+      </div>
+      <div class="note">Anni okesari kaadu. <b>Top/nearest order only</b> Start button active.</div>
+    </div>
+
+    <div class="step">
+      <div class="num">3</div>
+      <div class="title">Start click → Google Maps + Deliver</div>
+      <div class="phone">
+        <div class="bar"><span>Google Maps</span><span>Navigate</span></div>
+        <div class="mapfake">
+          <div class="road"></div>
+          <div class="pin p-you">You</div>
+          <div class="pin p1">1</div>
+          <div class="pin p2">2</div>
+        </div>
+        <div class="legend"><b>Route:</b> Your current location → Order 1 (Varan)</div>
+        <div class="card active" style="margin-top:10px;">
+          <div class="row"><div class="name">1. Varan</div><span class="badge b-progress">OUT FOR DELIVERY</span></div>
+          <div class="meta">Reached customer? Give order.</div>
+          <div class="btn btn-delivered">Mark Delivered</div>
+        </div>
+      </div>
+      <div class="note">Start = Google Maps open (current location → this order). Delivery ayyaka <b>Mark Delivered</b>.</div>
+    </div>
+
+    <div class="step">
+      <div class="num">4</div>
+      <div class="title">Delivered → next order active</div>
+      <div class="phone">
+        <div class="bar"><span>Deliveries</span><span>0/2 pending</span></div>
+        <div class="card done">
+          <div class="row"><div class="name">1. Varan</div><span class="badge b-done">DELIVERED ✓</span></div>
+          <div class="meta">Order #CB436 • Completed</div>
+        </div>
+        <div class="card active">
+          <div class="row"><div class="name">2. Muthyalu</div><span class="badge b-next">NEXT</span></div>
+          <div class="meta">Order #CB456 • 600 m from you now<br/>ASR Life Space, Bolarum</div>
+          <div class="btn btn-start">Start (Navigate)</div>
+        </div>
+        <div class="note" style="color:#166534; background:#f0fdf4; padding:10px; border-radius:10px; margin-top:10px;">
+          Order 1 completed. Ippudu Order 2 active. Same flow repeat. Last order delivered ayyaka group complete.
+        </div>
+      </div>
+      <div class="note">Next stop ki malli Start → navigate → deliver → complete.</div>
+    </div>
+  </div>
+</body>
+</html>

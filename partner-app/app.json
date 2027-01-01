@@ -5,9 +5,9 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "newArchEnabled": true,
-    "icon": "./assets/images/curry4u_scooter_white_square.png",
+    "icon": "./assets/images/curry4u_partner_icon_safe.png",
     "splash": {
-      "image": "./assets/images/curry4u_scooter_white_square.png",
+      "image": "./assets/images/curry4u_partner_icon_safe.png",
       "resizeMode": "contain",
       "backgroundColor": "#FFFFFF"
     },
@@ -22,7 +22,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/curry4u_scooter_white_square.png",
+        "foregroundImage": "./assets/images/curry4u_partner_adaptive_foreground.png",
         "backgroundColor": "#FFFFFF"
       },
       "package": "com.dinnerdelivery.partner",
@@ -30,6 +30,8 @@
       "permissions": [
         "ACCESS_FINE_LOCATION",
         "ACCESS_COARSE_LOCATION",
+        "POST_NOTIFICATIONS",
+        "RECEIVE_BOOT_COMPLETED",
         "CAMERA",
         "RECORD_AUDIO",
         "VIBRATE",
@@ -46,7 +48,7 @@
         "expo-navigation-bar",
         {
           "position": "absolute",
-          "backgroundColor": "#FFFFFF",
+          "backgroundColor": "#00000000",
           "barStyle": "dark"
         }
       ],
@@ -61,7 +63,7 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/curry4u_scooter_white_square.png",
+          "image": "./assets/images/curry4u_partner_icon_safe.png",
           "resizeMode": "contain",
           "backgroundColor": "#FFFFFF"
         }
@@ -80,7 +82,7 @@
     },
     "androidStatusBar": {
       "translucent": true,
-      "backgroundColor": "#FFFFFF",
+      "backgroundColor": "#00000000",
       "barStyle": "dark-content"
     },
 

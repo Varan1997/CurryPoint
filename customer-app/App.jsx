@@ -67,6 +67,7 @@ async function ensureFullScreen() {
     await NavigationBar.setBackgroundColorAsync('#00000000');
     await NavigationBar.setBorderColorAsync('#00000000');
     await NavigationBar.setButtonStyleAsync('dark');
+    await NavigationBar.setVisibilityAsync('visible');
   } catch {}
 }
 
@@ -156,7 +157,7 @@ export default function App() {
     ensureFullScreen();
   }, []);
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: '#000000' }}>
       <SafeAreaProvider>
         <Provider store={store}>
           <SessionExpiryBridge />

@@ -16,6 +16,7 @@ exports.listAvailable = async (req, res) => {
     const groups = await DeliveryGroup.find({
       businessUnit: partner.businessUnit,
       status: { $in: [GROUP_STATUS.AVAILABLE, GROUP_STATUS.RETURNED_AVAILABLE] },
+      claimedBy: null,
     })
       .populate('foodPoint')
       .populate('businessUnit')

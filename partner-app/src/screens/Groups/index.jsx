@@ -46,7 +46,7 @@ export default function GroupsScreen({ navigation }) {
         ...(activeGroup?._id ? [{
           text: 'Go to my group',
           style: 'default',
-          onPress: () => navigation.navigate('Map', { group: activeGroup }),
+          onPress: () => navigation.navigate('GroupDetails', { groupId: activeGroup._id }),
         }] : []),
       ],
       { tone: 'warning', icon: 'lock-closed-outline' }
@@ -68,7 +68,7 @@ export default function GroupsScreen({ navigation }) {
               await groupAPI.claim(group._id);
               const full = await groupAPI.get(group._id);
               const claimedGroup = full.data.data || group;
-              navigation.navigate('Map', { group: claimedGroup });
+              navigation.navigate('GroupDetails', { groupId: claimedGroup._id });
               load();
             } catch (err) {
               const msg = err?.response?.data?.message || '';
@@ -106,7 +106,7 @@ export default function GroupsScreen({ navigation }) {
             <Text style={styles.activeBannerSub}>Claiming another group is not possible until it is delivered.</Text>
           </View>
           {activeGroup?._id && (
-            <TouchableOpacity style={styles.activeGoBtn} onPress={() => navigation.navigate('Map', { group: activeGroup })}>
+            <TouchableOpacity style={styles.activeGoBtn} onPress={() => navigation.navigate('GroupDetails', { groupId: activeGroup._id })}>
               <Text style={styles.activeGoText}>Go</Text>
             </TouchableOpacity>
           )}

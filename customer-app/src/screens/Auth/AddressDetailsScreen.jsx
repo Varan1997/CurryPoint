@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, StyleSheet, TouchableOpacity, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
-import * as Notifications from 'expo-notifications';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
@@ -12,6 +11,7 @@ import { useTheme } from '../../utils/theme';
 import { SIZES, SHADOWS } from '../../constants/theme';
 import Button from '../../components/common/Button';
 import { showPopup } from '../../components/common/Popup';
+import { sendLoginNotification } from '../../utils/notifications';
 
 export default function AddressDetailsScreen({ navigation, route }) {
   const { colors } = useTheme();
@@ -33,27 +33,6 @@ export default function AddressDetailsScreen({ navigation, route }) {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(null);
 
-  const sendWelcomeNotification = async (customerName) => {
-    try {
-      const { status: existing } = await Notifications.getPermissionsAsync();
-      let finalStatus = existing;
-      if (existing !== 'granted') {
-        const req = await Notifications.requestPermissionsAsync();
-        finalStatus = req.status;
-      }
-      if (finalStatus !== 'granted') return;
-      await Notifications.scheduleNotificationAsync({
-        content: {
-          title: 'Login successful',
-          body: 'Welcome' + (customerName ? ', ' + customerName : '') + '! You are logged in to Curry4U.',
-          sound: true,
-        },
-        trigger: null,
-      });
-    } catch (e) {
-      console.log('Welcome notification skipped:', e?.message || e);
-    }
-  };
 
   const persistCustomer = async (updated) => {
     if (!updated) return;
@@ -151,7 +130,7 @@ export default function AddressDetailsScreen({ navigation, route }) {
       } finally {
         setSaving(false);
       }
-      await sendWelcomeNotification(updated?.name || name.trim());
+      await sendLoginNotification(updated?.name || name.trim());
       navigation.reset({ index: 0, routes: [{ name: 'MainTabs' }] });
       return;
     }

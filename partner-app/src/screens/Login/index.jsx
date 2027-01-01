@@ -10,7 +10,7 @@ import ThemeToggle from '../../components/ThemeToggle';
 import { Ionicons } from '@expo/vector-icons';
 import { sendLoginNotification } from '../../utils/notifications';
 
-const logo = require('../../../assets/images/curry4u_scooter_white_square.png');
+const logo = require('../../../assets/images/curry4u_partner_icon_safe.png');
 const curryPic = require('../../../assets/images/curry1.jpg');
 
 export default function LoginScreen({ navigation }) {
@@ -134,10 +134,10 @@ const makeStyles = (colors) => StyleSheet.create({
   container: { flex: 1 },
   inner: { flex: 1, padding: 24, justifyContent: 'center' },
   logoWrap: { alignItems: 'center', marginBottom: 18 },
-  logoBox: { width: 96, height: 96, borderRadius: 26, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', marginBottom: 14, shadowColor: '#000', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.2, shadowRadius: 18, elevation: 10, padding: 6, overflow: 'hidden' },
+  logoBox: { width: 100, height: 100, borderRadius: 26, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', marginBottom: 14, shadowColor: '#000', shadowOffset: { width: 0, height: 10 }, shadowOpacity: 0.2, shadowRadius: 18, elevation: 10, padding: 10 },
   logoImage: { width: '100%', height: '100%' },
-  appName: { fontSize: SIZES.xxl, fontWeight: '900', color: colors.white, textAlign: 'center' },
-  tagline: { fontSize: SIZES.sm, color: 'rgba(255,255,255,0.78)', marginTop: 4 },
+  appName: { fontSize: SIZES.xl, fontWeight: '900', color: colors.white, textAlign: 'center', paddingHorizontal: 16 },
+  tagline: { fontSize: SIZES.sm, color: 'rgba(255,255,255,0.78)', marginTop: 4, textAlign: 'center' },
   heroPic: { width: '100%', height: 120, borderRadius: 20, marginBottom: 18, borderWidth: 1, borderColor: 'rgba(255,255,255,0.15)' },
   modeTabs: { flexDirection: 'row', marginBottom: 16, gap: 12 },
   modeTab: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 10, paddingHorizontal: 12, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: RADIUS.lg, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' },

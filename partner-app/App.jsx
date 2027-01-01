@@ -62,6 +62,7 @@ async function ensureFullScreen() {
     await NavigationBar.setBackgroundColorAsync('#00000000');
     await NavigationBar.setBorderColorAsync('#00000000');
     await NavigationBar.setButtonStyleAsync('dark');
+    await NavigationBar.setVisibilityAsync('visible');
   } catch {}
 }
 
@@ -120,7 +121,7 @@ function PushTokenBridge() {
 export default function App() {
   useEffect(() => { ensureNotificationSoundSetup(); ensureFullScreen(); }, []);
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: '#000000' }}>
       <SafeAreaProvider>
         <Provider store={store}>
           <StatusBar style="dark" translucent backgroundColor="transparent" />

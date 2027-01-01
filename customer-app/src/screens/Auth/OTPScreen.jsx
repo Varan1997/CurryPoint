@@ -7,6 +7,7 @@ import { sendOTP, clearError, verifyOTPAndRegister } from '../../store/slices/au
 import { SIZES, SHADOWS } from '../../constants/theme';
 import { useTheme } from '../../utils/theme';
 import Button from '../../components/common/Button';
+import { sendLoginNotification } from '../../utils/notifications';
 
 const OTP_LENGTH = 6;
 const nativeDriver = Platform.OS !== 'web';
@@ -57,6 +58,7 @@ export default function OTPScreen({ navigation, route }) {
       if (result.meta.requestStatus === 'fulfilled') {
         const data = result.payload || {};
         if (data.accessToken && data.customer?.isEligible) {
+          await sendLoginNotification(data.customer?.name);
           navigation.reset({ index: 0, routes: [{ name: 'MainTabs' }] });
           return;
         }

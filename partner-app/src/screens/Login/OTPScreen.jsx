@@ -13,7 +13,7 @@ import { Ionicons } from '@expo/vector-icons';
 import api from '../../services/api';
 import { sendLoginNotification } from '../../utils/notifications';
 
-const logo = require('../../../assets/images/curry4u_scooter_crimson_square.png');
+const logo = require('../../../assets/images/curry4u_partner_icon_safe.png');
 
 export default function OTPLoginScreen({ navigation }) {
   const { colors, isDark } = useTheme();
@@ -187,10 +187,10 @@ const makeStyles = (colors, isDark) => StyleSheet.create({
   container:    { flex: 1 },
   inner:        { flex: 1, padding: 24, justifyContent: 'center' },
   logoWrap:     { alignItems: 'center', marginBottom: 40 },
-  logoBox:      { width: 90, height: 90, borderRadius: 24, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', marginBottom: 16, padding: 6, overflow: 'hidden', shadowColor: '#000', shadowOffset:{width:0,height:12}, shadowOpacity:0.25, shadowRadius:20, elevation:12 },
+  logoBox:      { width: 100, height: 100, borderRadius: 26, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', marginBottom: 16, padding: 10, shadowColor: '#000', shadowOffset:{width:0,height:12}, shadowOpacity:0.25, shadowRadius:20, elevation:12 },
   logoImage:    { width: '100%', height: '100%' },
-  appName:      { fontSize: SIZES.xxxl, fontWeight: '800', color: colors.white },
-  tagline:      { fontSize: SIZES.sm, color: 'rgba(255,255,255,0.8)', marginTop: 4 },
+  appName:      { fontSize: SIZES.xl, fontWeight: '900', color: colors.white, textAlign: 'center', paddingHorizontal: 16 },
+  tagline:      { fontSize: SIZES.sm, color: 'rgba(255,255,255,0.8)', marginTop: 4, textAlign: 'center' },
   card:         { backgroundColor: colors.surface, borderRadius: RADIUS.xxl, padding: 28, ...SHADOWS.md },
   formTitle:    { fontSize: SIZES.xl, fontWeight: '800', color: colors.text, marginBottom: 20 },
   errorBox:     { backgroundColor: colors.errorSoft, borderRadius: RADIUS.md, padding: 12, marginBottom: 16 },
