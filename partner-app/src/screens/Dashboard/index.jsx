@@ -234,7 +234,7 @@ export default function DashboardScreen({ navigation }) {
 }
 
 const makeStyles = (colors) => StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F5F7FA' },
+  container: { flex: 1, backgroundColor: colors.background },
   topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 18 },
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 },
   logoWrap: { width: 48, height: 48, borderRadius: 14, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center', padding: 5, borderWidth: 1, borderColor: '#ECE7F3', ...SHADOWS.sm },

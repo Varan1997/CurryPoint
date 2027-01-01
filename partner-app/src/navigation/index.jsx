@@ -50,9 +50,9 @@ function MainTabs() {
         tabBarLabelStyle: { fontSize: 11, fontWeight: '700' },
         tabBarIcon: ({ focused, color }) => {
           const icons = {
-            Dashboard: focused ? 'home'         : 'home-outline',
+            Dashboard: focused ? 'home'          : 'home-outline',
             Groups:    focused ? 'layers'        : 'layers-outline',
-            Map:       focused ? 'map'           : 'map-outline',
+            Support:   focused ? 'headset'       : 'headset-outline',
             Wallet:    focused ? 'wallet'        : 'wallet-outline',
           };
           return <Ionicons name={icons[route.name] || 'ellipse-outline'} size={24} color={color} style={{ marginBottom: -2 }} />;
@@ -61,7 +61,7 @@ function MainTabs() {
     >
       <Tab.Screen name="Dashboard" component={DashboardScreen} />
       <Tab.Screen name="Groups"    component={GroupsScreen} />
-      <Tab.Screen name="Map"       component={DeliveryMapScreen} />
+      <Tab.Screen name="Support"   component={SupportScreen} />
       <Tab.Screen name="Wallet"    component={WalletScreen} />
     </Tab.Navigator>
   );

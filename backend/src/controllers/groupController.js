@@ -128,32 +128,36 @@ exports.claimGroup = async (req, res) => {
 };
 
 // ─── Partner: Get group details ────────────────────────────────────────────────
+// Partner/Admin: Get group details
 exports.getGroup = async (req, res) => {
   try {
-    const partner = await DeliveryPartner.findOne({ userId: req.user._id });
-    if (!partner) return error(res, 'Partner not found', 404);
+    const isAdmin = req.user?.role === 'admin';
 
-    const group = await DeliveryGroup.findOne({
-      _id: req.params.id,
-      businessUnit: partner.businessUnit,
-    })
+    let groupQuery = { _id: req.params.id };
+    let partner = null;
+    if (!isAdmin) {
+      partner = await DeliveryPartner.findOne({ userId: req.user._id });
+      if (!partner) return error(res, 'Partner not found', 404);
+      groupQuery.businessUnit = partner.businessUnit;
+    }
+
+    const group = await DeliveryGroup.findOne(groupQuery)
       .populate('foodPoint')
+      .populate('businessUnit')
+      .populate('claimedBy')
       .populate({
         path: 'orderIds',
         populate: [
           { path: 'items.menuItem' },
-          // Partner needs the customer's mobile to call via the phone dialer
           { path: 'customerId', select: 'name mobile deliveryLocation' },
         ],
       });
 
     if (!group) return error(res, 'Group not found', 404);
 
-    // Restrict order details to the claiming partner
-    if (
-      group.claimedBy &&
-      group.claimedBy.toString() !== partner._id.toString()
-    ) {
+    // Restrict order details to the claiming partner (partners only)
+    const claimedById = group.claimedBy?._id?.toString?.() || group.claimedBy?.toString?.();
+    if (!isAdmin && claimedById && claimedById !== partner._id.toString()) {
       return error(res, 'Access denied', 403);
     }
 
@@ -163,7 +167,7 @@ exports.getGroup = async (req, res) => {
   }
 };
 
-// ─── Admin: All groups ─────────────────────────────────────────────────────────
+// Admin: All groups
 exports.listAll = async (req, res) => {
   try {
     const filter = {};

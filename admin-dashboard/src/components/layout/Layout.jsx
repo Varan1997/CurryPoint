@@ -14,6 +14,7 @@ const TITLES = {
   '/schedules':      'Booking Schedules',
   '/orders':         'Orders',
   '/groups':         'Delivery Groups',
+  '/deliveries':     'Deliveries',
   '/returns':        'Returns',
   '/payments':       'Payments',
   '/wallets':        'Partner Wallets',

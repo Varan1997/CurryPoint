@@ -10,6 +10,38 @@ const { success, error } = require('../utils/apiResponse');
 const notificationService = require('../services/notificationService');
 
 // ─── Admin: Delivery Report (for admin dashboard) ─────────────────────────────
+// Admin: Delivery list (who delivered what)
+exports.list = async (req, res) => {
+  try {
+    const filter = {};
+    if (req.query.partnerId) filter.partnerId = req.query.partnerId;
+    if (req.query.status) filter.status = req.query.status;
+    if (req.query.from || req.query.to) {
+      filter.deliveredAt = {};
+      if (req.query.from) filter.deliveredAt.$gte = new Date(req.query.from);
+      if (req.query.to) filter.deliveredAt.$lte = new Date(req.query.to);
+    }
+
+    const deliveries = await Delivery.find(filter)
+      .populate('partnerId')
+      .populate({
+        path: 'orderId',
+        populate: [
+          { path: 'items.menuItem', select: 'name isVeg' },
+          { path: 'customerId', select: 'name mobile' },
+          { path: 'businessUnit', select: 'name' },
+        ],
+      })
+      .populate('groupId', '_id status foodPoint')
+      .sort({ createdAt: -1 })
+      .limit(500);
+
+    return success(res, deliveries);
+  } catch (err) {
+    return error(res, err.message, 500);
+  }
+};
+
 exports.report = async (req, res) => {
   try {
     const now = new Date();

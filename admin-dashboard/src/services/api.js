@@ -121,6 +121,12 @@ export const groupAPI = {
   get: (id) => api.get(`/groups/${id}`),
 };
 
+// Deliveries
+export const deliveryAPI = {
+  list: (params) => api.get('/deliveries', { params }),
+  report: (params) => api.get('/deliveries/report', { params }),
+};
+
 // Reports
 export const reportAPI = {
   orders: (params) => api.get('/reports/orders', { params }),

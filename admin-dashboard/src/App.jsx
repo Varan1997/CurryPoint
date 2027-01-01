@@ -13,6 +13,7 @@ import MenuPage      from './pages/Menu';
 import Schedules     from './pages/Schedules';
 import Orders        from './pages/Orders';
 import Groups        from './pages/Groups';
+import Deliveries    from './pages/Deliveries';
 import Returns       from './pages/Returns';
 import Payments      from './pages/Payments';
 import Wallets       from './pages/Wallets';

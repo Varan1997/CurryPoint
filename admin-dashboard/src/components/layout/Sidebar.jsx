@@ -4,7 +4,7 @@ import { logoutAdmin } from '../../store/slices/authSlice';
 import {
   LayoutDashboard, Building2, MapPin, Utensils, Users, CalendarClock,
   ShoppingBag, Package, RotateCcw, CreditCard, Wallet, Receipt,
-  BarChart3, Shield, LogOut, ChevronRight, Layers, UserCheck, Map, BellRing
+  BarChart3, Shield, LogOut, ChevronRight, Layers, UserCheck, Map, BellRing, Bike
 } from 'lucide-react';
 
 const NAV = [
@@ -19,6 +19,7 @@ const NAV = [
   { label: 'Schedules',       path: '/schedules',      icon: CalendarClock },
   { label: 'Orders',          path: '/orders',         icon: ShoppingBag },
   { label: 'Delivery Groups', path: '/groups',         icon: Package },
+  { label: 'Deliveries',      path: '/deliveries',     icon: Bike },
   { label: 'Returns',         path: '/returns',        icon: RotateCcw },
   { label: 'Payments',        path: '/payments',       icon: CreditCard },
   { label: 'Wallets',         path: '/wallets',        icon: Wallet },

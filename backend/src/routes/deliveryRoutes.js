@@ -8,6 +8,7 @@ const deliveryController = require('../controllers/deliveryController');
 const upload = multer({ dest: 'uploads/' });
 
 // Admin routes
+router.get('/', authenticate, authorize('admin'), deliveryController.list);
 router.get('/report', authenticate, authorize('admin'), deliveryController.report);
 
 

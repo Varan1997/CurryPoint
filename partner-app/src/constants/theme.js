@@ -18,7 +18,7 @@ export const lightColors = {
   accent:        GOLD,
   white:         '#FFFFFF',
   black:         '#000000',
-  background:    '#F5F7FA',
+  background:    '#F6F2FC',
   surface:       '#FFFFFF',
   surfaceAlt:    '#F7F6FB',
   surfaceLight:  '#ECEAF4',
